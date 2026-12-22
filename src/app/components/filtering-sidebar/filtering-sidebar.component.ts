@@ -1,91 +1,56 @@
-import {Component, OnInit, OnChanges, SimpleChanges, Input, Output, EventEmitter} from '@angular/core';
-import {Recipe, Category, Tag, TagService, CategoryService, RecipeMetadata} from '../../lib/api-client';
-import { fetchAllPages } from '../../lib/pagination';
-import { FilterService } from 'primeng/api';
-import { MultiSelectModule  } from 'primeng/multiselect';
-import { SidebarModule } from 'primeng/sidebar';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import {InputText} from "primeng/inputtext";
-import {Button, ButtonDirective, ButtonIcon, ButtonLabel} from "primeng/button"
+import { ButtonModule } from 'primeng/button';
+import { DrawerModule } from 'primeng/drawer';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputTextModule } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
+import { catchError, debounceTime, map, of, Subject } from 'rxjs';
+import { Category, CategoryService, Tag, TagService } from '../../lib/api-client';
+import { fetchAllPages } from '../../lib/pagination';
+import { sortByName } from '../../lib/sort-by-name';
 
-export type FullRecipe = Recipe & RecipeMetadata;
+/** What to browse for. The category and tag are IDs. */
+export interface RecipeFilter {
+  q?: string;
+  category?: string;
+  tag?: string;
+}
 
 @Component({
-    selector: 'app-filtering-sidebar',
-    standalone: true,
-    templateUrl: './filtering-sidebar.component.html',
-    styleUrls: ['./filtering-sidebar.component.scss'],
-  imports: [
-    MultiSelectModule,
-    FormsModule,
-    SidebarModule,
-    InputText,
-    ButtonDirective,
-    ButtonIcon,
-    ButtonLabel,
-    Button,
-  ]
+  selector: 'app-filtering-sidebar',
+  templateUrl: './filtering-sidebar.component.html',
+  imports: [ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, NgTemplateOutlet, SelectModule],
 })
+export class FilteringSidebarComponent {
+  private readonly categoryService = inject(CategoryService);
+  private readonly tagService = inject(TagService);
 
-export class FilteringSidebarComponent implements OnInit, OnChanges {
+  readonly filter = input.required<RecipeFilter>();
+  readonly filterChange = output<RecipeFilter>();
 
-  @Input() inputRecipes: FullRecipe[] = [];
-  @Output() outputRecipes = new EventEmitter<FullRecipe[]>();
+  protected readonly drawerVisible = signal(false);
 
-  constructor(
-    private tagService: TagService,
-    private categoryService: CategoryService,
-    private filterService: FilterService
-  ) {};
+  // Without its options a filter is merely empty, so a failure is not fatal.
+  protected readonly categories = toSignal(
+    fetchAllPages<Category>((page, limit) => this.categoryService.getAllCategory(page, limit)).pipe(map(sortByName), catchError(() => of([]))),
+    { initialValue: [] },
+  );
+  protected readonly tags = toSignal(
+    fetchAllPages<Tag>((page, limit) => this.tagService.getAllTags(page, limit)).pipe(map(sortByName), catchError(() => of([]))),
+    { initialValue: [] },
+  );
 
-  ngOnInit(): void {
-    fetchAllPages<Tag>((page, limit) => this.tagService.getAllTags(page, limit)).subscribe((tags) => {
-      this.tags = tags.sort((a, b) => a.name.localeCompare(b.name));
-    });
+  protected readonly searchText = new Subject<string>();
 
-    fetchAllPages<Category>((page, limit) => this.categoryService.getAllCategory(page, limit)).subscribe((categories) => {
-      this.categories = categories.sort((a, b) => a.name.localeCompare(b.name));
-    });
-    this.outputRecipes.emit(this.inputRecipes);
-
+  constructor() {
+    this.searchText.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(q => this.change({ q: q.trim() }));
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['inputRecipes']) {
-      this.filterRecipes()
-    }
-  }
-
-  filtersVisible = false;
-  tags: Tag[] = [];
-  categories: Category[] = [];
-  searchText = "";
-  selectedCategories: Category[] = [];
-  selectedTags: Tag[] = [];
-  filteredRecipes: FullRecipe[] = [];
-
-  filterRecipes() {
-    this.filteredRecipes = this.inputRecipes.filter(recipe => {
-      const matchesTitle = this.filterService.filters['contains'](recipe.name, this.searchText, {});
-
-      const matchesCategories = this.selectedCategories.length > 0
-        ? this.selectedCategories.some(selCat =>
-          (recipe.categories ?? []).some(cat =>
-            this.filterService.filters['equals'](cat.id, selCat.id, {})
-          )
-        )
-        : true;
-
-      const matchesTags = this.selectedTags.length > 0
-        ? this.selectedTags.some(selTag =>
-          (recipe.tags ?? []).some(tag =>
-            this.filterService.filters['equals'](tag.id, selTag.id, {})
-          )
-        )
-        : true;
-
-      return matchesTitle && matchesCategories && matchesTags;
-    });
-    this.outputRecipes.emit(this.filteredRecipes);
+  protected change(change: RecipeFilter): void {
+    this.filterChange.emit({ ...this.filter(), ...change });
   }
 }

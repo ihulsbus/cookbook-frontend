@@ -5,6 +5,10 @@ const angular = require("angular-eslint");
 
 module.exports = tseslint.config(
   {
+    // Generated: see generate:api in package.json.
+    ignores: ["src/app/lib/api-client/**"],
+  },
+  {
     files: ["**/*.ts"],
     extends: [
       eslint.configs.recommended,

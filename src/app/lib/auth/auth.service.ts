@@ -1,36 +1,24 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map } from 'rxjs';
 import { User } from '../../models/user';
-import { tap } from 'rxjs/operators';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  constructor(private oidcSecurityService: OidcSecurityService) {}
+  private readonly oidc = inject(OidcSecurityService);
 
-  // Retrieve user data
-  getUserData(): Observable<User | null> {
-    return this.oidcSecurityService.userData$.pipe(
-      map((userData: any) => {
-        if (userData && userData.userData) {
-          return {
-            sub: userData.userData.sub,
-            name: userData.userData.name,
-            email: userData.userData.email,
-            picture: userData.userData.picture,
-            ...userData.userData,
-          } as User;
-        }
-        return null
-      })
-    );
+  /** The logged-in user's claims, or null. */
+  readonly user = toSignal(
+    this.oidc.userData$.pipe(map(({ userData }) => (userData ?? null) as User | null)),
+    { initialValue: null },
+  );
+
+  login(): void {
+    this.oidc.authorize();
   }
 
-  // Retrieve access token
-  getAccessToken(): Observable<string> {
-    return this.oidcSecurityService.getAccessToken();
+  logout(): void {
+    this.oidc.logoff().subscribe();
   }
 }

@@ -1,4 +1,22 @@
-<div class="flex flex-grow-1 flex-shrink-1 h-full">
-  <app-filtering-sidebar class="flex-shrink-0 flex flex-column sidebar h-full" [inputRecipes]="fullRecipes" (outputRecipes)="filteredRecipes  = $event"></app-filtering-sidebar>
-  <app-recipe-grid class="flex-grow-1 flex-shrink-1 flex flex-column recipes" [recipes]="filteredRecipes"></app-recipe-grid>
+<div class="flex min-h-full flex-col md:flex-row">
+  <app-filtering-sidebar class="shrink-0 p-4 md:w-64 md:border-r md:border-surface md:shadow-sm" [filter]="filter()" (filterChange)="applyFilter($event)" />
+
+  <div class="min-w-0 grow p-4 md:px-6">
+    <div class="flex items-center gap-4 border-b border-surface pb-4">
+      <h1 class="text-3xl font-medium">Recipes</h1>
+      <app-recipe-create />
+    </div>
+
+    @if (result().error; as error) {
+      <p-message severity="error" styleClass="mt-4">{{ error }}</p-message>
+    } @else {
+      @for (warning of result().page?.warnings; track warning.part) {
+        <p-message severity="warn" styleClass="mt-4">{{ warning.message }}</p-message>
+      }
+      <app-recipe-grid class="mt-6 block" [recipes]="result().page?.data" />
+      @if ((result().page?.pagination?.total ?? 0) > pageSize) {
+        <p-paginator [first]="(page() - 1) * pageSize" [rows]="pageSize" [totalRecords]="result().page?.pagination?.total ?? 0" (onPageChange)="goToPage($event)" />
+      }
+    }
+  </div>
 </div>

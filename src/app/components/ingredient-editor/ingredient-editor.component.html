@@ -1,96 +1,77 @@
-<p-table #IngredientAmounts [value]="ingredientAmounts" dataKey="ingredientID" [(selection)]="selectedIngredients" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[5,10,25]" responsiveLayout="scroll">
-  <ng-template pTemplate="caption">
-    <div class="table-header flex flex-column md:flex-row md:justiify-content-between">
-      <p-button size="small" label="New" icon="pi pi-plus" class="mr-2" [rounded]="true" [outlined]="true" [raised]="true" (click)="openNew()"></p-button>
-      <p-button size="small" label="Delete" severity="danger" icon="pi pi-trash" [rounded]="true" [outlined]="true" [raised]="true" (click)="confirmDeleteSelected()" [disabled]="!selectedIngredients || !selectedIngredients.length"></p-button>
-    </div>
-  </ng-template>
-  <ng-template pTemplate="header">
+<div class="mb-4 flex gap-2">
+  <p-button size="small" label="Add" icon="pi pi-plus" [rounded]="true" [outlined]="true" [raised]="true" (onClick)="openForm(null)" />
+  <p-button size="small" label="Delete" severity="danger" icon="pi pi-trash" [rounded]="true" [outlined]="true" [raised]="true" [disabled]="!selected.length" (onClick)="removing = selected" />
+</div>
+
+<p-table size="small" [value]="ingredients()" dataKey="ingredient_id" [(selection)]="selected">
+  <ng-template #header>
     <tr>
-      <th id="table-header" style="width: 3rem">
-        <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
-      </th>
-      <th id="ingredient-name">Name</th>
-      <th id="ingredient-amount">Amount</th>
-      <th id="ingredient-unit">Unit</th>
-      <th id="ingredient-actions">Actions</th>
+      <th scope="col" class="w-12"><p-tableHeaderCheckbox ariaLabel="Select all" /></th>
+      <th scope="col">Name</th>
+      <th scope="col">Amount</th>
+      <th scope="col"><span class="sr-only">Actions</span></th>
     </tr>
   </ng-template>
-  <ng-template pTemplate="body" let-ingredientamount>
-    <tr class="p-selectable-row">
+  <ng-template #body let-line>
+    <tr>
+      <td><p-tableCheckbox [value]="line" [ariaLabel]="'Select ' + line.name" /></td>
+      <td>{{ line.name || 'Unknown ingredient' }}</td>
+      <td>{{ line.quantity }} {{ line.unit_name }}</td>
       <td>
-        <p-tableCheckbox [value]="ingredientamount"></p-tableCheckbox>
-      </td>
-      <td>{{getIngredientName(ingredientamount)}}</td>
-      <td>{{ingredientamount.quantity}}</td>
-      <td>{{unitNames.get(ingredientamount.unitID)}}</td>
-      <td style="text-align: left">
-        <p-button size="small" icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" [raised]="true" (click)="editIngredient(ingredientamount)"></p-button>
-        <p-button size="small" icon="pi pi-trash" [rounded]="true" [outlined]="true" [raised]="true" severity="danger" (click)="confirmDeleteIngredient(ingredientamount)"></p-button>
+        <div class="flex justify-end gap-2">
+          <p-button size="small" icon="pi pi-pencil" [ariaLabel]="'Edit ' + line.name" [rounded]="true" [outlined]="true" (onClick)="openForm(line)" />
+          <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete ' + line.name" [rounded]="true" [outlined]="true" (onClick)="removing = [line]" />
+        </div>
       </td>
     </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr><td colspan="4" class="text-muted-color">No ingredients yet.</td></tr>
   </ng-template>
 </p-table>
 
-<p-dialog [(visible)]="ingredientDialog" [style]="{'width': '450px'}" header="Ingredient Details" [modal]="true" class="p-fluid">
-    <label for="ingredientSelect">Ingredient</label>
-    <p-dropdown id="ingredientSelect" appendTo="body" [options]="ingredients" optionLabel="name" optionValue="id" placeholder="Select ingredient" [editable]="true" [(ngModel)]="newIngredient.ingredientID" #ingredientSelect="ngModel"></p-dropdown>
-    <div *ngIf="ingredientSelect.invalid && (ingredientSelect.dirty || ingredientSelect.touched)" class="alert">
-
-      <div *ngIf="ingredientSelect.errors?.['required']">
-        Ingredient is required.
-      </div>
+<p-dialog [(visible)]="formVisible" [header]="form.original ? 'Edit ingredient' : 'Add ingredient'" [modal]="true" styleClass="w-full max-w-md m-4">
+  <div class="flex flex-col gap-4">
+    @if (catalogFailed()) {
+      <small class="text-red-600">The ingredients or units could not be loaded.</small>
+    }
+    <div class="flex flex-col gap-1">
+      <label for="line-ingredient">Ingredient</label>
+      <p-select inputId="line-ingredient" appendTo="body" [options]="catalog()" optionLabel="name" optionValue="id" [filter]="true" placeholder="Select an ingredient" [(ngModel)]="form.ingredientId" />
+      @if (duplicate) {
+        <small class="text-red-600">This ingredient is already in the recipe.</small>
+      }
     </div>
-
-    <label for="amount">Amount</label>
-    <p-inputNumber id="amount" [showButtons]="true" [(ngModel)]="newIngredient.quantity" class="form-control" #amount="ngModel"></p-inputNumber>
-    <div *ngIf="amount.invalid && (amount.dirty || amount.touched)" class="alert">
-
-      <div *ngIf="amount.errors?.['required']">
-        Amount is required.
-      </div>
+    <div class="flex flex-col gap-1">
+      <label for="line-quantity">Amount</label>
+      <p-inputnumber inputId="line-quantity" [min]="0" [maxFractionDigits]="3" [(ngModel)]="form.quantity" />
     </div>
-
-    <label for="unit">Unit</label>
-    <p-dropdown id="unitSelect" appendTo="body" [options]="units" optionLabel="full_name" optionValue="id" placeholder="Select unit" [editable]="true" [(ngModel)]="newIngredient.unitID" #unitSelect="ngModel"></p-dropdown>
-    <div *ngIf="unitSelect.invalid && (unitSelect.dirty || unitSelect.touched)" class="alert">
-
-      <div *ngIf="unitSelect.errors?.['required']">
-        Unit is required.
-      </div>
+    <div class="flex flex-col gap-1">
+      <label for="line-unit">Unit</label>
+      <p-select inputId="line-unit" appendTo="body" [options]="units()" optionLabel="full_name" optionValue="id" [filter]="true" placeholder="Select a unit" [(ngModel)]="form.unitId" />
     </div>
-
-  <ng-template pTemplate="footer">
-    <div class="modal-footer flex justify-between items-center w-full">
-      <div class="left-buttons mr-2">
-      <app-create-ingredient (createdIngredient)="getIngredients()"></app-create-ingredient>
-      </div>
-      <div class="right-buttons flex gap-2">
-        <p-button size="small" label="Cancel" icon="pi pi-times" severity="danger" [rounded]="true" [outlined]="true" [raised]="true" (click)="hideDialog()"></p-button>
-        <p-button size="small" label="Save" icon="pi pi-check" severity="success" [rounded]="true" [outlined]="true" [raised]="true" (click)="saveIngredient()" [disabled]="ingredientSelect.invalid || amount.invalid || unitSelect.invalid"></p-button>
+  </div>
+  <ng-template #footer>
+    <div class="flex w-full flex-wrap justify-between gap-2">
+      <app-create-ingredient label="New ingredient" (createdIngredient)="loadCatalog()" />
+      <div class="flex gap-2">
+        <p-button size="small" label="Cancel" icon="pi pi-times" severity="danger" [rounded]="true" [outlined]="true" (onClick)="formVisible = false" />
+        <p-button size="small" label="OK" icon="pi pi-check" severity="success" [rounded]="true" [outlined]="true" [disabled]="!form.ingredientId || !form.unitId || form.quantity === null || duplicate" (onClick)="saveLine()" />
       </div>
     </div>
   </ng-template>
 </p-dialog>
 
-<p-dialog [(visible)]="deleteIngredientDialog" [style]="{width: '450px'}" header="Confirm" [modal]="true">
-  <div class="confirmation-content">
-    <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
-    <span v-if="ingredient">Are you sure you want to delete <b>{{getIngredientName(newIngredient)}}</b>?</span>
-  </div>
-  <ng-template pTemplate="footer">
-    <p-button label="No" icon="pi pi-times" [rounded]="true" [raised]="true" [outlined]="true" (click)="deleteIngredientDialog = false"></p-button>
-    <p-button label="Yes" icon="pi pi-trash" [rounded]="true" [raised]="true" [outlined]="true" severity="danger" (click)="deleteIngredient()"></p-button>
-  </ng-template>
-</p-dialog>
-
-<p-dialog [(visible)]="deleteIngredientsDialog" [style]="{width: '450px'}" header="Confirm" [modal]="true">
-  <div class="confirmation-content">
-    <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
-    <span v-if="selectedIngredients">Are you sure you want to delete the selected ingredients?</span>
-  </div>
-  <ng-template pTemplate="footer">
-    <p-button label="No" icon="pi pi-times" [rounded]="true" [raised]="true" [outlined]="true" (click)="deleteIngredientsDialog = false"></p-button>
-    <p-button label="Yes" icon="pi pi-trash" severity="danger" [rounded]="true" [raised]="true" [outlined]="true" (click)="deleteSelectedIngredients()"></p-button>
+<p-dialog [visible]="removing.length > 0" (visibleChange)="removing = []" header="Confirm" [modal]="true" styleClass="w-full max-w-md m-4">
+  <p>
+    @if (removing.length === 1) {
+      Remove <b>{{ removing[0].name }}</b> from the recipe?
+    } @else {
+      Remove the {{ removing.length }} selected ingredients from the recipe?
+    }
+  </p>
+  <ng-template #footer>
+    <p-button label="No" icon="pi pi-times" [rounded]="true" [outlined]="true" (onClick)="removing = []" />
+    <p-button label="Yes" icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="removeLines()" />
   </ng-template>
 </p-dialog>

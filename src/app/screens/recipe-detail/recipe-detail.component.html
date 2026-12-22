@@ -1,65 +1,66 @@
-<div class=" px-4 py-4 md:px-6 lg:px-8">
-  <div class="flex flex-row flex-wrap">
-    <div>
-      <p-buttongroup>
-      <p-button [rounded]="true" [raised]="true" [outlined]="true" label="Back" icon="pi pi-arrow-left" severity="primary" [routerLink] = "['/app/recipes']"></p-button>
-      <p-button [rounded]="true" [raised]="true" [outlined]="true" label="Edit" icon="pi pi-pencil" severity="secondary" [routerLink] = "['/app/recipes/'+recipe.id+'/edit']"></p-button>
-      </p-buttongroup>
-    </div>
+<div class="mx-auto flex max-w-7xl flex-col gap-6 p-4 md:px-6 lg:px-8">
+  <div class="flex gap-2">
+    <p-button label="Back" icon="pi pi-arrow-left" [rounded]="true" [raised]="true" [outlined]="true" routerLink="/app/recipes" />
+    @if (result().recipe) {
+      <p-button label="Edit" icon="pi pi-pencil" severity="secondary" [rounded]="true" [raised]="true" [outlined]="true" [routerLink]="['/app/recipes', id(), 'edit']" />
+    }
   </div>
-  <div class="grid grid-nogutter surface-section text-800">
-    <div class="col-12 md:col-6 pl-4 pt-4text-center md:text-left flex align-items-center ">
-      <section>
-        <span class="block text-6xl font-bold mb-1">{{ recipe.name }}</span>
-        <p class="mt-0 mb-4 text-700 line-height-3">{{ recipe.description }}</p>
-        <div class="p-grid p-formgrid p-fluid mt-0 mb-4 text-700 line-height-3">
-          <div>
-            <span class="p-row-1">
-              <i class="pi pi-clock p-mr-5"></i>
-              {{ metadata.preparation_time }} Minutes <!-- #TODO fix cookTime -->
-            </span>
-            <br>
-            <span class="p-row-1">
-              <i class="pi pi-user p-mr-5"></i>
-              {{ metadata.serving_count }} persons
-            </span>
-          </div>
-          <div class="mt-8">
-            <span *ngFor="let category of metadata.categories" class="p-row-1">
-              <p-chip label="{{category.name}}" [style]="{'margin-right': '0.5rem'}"></p-chip>
-            </span>
-          </div>
-          <div class="mt-1">
-            <span *ngFor="let tag of metadata.tags" class="p-row-1 mt-1">
-              <p-tag value="{{tag.name}}" [rounded]="true" [style]="{'margin-right': '0.5rem'}"></p-tag>
-            </span>
-          </div>
-        </div>
-      </section>
-      <section>
-        <div class="p-grid p-formgrid p-fluid mt-0 mb-4 text-700 line-height-3">
-        </div>
-      </section>
-    </div>
-    <div class="col-12 md:col-6 overflow-hidden">
-      <img src="{{imgUrl}}" onerror="this.src='assets/images/placeholder.png';" alt="Image" class="md:ml-auto block md:h-full"
-        style="max-height: 487px; clip-path: polygon(8% 0, 100% 0%, 100% 100%, 0 100%)">
-    </div>
-  </div>
-  <div class="grid">
-    <app-ingredient-list [recipeID]="recipe.id" class="col-12 lg:col-4 xl:col-3"></app-ingredient-list>
 
-    <div class="col-12 lg:col-8 xl:col-9">
-      <div class="p-3 h-full">
-        <div class="shadow-2 p-3 h-full flex flex-column surface-card" style="border-radius: 6px">
-          <div class="text-900 font-medium text-xl mb-2">Method</div>
-          <hr class="my-3 mx-0 border-top-1 border-none surface-border" />
-          <div *ngFor="let step of instructions" class="mb-3">
-            <div class="text-900 font-semibold mb-1">Step {{ step.sequence }}</div>
-            <div class="text-700" [innerHTML]="step.description"></div>
-          </div>
+  @if (result().recipe; as recipe) {
+    @for (warning of recipe.warnings; track warning.part) {
+      <p-message severity="warn">{{ warning.message }}</p-message>
+    }
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <section class="flex flex-col justify-center gap-4">
+        <h1 class="text-4xl font-bold md:text-6xl">{{ recipe.name }}</h1>
+        <p class="text-muted-color">{{ recipe.description }}</p>
+        <div class="flex flex-col gap-1 text-muted-color">
+          @if (recipe.metadata?.preparation_time; as minutes) {
+            <span><i class="pi pi-clock mr-2" aria-hidden="true"></i>{{ minutes }} minutes</span>
+          }
+          <span><i class="pi pi-user mr-2" aria-hidden="true"></i>{{ recipe.serving_count }} servings</span>
+          @if (recipe.metadata?.cuisine_type?.name; as cuisine) {
+            <span><i class="pi pi-globe mr-2" aria-hidden="true"></i>{{ cuisine }}</span>
+          }
         </div>
-      </div>
+        @if (recipe.metadata?.categories?.length) {
+          <div class="flex flex-wrap gap-2">
+            @for (category of recipe.metadata?.categories; track category.id) {
+              <p-chip [label]="category.name" />
+            }
+          </div>
+        }
+        @if (recipe.metadata?.tags?.length) {
+          <div class="flex flex-wrap gap-2">
+            @for (tag of recipe.metadata?.tags; track tag.id) {
+              <p-tag [value]="tag.name" [rounded]="true" />
+            }
+          </div>
+        }
+      </section>
+      <img [appImage]="recipe.images[0]?.url" alt="" class="h-64 w-full object-cover md:h-[30rem] md:[clip-path:polygon(8%_0,100%_0,100%_100%,0_100%)]">
     </div>
-  </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      <app-ingredient-list [ingredients]="recipe.ingredients" />
+
+      <section class="rounded-lg border border-surface p-4 shadow-sm lg:col-span-2">
+        <h2 class="mb-4 border-b border-surface pb-3 text-xl font-medium">Method</h2>
+        @for (step of recipe.instructions; track step.sequence) {
+          <div class="mb-6">
+            <h3 class="mb-1 font-semibold">Step {{ step.sequence }}</h3>
+            <div class="rich-text" [innerHTML]="step.description"></div>
+          </div>
+        } @empty {
+          <p class="text-muted-color">No steps yet.</p>
+        }
+      </section>
+    </div>
+  } @else if (result().error) {
+    <p-message severity="error">{{ result().error }}</p-message>
+  } @else {
+    <p-skeleton height="30rem" />
+    <p-skeleton height="15rem" />
+  }
 </div>

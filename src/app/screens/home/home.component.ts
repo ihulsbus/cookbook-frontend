@@ -1,48 +1,37 @@
-import { Component, OnInit } from '@angular/core';
-import { RecipeService, Recipe } from 'src/app/lib/api-client';
-import { MessageService } from 'primeng/api';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MessageModule } from 'primeng/message';
+import { catchError, EMPTY, map } from 'rxjs';
+import { LatestRecipesComponent } from '../../components/latest-recipes/latest-recipes.component';
+import { apiErrorMessage } from '../../lib/api-error';
+import { BffService } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
-import { Observable } from 'rxjs';
-import { User } from '../../models/user';
-import { LatestRecipesComponent } from 'src/app/components/latest-recipes/latest-recipes.component';
-import { CommonModule } from '@angular/common';
+
+const LATEST_COUNT = 6;
 
 @Component({
-    selector: 'app-home',
-    standalone: true,
-    templateUrl: './home.component.html',
-    styleUrls: ['./home.component.scss'],
-    imports: [
-        CommonModule,
-        LatestRecipesComponent,
-    ]
+  selector: 'app-home',
+  templateUrl: './home.component.html',
+  imports: [LatestRecipesComponent, MessageModule],
 })
-export class HomeComponent implements OnInit {
-  allRecipes: Recipe[] = [];
-  user$!: Observable<User | null>;
+export class HomeComponent {
+  private readonly user = inject(AuthService).user;
 
-  constructor(private readonly restService: RecipeService, private readonly messageService: MessageService, private readonly authService: AuthService) {}
-
-  welcomeText = ""
-
-  ngOnInit(): void {
-    this.user$ = this.authService.getUserData();
-    this.restService.getAllRecipes(1, 6).subscribe((response) => {
-      this.allRecipes = response.data ?? [];
-    });
-    // , () => {
-    //   this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Unable to retrieve recipes' });
-    // });
-    this.welcome();
-  }
-
-  welcome() {
-    const welcomeTypes = ['Good morning', 'Good afternoon', 'Good evening'];
+  protected readonly greeting = computed(() => {
     const hour = new Date().getHours();
+    const text = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    return [text, this.user()?.given_name].filter(Boolean).join(' ');
+  });
 
-    if (hour < 12) this.welcomeText = welcomeTypes[0];
-    else if (hour < 18) this.welcomeText = welcomeTypes[1];
-    else this.welcomeText = welcomeTypes[2];
-  }
-
+  protected readonly error = signal('');
+  /** Newest first; undefined while loading. */
+  protected readonly recipes = toSignal(
+    inject(BffService).browseRecipeCards(1, LATEST_COUNT).pipe(
+      map(page => page.data),
+      catchError(error => {
+        this.error.set(apiErrorMessage(error, 'The latest recipes could not be loaded.'));
+        return EMPTY;
+      }),
+    ),
+  );
 }

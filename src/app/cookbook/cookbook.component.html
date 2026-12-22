@@ -1,9 +1,5 @@
-<div class="container">
-  <p-toast></p-toast>
-  <div class="header-container">
-    <app-header></app-header>
-  </div>
-  <div class="content">
-    <router-outlet></router-outlet>
-  </div>
-</div>
+<p-toast />
+<app-header class="z-10 shrink-0" />
+<main #main class="grow overflow-y-auto">
+  <router-outlet />
+</main>

@@ -1,19 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-shopping-list',
-  standalone: true,
-  templateUrl: './shopping-list.component.html',
-  styleUrls: ['./shopping-list.component.scss']
+  template: '<p class="p-8 text-center text-xl text-muted-color">Shopping lists are coming later.</p>',
 })
-export class ShoppingListComponent implements OnInit {
-
-  constructor() {
-    // This is intentionally empty
-  }
-
-  ngOnInit(): void {
-    // This is intentionally empty
-  }
-
-}
+export class ShoppingListComponent {}

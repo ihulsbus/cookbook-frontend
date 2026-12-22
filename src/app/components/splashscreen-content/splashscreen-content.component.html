@@ -1,13 +1,15 @@
 <p-card>
   <ng-template #header>
-    <img [src]="cdn + '/logo/logo_blk.svg'" alt="Logo Image" height="130" class="m-3 logo">
+    <img [src]="logo" alt="Gourmedy" class="m-4 h-32">
   </ng-template>
-  <ng-template #title> Welcome </ng-template>
-  <ng-template #subtitle> This site is currently invite only.</ng-template>
+  <ng-template #title>Welcome</ng-template>
+  <ng-template #subtitle>This site is currently invite only.</ng-template>
   <ng-template #footer>
-    <div class="flex justify-content-between align-items-center mb-1">
-      <p-button [pTooltip]="registrationTooltip" tooltipPosition="bottom" label="Register" icon="pi pi-user-plus" [rounded]="true" [raised]="true" [disabled]="true"></p-button>
-      <app-login-button></app-login-button>
+    <div class="flex items-center justify-between gap-4">
+      <span pTooltip="Registration is currently disabled." tooltipPosition="bottom">
+        <p-button label="Register" icon="pi pi-user-plus" [rounded]="true" [raised]="true" [disabled]="true" />
+      </span>
+      <app-login-button />
     </div>
   </ng-template>
 </p-card>

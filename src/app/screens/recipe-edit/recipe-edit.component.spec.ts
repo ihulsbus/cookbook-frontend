@@ -1,25 +1,108 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { FileSelectEvent } from 'primeng/fileupload';
+import { of, throwError } from 'rxjs';
+import { BffService, CategoryService, CuisinetypeService, DifficultylevelService, FullRecipe, ImageService, TagService } from '../../lib/api-client';
 import { RecipeEditComponent } from './recipe-edit.component';
 
+const recipe = {
+  id: 'r1',
+  name: 'Soup',
+  description: 'Warm',
+  serving_count: 4,
+  ingredients: [{ ingredient_id: 'i1', quantity: '1', unit_id: 'u1' }],
+  instructions: [{ sequence: 1, description: 'Cook' }],
+  metadata: null,
+  images: [],
+  warnings: [],
+} as unknown as FullRecipe;
+
 describe('RecipeEditComponent', () => {
-  let component: RecipeEditComponent;
-  let fixture: ComponentFixture<RecipeEditComponent>;
+  const bff = { getFullRecipe: vi.fn(), updateFullRecipe: vi.fn() };
+  const images = { createImage: vi.fn(), updateImage: vi.fn() };
+  const messages = { add: vi.fn(), clear: vi.fn() };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [ RecipeEditComponent ]
-    })
-    .compileComponents();
-  });
+  beforeEach(() => vi.resetAllMocks());
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(RecipeEditComponent);
-    component = fixture.componentInstance;
+  function edit(loaded: FullRecipe = recipe) {
+    bff.getFullRecipe.mockReturnValue(of(structuredClone(loaded)));
+    images.createImage.mockReturnValue(of({}));
+    images.updateImage.mockReturnValue(of({}));
+    const empty = () => of({ data: [] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: BffService, useValue: bff },
+        { provide: ImageService, useValue: images },
+        { provide: MessageService, useValue: messages },
+        { provide: CategoryService, useValue: { getAllCategory: empty } },
+        { provide: CuisinetypeService, useValue: { getAllCuisinetype: empty } },
+        { provide: DifficultylevelService, useValue: { getAllDificultylevels: empty } },
+        { provide: TagService, useValue: { getAllTags: empty } },
+      ],
+    });
+    // The logic only: the template is checked by the compiler and in the browser.
+    TestBed.overrideComponent(RecipeEditComponent, { set: { template: '', imports: [] } });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(RecipeEditComponent);
+    fixture.componentRef.setInput('id', 'r1');
     fixture.detectChanges();
+    return { component: fixture.componentInstance, navigate };
+  }
+
+  it('saves the recipe and shows it', () => {
+    const { component, navigate } = edit();
+    bff.updateFullRecipe.mockReturnValue(of({ parts: [{ part: 'recipe', status: 'saved' }] }));
+
+    component['confirmSave'](component['draft']()!);
+
+    expect(bff.updateFullRecipe).toHaveBeenCalledWith('r1', expect.objectContaining({ name: 'Soup' }));
+    expect(navigate).toHaveBeenCalledWith(['/app/recipes', 'r1']);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it.each([
+    ['a part failed', () => of({ parts: [{ part: 'metadata', status: 'failed', error: 'down' }] }), 'metadata (down)'],
+    ['the request failed', () => throwError(() => new HttpErrorResponse({ status: 502 })), 'could not be saved'],
+  ])('stays on the page when %s', (_, response, detail) => {
+    const { component, navigate } = edit();
+    bff.updateFullRecipe.mockImplementation(response);
+
+    component['confirmSave'](component['draft']()!);
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(component['saving']()).toBe(false);
+    expect(messages.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: expect.stringContaining(detail) }));
+  });
+
+  it('asks before saving a recipe without steps', () => {
+    const { component } = edit({ ...recipe, instructions: [] });
+
+    component['confirmSave'](component['draft']()!);
+
+    expect(component['emptyDialog']).toBe(true);
+    expect(bff.updateFullRecipe).not.toHaveBeenCalled();
+  });
+
+  it('adds the first cover image and replaces an existing one', () => {
+    const { component } = edit();
+    const file = new File(['x'], 'cover.png');
+    bff.getFullRecipe.mockReturnValue(of({ ...recipe, images: [{ id: 'img1', url: 'signed' }] }));
+
+    component['uploadCover']({ currentFiles: [file] } as unknown as FileSelectEvent);
+    expect(images.createImage).toHaveBeenCalledWith('recipe', 'r1', file);
+    expect(component['cover']()?.url).toBe('signed');
+
+    component['uploadCover']({ currentFiles: [file] } as unknown as FileSelectEvent);
+    expect(images.updateImage).toHaveBeenCalledWith('img1', file);
+  });
+
+  it('does not upload a file the upload component refused', () => {
+    const { component } = edit();
+
+    component['uploadCover']({ files: [new File(['x'], 'big.png')], currentFiles: [] } as unknown as FileSelectEvent);
+
+    expect(images.createImage).not.toHaveBeenCalled();
   });
 });

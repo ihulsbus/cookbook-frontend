@@ -1,24 +1,21 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { AuthService } from '../../lib/auth/auth.service';
 
 @Component({
-    selector: 'app-login-button',
-    standalone: true,
-    templateUrl: './login-button.component.html',
-    styleUrls: ['./login-button.component.scss'],
-    imports: [
-        ButtonModule,
-    ]
+  selector: 'app-login-button',
+  template: `
+    <p-button label="Login" icon="pi pi-sign-in" [loading]="loading()" [rounded]="true" [outlined]="true" [raised]="true" (onClick)="login()" />
+  `,
+  imports: [ButtonModule],
 })
 export class LoginButtonComponent {
+  private readonly auth = inject(AuthService);
 
-  constructor(private oidcSecurityService: OidcSecurityService) { }
-  loading = false;
+  protected readonly loading = signal(false);
 
-  loginWithRedirect(): void {
-    this.loading = true;
-    this.oidcSecurityService.authorize()
+  protected login(): void {
+    this.loading.set(true);
+    this.auth.login();
   }
-
 }

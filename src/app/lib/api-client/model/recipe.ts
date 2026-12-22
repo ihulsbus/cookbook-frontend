@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { Visibility } from './visibility';
 
 
 /**
@@ -29,5 +30,29 @@ export interface Recipe {
      * amount of servings a recipe makes
      */
     serving_count: number;
+    /**
+     * ID of the recipe\'s owner. Set from the authenticated caller on create; read-only otherwise.
+     */
+    owner_id?: string;
+    visibility?: Visibility;
+    /**
+     * When the recipe was created (KIT-39). Read-only.
+     */
+    created_at?: string;
+    /**
+     * When the recipe was last updated (KIT-39). Read-only.
+     */
+    updated_at?: string;
+    /**
+     * When the recipe was moved to the trash. Only set in ?scope=trash results. Read-only.
+     */
+    deleted_at?: string;
+    /**
+     * When a trashed recipe and everything attached to it will be permanently deleted. Only set in ?scope=trash results. Read-only.
+     */
+    purge_at?: string;
 }
+export namespace Recipe {
+}
+
 
