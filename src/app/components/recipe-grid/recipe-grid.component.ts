@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
@@ -14,5 +14,8 @@ export class RecipesGridComponent {
   /** Undefined while loading. */
   readonly recipes = input<RecipeCard[]>();
 
-  protected readonly placeholders = Array.from({ length: 8 }, (_, i) => i);
+  /** How many cards to suggest while loading. */
+  readonly placeholderCount = input(8);
+
+  protected readonly placeholders = computed(() => Array.from({ length: this.placeholderCount() }, (_, i) => i));
 }

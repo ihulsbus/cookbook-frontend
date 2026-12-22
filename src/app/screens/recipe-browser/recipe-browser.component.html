@@ -2,7 +2,7 @@
   <app-filtering-sidebar class="shrink-0 p-4 md:w-64 md:border-r md:border-surface md:shadow-sm" [filter]="filter()" (filterChange)="applyFilter($event)" />
 
   <div class="min-w-0 grow p-4 md:px-6">
-    <div class="flex items-center gap-4 border-b border-surface pb-4">
+    <div class="flex flex-wrap items-center gap-4 border-b border-surface pb-4">
       <h1 class="text-3xl font-medium">Recipes</h1>
       <app-recipe-create />
     </div>

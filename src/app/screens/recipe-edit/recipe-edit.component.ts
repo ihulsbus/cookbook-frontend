@@ -40,6 +40,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
 @Component({
   selector: 'app-recipe-edit',
   templateUrl: './recipe-edit.component.html',
+  host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
   imports: [
     ButtonModule,
     DialogModule,
@@ -80,8 +81,11 @@ export class RecipeEditComponent {
   protected readonly coverKnown = signal(false);
   protected readonly maxImageBytes = MAX_IMAGE_BYTES;
 
-  protected cancelDialog = false;
   protected emptyDialog = false;
+  /** The draft as last loaded or saved, to tell whether there are unsaved changes. */
+  private savedDraft = '';
+  /** Answers the navigation that waits for the "Discard changes?" dialog. */
+  protected readonly leaveRequest = signal<((leave: boolean) => void) | null>(null);
   protected uploadDialog = false;
 
   protected readonly categories = this.catalog<Category>('categories', (page, limit) => this.categoryService.getAllCategory(page, limit));
@@ -102,12 +106,40 @@ export class RecipeEditComponent {
     this.loadError.set('');
     return this.bff.getFullRecipe(id).subscribe({
       next: recipe => {
-        this.draft.set(toDraft(recipe));
+        const draft = toDraft(recipe);
+        this.savedDraft = JSON.stringify(draft);
+        this.draft.set(draft);
         this.cover.set(recipe.images[0]);
         this.coverKnown.set(!recipe.warnings.some(({ part }) => part === 'images'));
       },
       error: error => this.loadError.set(apiErrorMessage(error, 'The recipe could not be loaded.')),
     });
+  }
+
+  /** Asks for confirmation if leaving the page would lose changes. */
+  canLeave(): boolean | Promise<boolean> {
+    if (!this.hasChanges()) {
+      return true;
+    }
+    this.answerLeave(false); // a newer navigation replaces one that still waits
+    return new Promise(resolve => this.leaveRequest.set(resolve));
+  }
+
+  protected answerLeave(leave: boolean): void {
+    this.leaveRequest()?.(leave);
+    this.leaveRequest.set(null);
+  }
+
+  /** Lets the browser ask when the tab is closed or reloaded, which the router does not see. */
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasChanges()) {
+      event.preventDefault();
+    }
+  }
+
+  private hasChanges(): boolean {
+    const draft = this.draft();
+    return draft !== undefined && JSON.stringify(draft) !== this.savedDraft;
   }
 
   protected addStep(draft: RecipeDraft): void {
@@ -133,10 +165,11 @@ export class RecipeEditComponent {
   protected save(draft: RecipeDraft): void {
     this.emptyDialog = false;
     this.saving.set(true);
+    const sentDraft = JSON.stringify(draft);
     this.bff.updateFullRecipe(this.id(), toInput(draft)).subscribe({
       next: result => {
         this.saving.set(false);
-        this.reportSave(result);
+        this.reportSave(result, sentDraft);
       },
       error: error => {
         this.saving.set(false);
@@ -146,12 +179,13 @@ export class RecipeEditComponent {
   }
 
   /** Every part is saved separately, so some can fail. Saving again completes the rest. */
-  private reportSave({ parts }: SaveResult): void {
+  private reportSave({ parts }: SaveResult, sentDraft: string): void {
     const failed = parts.filter(({ status }) => status === 'failed' || status === 'not_attempted');
     if (failed.length) {
       this.saveFailed(`Not saved: ${failed.map(({ part, error }) => (error ? `${part} (${error})` : part)).join(', ')}. Save again to retry.`);
       return;
     }
+    this.savedDraft = sentDraft;
     this.messages.add({ severity: 'success', summary: 'Recipe saved' });
     this.router.navigate(['/app/recipes', this.id()]);
   }

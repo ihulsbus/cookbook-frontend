@@ -1,6 +1,6 @@
-<div class="mb-4 flex gap-2">
+<div class="mb-4 flex flex-wrap gap-2">
   <p-button size="small" label="Add" icon="pi pi-plus" [rounded]="true" [outlined]="true" [raised]="true" (onClick)="openForm(null)" />
-  <p-button size="small" label="Delete" severity="danger" icon="pi pi-trash" [rounded]="true" [outlined]="true" [raised]="true" [disabled]="!selected.length" (onClick)="removing = selected" />
+  <p-button size="small" label="Remove" severity="danger" icon="pi pi-trash" [rounded]="true" [outlined]="true" [raised]="true" [disabled]="!selected.length" (onClick)="removing = selected" />
 </div>
 
 <p-table size="small" [value]="ingredients()" dataKey="ingredient_id" [(selection)]="selected">
@@ -18,9 +18,9 @@
       <td>{{ line.name || 'Unknown ingredient' }}</td>
       <td>{{ line.quantity }} {{ line.unit_name }}</td>
       <td>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <p-button size="small" icon="pi pi-pencil" [ariaLabel]="'Edit ' + line.name" [rounded]="true" [outlined]="true" (onClick)="openForm(line)" />
-          <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete ' + line.name" [rounded]="true" [outlined]="true" (onClick)="removing = [line]" />
+          <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Remove ' + line.name" [rounded]="true" [outlined]="true" (onClick)="removing = [line]" />
         </div>
       </td>
     </tr>
@@ -44,7 +44,7 @@
     </div>
     <div class="flex flex-col gap-1">
       <label for="line-quantity">Amount</label>
-      <p-inputnumber inputId="line-quantity" [min]="0" [maxFractionDigits]="3" [(ngModel)]="form.quantity" />
+      <p-inputnumber inputId="line-quantity" [fluid]="true" [min]="0" [maxFractionDigits]="3" [(ngModel)]="form.quantity" />
     </div>
     <div class="flex flex-col gap-1">
       <label for="line-unit">Unit</label>
@@ -55,23 +55,17 @@
     <div class="flex w-full flex-wrap justify-between gap-2">
       <app-create-ingredient label="New ingredient" (createdIngredient)="loadCatalog()" />
       <div class="flex gap-2">
-        <p-button size="small" label="Cancel" icon="pi pi-times" severity="danger" [rounded]="true" [outlined]="true" (onClick)="formVisible = false" />
-        <p-button size="small" label="OK" icon="pi pi-check" severity="success" [rounded]="true" [outlined]="true" [disabled]="!form.ingredientId || !form.unitId || form.quantity === null || duplicate" (onClick)="saveLine()" />
+        <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="formVisible = false" />
+        <p-button size="small" [label]="form.original ? 'Update' : 'Add'" [rounded]="true" [disabled]="!form.ingredientId || !form.unitId || form.quantity === null || duplicate" (onClick)="saveLine()" />
       </div>
     </div>
   </ng-template>
 </p-dialog>
 
-<p-dialog [visible]="removing.length > 0" (visibleChange)="removing = []" header="Confirm" [modal]="true" styleClass="w-full max-w-md m-4">
-  <p>
-    @if (removing.length === 1) {
-      Remove <b>{{ removing[0].name }}</b> from the recipe?
-    } @else {
-      Remove the {{ removing.length }} selected ingredients from the recipe?
-    }
-  </p>
+<p-dialog [visible]="removing.length > 0" (visibleChange)="removing = []" [header]="removing.length === 1 ? 'Remove ' + (removing[0].name || 'ingredient') + '?' : 'Remove ' + removing.length + ' ingredients?'" [modal]="true" styleClass="w-full max-w-md m-4">
+  <p>This takes effect when you save the recipe.</p>
   <ng-template #footer>
-    <p-button label="No" icon="pi pi-times" [rounded]="true" [outlined]="true" (onClick)="removing = []" />
-    <p-button label="Yes" icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="removeLines()" />
+    <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="removing = []" />
+    <p-button label="Remove" severity="danger" [rounded]="true" [outlined]="true" (onClick)="removeLines()" />
   </ng-template>
 </p-dialog>

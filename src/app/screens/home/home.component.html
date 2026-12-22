@@ -6,6 +6,9 @@
   @if (error()) {
     <p-message severity="error">{{ error() }}</p-message>
   } @else {
-    <app-latest-recipes [recipes]="recipes()" />
+    <section aria-labelledby="latest">
+      <h2 id="latest" class="mb-4 text-2xl font-semibold">Latest recipes</h2>
+      <app-recipe-grid [recipes]="recipes()" [placeholderCount]="latestCount" />
+    </section>
   }
 </div>

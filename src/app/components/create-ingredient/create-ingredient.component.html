@@ -9,7 +9,7 @@
     }
   </div>
   <ng-template #footer>
-    <p-button size="small" label="Cancel" icon="pi pi-times" severity="danger" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
-    <p-button size="small" label="Create" icon="pi pi-check" severity="success" [rounded]="true" [outlined]="true" [disabled]="field.invalid" (onClick)="create()" />
+    <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
+    <p-button size="small" label="Create" [rounded]="true" [disabled]="field.invalid" (onClick)="create()" />
   </ng-template>
 </p-dialog>

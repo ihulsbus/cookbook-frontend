@@ -1,16 +1,16 @@
-<header class="flex h-14 items-center justify-between gap-4 border-b border-surface px-2 shadow-sm">
-  <a routerLink="/app/home" class="shrink-0">
-    <img [src]="logo" alt="Gourmedy home" class="h-14 p-2">
+<header class="flex min-h-14 items-center justify-between gap-4 border-b border-surface px-2 shadow-sm">
+  <a routerLink="/app/home" class="min-w-0">
+    <img [src]="logo" alt="Gourmedy home" class="h-14 max-w-full p-2">
   </a>
 
-  <nav class="hidden grow self-end md:block" aria-label="Main">
-    <p-tabs [value]="activePage()">
-      <p-tablist>
-        @for (page of pages; track page.path) {
-          <p-tab [value]="page.path" [routerLink]="page.path">{{ page.label }}</p-tab>
-        }
-      </p-tablist>
-    </p-tabs>
+  <nav class="hidden grow self-stretch md:block" aria-label="Main">
+    <ul class="flex h-full flex-wrap">
+      @for (page of pages; track page.path) {
+        <li>
+          <a [routerLink]="page.path" routerLinkActive="border-primary! text-color!" ariaCurrentWhenActive="page" class="flex h-full min-h-11 items-center border-b-2 border-transparent px-4 font-semibold text-muted-color hover:text-color focus-visible:-outline-offset-2">{{ page.label }}</a>
+        </li>
+      }
+    </ul>
   </nav>
 
   <div class="shrink-0">
@@ -25,7 +25,7 @@
     }
     <p-menu #menu [model]="userMenu" [popup]="true" />
 
-    <p-button class="md:hidden" icon="pi pi-bars" label="Menu" aria-haspopup="true" (onClick)="mobile.toggle($event)" />
+    <p-button class="md:hidden" icon="pi pi-bars" ariaLabel="Menu" (onClick)="mobile.toggle($event)" />
     <p-menu #mobile [model]="mobileMenu" [popup]="true" />
   </div>
 </header>
