@@ -3,7 +3,7 @@ import { fetchAllPages } from './pagination';
 
 describe('fetchAllPages', () => {
   it('joins every page, in order', () => {
-    const fetchPage = vi.fn((page: number) => of({ data: [`item ${page}`], pagination: { has_next: page < 3 } }));
+    const fetchPage = vi.fn((page: number) => of({ data: [`item ${page}`], pagination: { page, has_next: page < 3 } }));
     let items: string[] = [];
 
     fetchAllPages(fetchPage).subscribe(result => (items = result));
@@ -22,7 +22,7 @@ describe('fetchAllPages', () => {
     const next = vi.fn();
     const error = vi.fn();
 
-    fetchAllPages(page => (page === 1 ? of({ data: [1], pagination: { has_next: true } }) : throwError(() => new Error('down'))))
+    fetchAllPages(page => (page === 1 ? of({ data: [1], pagination: { page, has_next: true } }) : throwError(() => new Error('down'))))
       .subscribe({ next, error });
 
     expect(next).not.toHaveBeenCalled();

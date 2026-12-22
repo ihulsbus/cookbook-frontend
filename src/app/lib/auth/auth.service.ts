@@ -14,6 +14,11 @@ export class AuthService {
     { initialValue: null },
   );
 
+  /** Whether the user is in an Authentik group, such as "cookbook-admin". */
+  hasGroup(group: string): boolean {
+    return this.user()?.groups?.includes(group) ?? false;
+  }
+
   login(): void {
     this.oidc.authorize();
   }

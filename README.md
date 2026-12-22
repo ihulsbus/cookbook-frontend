@@ -15,7 +15,7 @@ Use Node 24 (`nvm use`), then run `npm ci`.
 | `npm run build` | Builds into `dist/` |
 | `npm test` | Runs the unit tests with [Vitest](https://vitest.dev) |
 | `npm run lint` | Runs ESLint |
-| `npm run generate:api` | Regenerates `src/app/lib/api-client` from the OpenAPI specification. Do not edit that folder by hand |
+| `npm run gen:api` | Regenerates `src/app/lib/api-client` from the OpenAPI specification on the backend's master branch. Do not edit that folder by hand |
 
 Logging in always goes through Authentik (`auth.gourmedy.com`), also with `start:local`.
 
