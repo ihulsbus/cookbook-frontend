@@ -1,43 +1,32 @@
-<p-button class="p-button-outlined" label="New" icon="pi pi-plus" [rounded]="true" [raised]="true" [outlined]="true" (click)="openDialog()"></p-button>
-<p-dialog header="New recipe" [breakpoints]="{'960px': '75vw', '640px': '100vw'}" [modal]="true" [(visible)]="visible">
-  <div class="p-fluid">
-    <div class="p-field">
-      <label for="recipeTitle">Title</label>
-      <input pTextarea #recipeTitle="ngModel" class="form-control" required type="text" id="recipeTitle" type="text" [(ngModel)]="recipe.name"/>
-      <div *ngIf="recipeTitle.invalid && (recipeTitle.dirty || recipeTitle.touched)" class="alert">
+<p-button label="New" icon="pi pi-plus" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="open()" />
 
-        <div *ngIf="recipeTitle.errors?.['required']" class="mb-2">
-          Title is required.
-        </div>
-      </div>
+<p-dialog header="New recipe" [modal]="true" [(visible)]="visible" styleClass="w-full max-w-lg m-4">
+  <form #form="ngForm" class="flex flex-col gap-4" (ngSubmit)="create()">
+    <div class="flex flex-col gap-1">
+      <label for="recipe-name">Title</label>
+      <input pInputText #name="ngModel" id="recipe-name" name="name" type="text" required [(ngModel)]="recipe.name">
+      @if (name.invalid && name.touched) {
+        <small class="text-red-600">Title is required.</small>
+      }
     </div>
-
-    <div class="p-field">
-      <label for="recipeDescription">Description</label>
-      <br />
-      <textarea pTextarea #recipeDescription="ngModel" class="form-control" required id="recipeDescription" type="text"  maxlength="280" [(ngModel)]="recipe.description"></textarea>
-      <div *ngIf="recipeDescription.invalid && (recipeDescription.dirty || recipeDescription.touched)" class="alert">
-
-        <div *ngIf="recipeDescription.errors?.['required']" class="mb-2">
-          Description is required.
-        </div>
-      </div>
+    <div class="flex flex-col gap-1">
+      <label for="recipe-description">Description</label>
+      <textarea pTextarea #description="ngModel" id="recipe-description" name="description" rows="3" required maxlength="280" [(ngModel)]="recipe.description"></textarea>
+      @if (description.invalid && description.touched) {
+        <small class="text-red-600">Description is required.</small>
+      }
     </div>
-
-    <div class="p-field">
-      <label for="recipePersons">Servings</label>
-      <p-inputNumber #recipePersons="ngModel" class="form-control" id="recipePersons" [(ngModel)]="recipe.serving_count" mode="decimal" [min]="0" [showButtons]="true"></p-inputNumber>
-      <div *ngIf="recipePersons.invalid && (recipePersons.dirty || recipePersons.touched)" class="alert">
-
-        <div *ngIf="recipePersons.errors?.['required']" class="mb-2">
-          Amount of persons is required.
-        </div>
-      </div>
+    <div class="flex flex-col gap-1">
+      <label for="recipe-servings">Servings</label>
+      <p-inputnumber #servings="ngModel" inputId="recipe-servings" name="servings" required [min]="1" [showButtons]="true" [(ngModel)]="recipe.serving_count" />
+      @if (servings.invalid && servings.touched) {
+        <small class="text-red-600">The number of servings is required.</small>
+      }
     </div>
-  </div>
+  </form>
 
-  <ng-template pTemplate="footer">
-    <p-button class="p-button-outlined" label="Cancel" icon="pi pi-cross" [rounded]="true" [raised]="true" [outlined]="true" severity="danger" (click)="closeDialog()"></p-button>
-    <p-button class="p-button-outlined" label="Create" icon="pi pi-check" [rounded]="true" [raised]="true" [outlined]="true" severity="success" (click)="createRecipe()" [disabled]="recipeTitle.invalid || recipeDescription.invalid || recipePersons.invalid"></p-button>
+  <ng-template #footer>
+    <p-button label="Cancel" icon="pi pi-times" severity="danger" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
+    <p-button type="submit" label="Create" icon="pi pi-check" severity="success" [rounded]="true" [outlined]="true" [loading]="saving()" [disabled]="form.invalid || saving()" (onClick)="create()" />
   </ng-template>
 </p-dialog>

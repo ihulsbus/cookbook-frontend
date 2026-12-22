@@ -4,7 +4,7 @@ import { PaginationMetadata } from './api-client';
 
 /** Shape shared by every generated `PaginatedXResponse`. */
 interface PaginatedResponse<T> {
-  data?: Array<T>;
+  data?: T[];
   pagination?: PaginationMetadata;
 }
 

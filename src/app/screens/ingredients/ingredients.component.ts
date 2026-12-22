@@ -1,99 +1,72 @@
-import { Component, OnInit } from '@angular/core';
-import { IngredientService, Ingredient } from '../../lib/api-client';
-import { fetchAllPages } from '../../lib/pagination';
+import { Component, inject, signal } from '@angular/core';
 import { MessageService } from 'primeng/api';
-import { CreateIngredientComponent } from 'src/app/components/create-ingredient/create-ingredient.component';
-import { TableModule } from 'primeng/table';
+import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import {Button} from "primeng/button";
-import { CommonModule } from '@angular/common';
-import {InputText} from "primeng/inputtext";
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputTextModule } from 'primeng/inputtext';
+import { TableModule } from 'primeng/table';
+import { catchError, forkJoin, map, of } from 'rxjs';
+import { CreateIngredientComponent } from '../../components/create-ingredient/create-ingredient.component';
+import { apiErrorMessage } from '../../lib/api-error';
+import { Ingredient, IngredientService } from '../../lib/api-client';
+import { fetchAllPages } from '../../lib/pagination';
+import { sortByName } from '../../lib/sort-by-name';
 
 @Component({
-    selector: 'app-ingredients',
-    standalone: true,
-    templateUrl: './ingredients.component.html',
-  imports: [
-    CreateIngredientComponent,
-    TableModule,
-    DialogModule,
-    CommonModule,
-    InputText,
-    Button,
-  ]
+  selector: 'app-ingredients',
+  templateUrl: './ingredients.component.html',
+  imports: [ButtonModule, CreateIngredientComponent, DialogModule, IconFieldModule, InputIconModule, InputTextModule, TableModule],
 })
-export class IngredientsComponent implements OnInit {
-  ingredient = {} as Ingredient;
-  ingredients: Ingredient[] = [];
-  loading = true;
-  filters: object = {};
-  deleteIngredientDialog = false;
-  deleteIngredientsDialog = false;
-  selectedIngredients: Ingredient[] = [];
+export class IngredientsComponent {
+  private readonly ingredientService = inject(IngredientService);
+  private readonly messages = inject(MessageService);
 
-  constructor(private readonly ingredientService: IngredientService, public messageService: MessageService) { }
+  protected readonly ingredients = signal<Ingredient[]>([]);
+  protected readonly loading = signal(true);
 
-  ngOnInit(): void {
-    this.getIngredients()
+  protected selected: Ingredient[] = [];
+  /** Ingredients waiting for the user to confirm their deletion. */
+  protected deleting: Ingredient[] = [];
+
+  constructor() {
+    this.load();
   }
 
-  getEventValue($event: any): string {
-    return $event.target.value;
-  }
-
-  getIngredients() {
-    fetchAllPages<Ingredient>((page, limit) => this.ingredientService.getAllIngredient(page, limit)).subscribe((ingredients) => {
-      this.ingredients = ingredients;
-      this.loading = false;
-    });
-  }
-
-  clearFilter(table: any) {
-    table.clear();
-  }
-
-  confirmDeleteIngredient(ingredient: Ingredient) {
-    this.ingredient = ingredient;
-    this.deleteIngredientDialog = true;
-  }
-
-  confirmDeleteSelected() {
-    this.deleteIngredientsDialog = true;
-  }
-  deleteIngredient() {
-    this.ingredientService.deleteIngredient(this.ingredient.id).subscribe({
-      next: () => {
-        this.updateSuccess()
-        this.deleteIngredientDialog = false;
-        this.getIngredients()
+  protected load(): void {
+    this.loading.set(true);
+    fetchAllPages<Ingredient>((page, limit) => this.ingredientService.getAllIngredient(page, limit)).subscribe({
+      next: ingredients => {
+        this.ingredients.set(sortByName(ingredients));
+        this.loading.set(false);
       },
-      error: () => {
-        this.updateFailed()
-      }
+      error: error => {
+        this.loading.set(false);
+        this.messages.add({ severity: 'error', summary: 'Error', detail: apiErrorMessage(error, 'The ingredients could not be loaded') });
+      },
     });
   }
 
-  deleteIngredients() {
-    for (const ingredient of this.selectedIngredients) {
-      this.ingredientService.deleteIngredient(ingredient.id).subscribe({
-        next: () => {
-          this.updateSuccess()
-          this.deleteIngredientDialog = false;
-          this.getIngredients()
-        },
-        error: () => {
-          this.updateFailed()
-        }
-      });
-    }
-    this.deleteIngredientsDialog = false;
-    this.getIngredients()
-  }
-  updateSuccess() {
-    this.messageService.add({ severity: 'success', summary: 'Update successful' });
-  }
-  updateFailed() {
-    this.messageService.add({ severity: 'error', summary: 'Update failed' });
-  }
+  protected delete(): void {
+    const deletions = this.deleting.map(ingredient =>
+      this.ingredientService.deleteIngredient(ingredient.id).pipe(
+        map(() => null),
+        catchError(error => of(`${ingredient.name}: ${apiErrorMessage(error, 'could not be deleted')}`)),
+      ),
+    );
+    this.deleting = [];
+    this.selected = [];
 
+    // Reload only once every deletion is done.
+    forkJoin(deletions).subscribe(results => {
+      const failures = results.filter(failure => failure !== null);
+      if (failures.length < results.length) {
+        this.messages.add({ severity: 'success', summary: 'Deleted', detail: `${results.length - failures.length} ingredient(s)` });
+      }
+      for (const detail of failures) {
+        this.messages.add({ severity: 'error', summary: 'Not deleted', detail, life: 8000 });
+      }
+      this.load();
+    });
+  }
 }

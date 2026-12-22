@@ -1,11 +1,11 @@
-<div class="">
-  <div *ngIf="user$ | async as profile" class="flex flex-row justify-content-start mx-8">
-    <span>
-      <div class="text-5xl font-medium mt-5 ml-4">{{welcomeText}} {{profile['given_name']?.charAt(0)?.toUpperCase()}}{{profile['given_name']?.slice(1)}}</div>
-      <div class="text-2xl ml-4 mb-3">What would you like to cook today?</div>
-    </span>
+<div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-8">
+  <div>
+    <h1 class="text-4xl font-medium md:text-5xl">{{ greeting() }}</h1>
+    <p class="mt-2 text-xl text-muted-color md:text-2xl">What would you like to cook today?</p>
   </div>
-  <div class="flex flex-row justify-content-center">
-    <app-latest-recipes [recipes]="allRecipes" class=""></app-latest-recipes>
-  </div>
+  @if (error()) {
+    <p-message severity="error">{{ error() }}</p-message>
+  } @else {
+    <app-latest-recipes [recipes]="recipes()" />
+  }
 </div>

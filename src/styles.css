@@ -1,13 +1,37 @@
-/* You can add global styles to this file, and also import other style files */
-@import "primeicons/primeicons.css";
-@import "tailwindcss";
-@plugin "tailwindcss-primeui";
+/* PrimeNG adds its styles at runtime. Naming its layer here, between Tailwind's
+   base and utilities, lets utility classes override PrimeNG components. */
+@layer theme, base, primeng, components, utilities;
 
-html, body { height: 100%; }
-body {
-  margin: 0;
-  font-family: Avenir, "Helvetica Neue", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import "tailwindcss";
+@import "tailwindcss-primeui";
+
+@theme {
+  --font-sans: Avenir, "Helvetica Neue", sans-serif;
 }
 
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Tailwind resets lists and links. Text from the instruction editor needs them. */
+@layer components {
+  .rich-text ol {
+    list-style: decimal inside;
+  }
+
+  .rich-text ul {
+    list-style: disc inside;
+  }
+
+  .rich-text a {
+    text-decoration: underline;
+  }
+}

@@ -252,17 +252,18 @@ export class MetadataService {
 
     /**
      * Get all recipe metadata
-     * Retrieves metadata of all recipes known to the API in a paginated format
+     * Retrieves metadata of all recipes known to the API in a paginated format (admins only), or of the recipes in ids that the caller may read
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
+     * @param ids Comma-separated UUIDs, at most 100. Returns these entries on one page, leaving out unknown ones.
      * @param body No Body. 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllRecipeMetadata(page?: number, limit?: number, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedRecipeMetadataResponse>;
-    public getAllRecipeMetadata(page?: number, limit?: number, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedRecipeMetadataResponse>>;
-    public getAllRecipeMetadata(page?: number, limit?: number, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedRecipeMetadataResponse>>;
-    public getAllRecipeMetadata(page?: number, limit?: number, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public getAllRecipeMetadata(page?: number, limit?: number, ids?: string, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedRecipeMetadataResponse>;
+    public getAllRecipeMetadata(page?: number, limit?: number, ids?: string, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedRecipeMetadataResponse>>;
+    public getAllRecipeMetadata(page?: number, limit?: number, ids?: string, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedRecipeMetadataResponse>>;
+    public getAllRecipeMetadata(page?: number, limit?: number, ids?: string, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {
@@ -272,6 +273,10 @@ export class MetadataService {
         if (limit !== undefined && limit !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
             <any>limit, 'limit');
+        }
+        if (ids !== undefined && ids !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>ids, 'ids');
         }
 
         let localVarHeaders = this.defaultHeaders;

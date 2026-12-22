@@ -1,8 +1,9 @@
-<div class="background" [ngStyle]="background">
-  <div class="flex flex-column justify-content-center flex-grow-1">
-    <app-splashscreen-content class="splash"></app-splashscreen-content>
+<div class="flex h-screen flex-col items-center bg-surface-200 bg-cover bg-center" [style.background-image]="backgroundImage">
+  <div class="flex grow items-center p-4">
+    <app-splashscreen-content />
   </div>
-  <div class="attribute" [innerHTML]="images[imageNR].copyright"></div>
+  <p class="mb-2 rounded bg-surface-0/80 px-2 text-sm">
+    Background by <a class="underline" [href]="background.profile">{{ background.author }}</a>
+    on <a class="underline" href="https://unsplash.com">Unsplash</a>
+  </p>
 </div>
-
-

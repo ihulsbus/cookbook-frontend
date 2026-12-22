@@ -17,6 +17,8 @@ import { CustomHttpParameterCodec }                          from '../encoder';
 import { Observable }                                        from 'rxjs';
 
 // @ts-ignore
+import { InlineObject } from '../model/inlineObject';
+// @ts-ignore
 import { PaginatedUnitResponse } from '../model/paginatedUnitResponse';
 // @ts-ignore
 import { Unit } from '../model/unit';
@@ -247,14 +249,15 @@ export class UnitService {
      * Retrieve all units known to the API in a paginated format
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
+     * @param ids Comma-separated UUIDs, at most 100. Returns these entries on one page, leaving out unknown ones.
      * @param body No body
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllUnits(page?: number, limit?: number, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedUnitResponse>;
-    public getAllUnits(page?: number, limit?: number, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedUnitResponse>>;
-    public getAllUnits(page?: number, limit?: number, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedUnitResponse>>;
-    public getAllUnits(page?: number, limit?: number, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public getAllUnits(page?: number, limit?: number, ids?: string, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedUnitResponse>;
+    public getAllUnits(page?: number, limit?: number, ids?: string, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedUnitResponse>>;
+    public getAllUnits(page?: number, limit?: number, ids?: string, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedUnitResponse>>;
+    public getAllUnits(page?: number, limit?: number, ids?: string, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {
@@ -264,6 +267,10 @@ export class UnitService {
         if (limit !== undefined && limit !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
             <any>limit, 'limit');
+        }
+        if (ids !== undefined && ids !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>ids, 'ids');
         }
 
         let localVarHeaders = this.defaultHeaders;

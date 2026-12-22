@@ -1,19 +1,14 @@
-import { Component, OnInit } from '@angular/core';
-import { environment } from 'src/environments/environment';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-logoff',
-  standalone: true,
-  templateUrl: './logoff.component.html',
-  styleUrls: ['./logoff.component.css']
+  template: `
+    <div class="flex h-screen flex-col items-center justify-center gap-4 p-4 text-center">
+      <h1 class="text-5xl">Please visit again!</h1>
+      <a routerLink="/" class="underline">Back to the start page</a>
+    </div>
+  `,
+  imports: [RouterLink],
 })
-export class LogoffComponent implements OnInit {
-  baseURL: string = environment.baseURL
-
-  constructor() {
-  }
-
-  ngOnInit(): void {
-  }
-
-}
+export class LogoffComponent {}

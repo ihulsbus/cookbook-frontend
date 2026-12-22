@@ -43,6 +43,14 @@ export interface Recipe {
      * When the recipe was last updated (KIT-39). Read-only.
      */
     updated_at?: string;
+    /**
+     * When the recipe was moved to the trash. Only set in ?scope=trash results. Read-only.
+     */
+    deleted_at?: string;
+    /**
+     * When a trashed recipe and everything attached to it will be permanently deleted. Only set in ?scope=trash results. Read-only.
+     */
+    purge_at?: string;
 }
 export namespace Recipe {
 }

@@ -1,61 +1,56 @@
-import { ApplicationConfig } from '@angular/core';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideHttpClient } from '@angular/common/http';
-import { providePrimeNG } from 'primeng/config';
-import { importProvidersFrom } from '@angular/core';
-import { environment as env } from '../environments/environment';
-import { AppRoutingModule } from './app.routes';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { AuthInterceptor } from './lib/auth/auth.interceptor';
-import { ApiModule, BASE_PATH } from './lib/api-client';
-import { AuthModule, LogLevel } from 'angular-auth-oidc-client';
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-
+import { authInterceptor, LogLevel, provideAuth, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
+import { providePrimeNG } from 'primeng/config';
+import { environment as env } from '../environments/environment';
 import { routes } from './app.routes';
+import { BASE_PATH } from './lib/api-client';
 import { Noir } from './themePreset';
 
 export const appConfig: ApplicationConfig = {
-    providers: [
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withComponentInputBinding()),
-        provideAnimationsAsync(),
-        providePrimeNG({
-            ripple: true,
-            theme: {
-              preset: Noir,
-                options: {
-                  prefix: 'p',
-                  darkModeSelector: false || 'none',
-                  cssLayer: {
-                    name: 'primeng',
-                    order: 'theme, base, primeng'
-                  }
-                }
-            }
-        }),
-        importProvidersFrom(
-            AppRoutingModule,
-            AuthModule.forRoot({
-                config: {
-                    authority: `${env.oidc.domain}`,
-                    redirectUrl: `${env.baseURL}/oidc/callback`,
-                    postLoginRoute: '/app/home',
-                    secureRoutes: [env.backend],
-                    postLogoutRedirectUri: '/loggedout',
-                    clientId: `${env.oidc.clientId}`,
-                    scope: 'openid profile email groups offline_access',
-                    responseType: 'code',
-                    silentRenew: true,
-                    silentRenewUrl: `${env.baseURL}/oidc/silent-renew`,
-                    useRefreshToken: true,
-                    renewTimeBeforeTokenExpiresInSeconds: 60,
-                    ignoreNonceAfterRefresh: true,
-                    logLevel: LogLevel.Warn,
-                },
-            }),
-            ApiModule
-        ),
-        { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
-        { provide: BASE_PATH, useValue: `${env.backend}/api/v2` },
-        provideHttpClient(),
-    ]
+    // Adds the access token, but only to requests that match secureRoutes.
+    provideHttpClient(withInterceptors([authInterceptor()])),
+    providePrimeNG({
+      ripple: true,
+      theme: {
+        preset: Noir,
+        options: {
+          prefix: 'p',
+          darkModeSelector: 'none',
+          // Keep in step with the layer order in styles.css.
+          cssLayer: {
+            name: 'primeng',
+            order: 'theme, base, primeng, components, utilities',
+          },
+        },
+      },
+    }),
+    // The check runs before the first navigation, so the guard has an answer
+    // and the login callback is handled before the router rewrites its URL.
+    provideAuth({
+      config: {
+        authority: env.oidc.domain,
+        // Spelled out: Authentik's issuer ends in a slash, and the library would add a second one.
+        authWellknownEndpointUrl: `${env.oidc.domain}.well-known/openid-configuration`,
+        redirectUrl: `${env.baseURL}/oidc/callback`,
+        postLoginRoute: '/app/home',
+        secureRoutes: [env.backend],
+        postLogoutRedirectUri: `${env.baseURL}/loggedout`,
+        clientId: env.oidc.clientId,
+        // "groups" carries the households and roles the backend checks.
+        scope: 'openid profile email groups offline_access',
+        responseType: 'code',
+        silentRenew: true,
+        useRefreshToken: true,
+        renewTimeBeforeTokenExpiresInSeconds: 60,
+        ignoreNonceAfterRefresh: true,
+        logLevel: LogLevel.Warn,
+      },
+    }, withAppInitializerAuthCheck()),
+    { provide: BASE_PATH, useValue: `${env.backend}/api/v2` },
+  ],
 };

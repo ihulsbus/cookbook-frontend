@@ -1,60 +1,35 @@
-<div class="px-4 py-4 md:px-6 lg:px-8">
-  <div class="text-3xl font-medium text-900 header flex flex-row">
-    <div class="flex justify-content-start">
-      <span class="title">Recipes</span>
-      <span class="buttons">
-        <app-recipe-create></app-recipe-create>
-      </span>
-    </div>
-  </div>
-  <hr class="my-3 mx-0 border-top-1 border-none surface-border flex flex-row" />
-  <div class="container">
-    <div class="grid" *ngIf="recipes.length; else noThings">
-      <p-card *ngFor="let recipe of recipes" header="{{recipe.name}}" routerLink="/app/recipes/{{recipe.id}}" class="card">
-        <ng-template pTemplate="header">
-          <img #img alt="Header" [src]="imageMap[recipe.id].url" (error)="img.src='assets/images/placeholder.png'" style="height: 228.17px; object-fit: cover;">
-        </ng-template>
-        <ng-template pTemplate="subtitle">
-          <span class="p-row-1">
-            <i class="pi pi-clock p-mr-5"></i>
-            {{ recipe.preparation_time }} Minutes
-          </span>
-          <span class="p-row-1">
-            <i class="pi pi-user p-mr-5"></i>
-            {{ recipe.serving_count }}
-          </span>
-        </ng-template>
-        <p class="text-sm text-700 mb-2 truncate" style="max-height: 3rem; overflow: hidden; text-overflow: ellipsis;">
-          {{ recipe.description }}
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+  @for (recipe of recipes(); track recipe.id) {
+    <a [routerLink]="['/app/recipes', recipe.id]" class="group flex flex-col overflow-hidden rounded-lg border border-surface shadow-sm transition-shadow hover:shadow-md">
+      <div class="h-56 overflow-hidden">
+        <img [appImage]="recipe.cover_image_url" alt="" class="size-full object-cover transition-transform duration-300 group-hover:scale-105">
+      </div>
+      <div class="flex grow flex-col gap-2 p-4">
+        <h2 class="text-xl font-semibold">{{ recipe.name }}</h2>
+        <p class="flex flex-wrap gap-x-4 text-sm text-muted-color">
+          @if (recipe.prep_time) {
+            <span><i class="pi pi-clock mr-1" aria-hidden="true"></i>{{ recipe.prep_time }} minutes</span>
+          }
+          @if (recipe.owner_display_name) {
+            <span><i class="pi pi-user mr-1" aria-hidden="true"></i>{{ recipe.owner_display_name }}</span>
+          }
         </p>
-        <ng-template pTemplate="footer">
-          <div *ngIf="recipe.categories?.length; else noCategories">
-            <span *ngFor="let category of recipe.categories" class="p-row-1">
-              <p-chip label="{{category.name}}" [style]="{'margin-right': '0.5rem'}"></p-chip>
-            </span>
+        @if (recipe.tags.length) {
+          <div class="mt-auto flex flex-wrap gap-2 pt-2">
+            @for (tag of recipe.tags; track tag.id) {
+              <p-tag [value]="tag.name" severity="secondary" />
+            }
           </div>
-          <div class="mt-1" *ngIf="recipe.tags?.length; else noTags">
-            <span *ngFor="let tag of recipe.tags" class="p-row-1 mt-1">
-              <p-tag value="{{tag.name}}" severity="secondary" [rounded]="false" [style]="{'margin-right': '0.5rem'}"></p-tag>
-            </span>
-          </div>
-        </ng-template>
-      </p-card>
-    </div>
-  </div>
+        }
+      </div>
+    </a>
+  } @empty {
+    @if (recipes()) {
+      <p class="col-span-full py-8 text-center text-2xl text-muted-color">No recipes found.</p>
+    } @else {
+      @for (placeholder of placeholders; track placeholder) {
+        <p-skeleton height="20rem" />
+      }
+    }
+  }
 </div>
-<ng-template #noThings>
-  <div class="text-3xl text-500">
-    No Result
-  </div>
-</ng-template>
-<ng-template #noCategories>
-  <div >
-    <p-chip label="No categories" styleClass="bg-blue-100" [style]="{'margin-right': '0.5rem'}"></p-chip>
-  </div>
-</ng-template>
-<ng-template #noTags>
-  <div class="mt-1">
-    <p-tag value="No tags" [rounded]="true" [style]="{'margin-right': '0.5rem'}"></p-tag>
-  </div>
-</ng-template>

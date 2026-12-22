@@ -1,87 +1,31 @@
-<div class="hide-mobile">
-  <span class="text-3xl">Filtering</span>
-
-  <hr class="my-3 mx-0 border-top-1 border-none surface-border" />
-  <div class="input">
-    <label htmlFor="search">Search</label>
-    <span class="p-input-icon-left">
-      <i class="pi pi-search"></i>
-      <input type="text" id="search" placeholder="Searchterm" pInputText [(ngModel)]="searchText" (input)="filterRecipes()" />
-    </span>
-  </div>
-  <div class="input">
-    <span class="p-label input">
-      <label htmlFor="category">Category</label>
-      <p-multiselect
-        [style]="{'width': '95%'}"
-        id="category"
-        [showClear]="true"
-        [options]="categories"
-        [(ngModel)]="selectedCategories"
-        display="chip"
-        optionLabel="name"
-        placeholder="Select a Category"
-        (onChange)="filterRecipes()">
-
-      </p-multiselect >
-    </span>
-  </div>
-  <div class="input">
-    <span class="p-label input">
-      <label htmlFor="tag">Tag</label>
-      <p-multiselect
-        [style]="{'width': '95%'}"
-        id="tag"
-        [showClear]="true"
-        [options]="tags"
-        [(ngModel)]="selectedTags"
-        display="chip"
-        optionLabel="name"
-        placeholder="Select a Tag"
-        (onChange)="filterRecipes()">
-      </p-multiselect >
-    </span>
-  </div>
+<div class="hidden md:block">
+  <h2 class="mb-4 text-2xl">Filters</h2>
+  <ng-container [ngTemplateOutlet]="fields" [ngTemplateOutletContext]="{ prefix: 'side' }" />
 </div>
 
-<div class="show-mobile">
-  <p-button type="button" icon="pi pi-bars" label="Filters" [outlined]="true" [raised]="true"  (click)="filtersVisible = true"
-    aria-haspopup="true" aria-controls="overlay_menu">Filters</p-button>
-  <p-sidebar [(visible)]="filtersVisible" class="h-auto">
-    <span class="text-3xl">Filtering</span>
-    <hr class="my-3 mx-0 border-top-1 border-none surface-border" />
-    <div class="input">
-      <p>Search</p>
-      <span class="p-input-icon-left">
-        <i class="pi pi-search"></i>
-        <input type="text" [style]="{'width': '95%'}" placeholder="Search term" pInputText [(ngModel)]="searchText"
-          (input)="filterRecipes()" />
-      </span>
+<div class="md:hidden">
+  <p-button icon="pi pi-filter" label="Filters" [outlined]="true" [raised]="true" (onClick)="drawerVisible.set(true)" />
+  <p-drawer [(visible)]="drawerVisible" header="Filters">
+    <ng-container [ngTemplateOutlet]="fields" [ngTemplateOutletContext]="{ prefix: 'drawer' }" />
+  </p-drawer>
+</div>
+
+<ng-template #fields let-prefix="prefix">
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-1">
+      <label [attr.for]="prefix + '-search'">Search</label>
+      <p-iconfield>
+        <p-inputicon class="pi pi-search" />
+        <input pInputText type="search" class="w-full" [id]="prefix + '-search'" maxlength="200" placeholder="Recipe name" [ngModel]="filter().q" (ngModelChange)="searchText.next($event)">
+      </p-iconfield>
     </div>
-    <p>Category</p>
-    <p-multiselect
-      [style]="{'width': '95%'}"
-      [showClear]="true"
-      [options]="categories"
-      [(ngModel)]="selectedCategories"
-      display="chip"
-      optionLabel="name"
-      placeholder="Select a Category"
-      (onChange)="filterRecipes()">
-    </p-multiselect>
-    <br>
-    <p>Tag</p>
-    <p-multiselect
-      [style]="{'width': '95%'}"
-      [showClear]="true"
-      [options]="tags"
-      [(ngModel)]="selectedTags"
-      display="chip"
-      optionLabel="name"
-      placeholder="Select a Tag"
-      (onChange)="filterRecipes()">
-    </p-multiselect>
-  </p-sidebar>
-</div>
-
-
+    <div class="flex flex-col gap-1">
+      <label [attr.for]="prefix + '-category'">Category</label>
+      <p-select [inputId]="prefix + '-category'" [options]="categories()" optionLabel="name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Any category" [ngModel]="filter().category" (ngModelChange)="change({ category: $event })" />
+    </div>
+    <div class="flex flex-col gap-1">
+      <label [attr.for]="prefix + '-tag'">Tag</label>
+      <p-select [inputId]="prefix + '-tag'" [options]="tags()" optionLabel="name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Any tag" [ngModel]="filter().tag" (ngModelChange)="change({ tag: $event })" />
+    </div>
+  </div>
+</ng-template>

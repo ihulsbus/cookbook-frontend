@@ -1,66 +1,54 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
-import { CookbookComponent } from './cookbook/cookbook.component';
-import { SplashscreenComponent } from './screens/splashscreen/splashscreen.component';
-import { RecipeDetailComponent } from './screens/recipe-detail/recipe-detail.component';
-import { RecipeEditComponent } from './screens/recipe-edit/recipe-edit.component';
-import { IngredientsComponent } from './screens/ingredients/ingredients.component';
-import { ShoppingListComponent } from './screens/shopping-list/shopping-list.component';
-import { MealPlannerComponent } from './screens/meal-planner/meal-planner.component';
-import { HomeComponent } from './screens/home/home.component';
-import { ProfileComponent } from './screens/profile/profile.component';
-import { RecipeBrowserComponent } from 'src/app/screens/recipe-browser/recipe-browser.component';
-import { AuthGuard } from './lib/auth/auth.guard';
+import { Routes } from '@angular/router';
+import { authGuard } from './lib/auth/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
-    component: SplashscreenComponent,
+    pathMatch: 'full',
+    loadComponent: () => import('./screens/splashscreen/splashscreen.component').then(m => m.SplashscreenComponent),
+  },
+  {
+    path: 'loggedout',
+    loadComponent: () => import('./screens/logoff/logoff.component').then(m => m.LogoffComponent),
   },
   {
     path: 'app',
-    component: CookbookComponent,
-    canActivate: [AuthGuard],
+    loadComponent: () => import('./cookbook/cookbook.component').then(m => m.CookbookComponent),
+    canActivate: [authGuard],
     children: [
       {
         path: 'home',
-        component: HomeComponent,
+        loadComponent: () => import('./screens/home/home.component').then(m => m.HomeComponent),
       },
       {
         path: 'recipes',
-        component: RecipeBrowserComponent,
+        loadComponent: () => import('./screens/recipe-browser/recipe-browser.component').then(m => m.RecipeBrowserComponent),
       },
       {
         path: 'recipes/:id',
-        component: RecipeDetailComponent,
+        loadComponent: () => import('./screens/recipe-detail/recipe-detail.component').then(m => m.RecipeDetailComponent),
       },
       {
         path: 'recipes/:id/edit',
-        component: RecipeEditComponent,
+        loadComponent: () => import('./screens/recipe-edit/recipe-edit.component').then(m => m.RecipeEditComponent),
       },
       {
         path: 'ingredients',
-        component: IngredientsComponent,
+        loadComponent: () => import('./screens/ingredients/ingredients.component').then(m => m.IngredientsComponent),
       },
       {
         path: 'shopping',
-        component: ShoppingListComponent,
+        loadComponent: () => import('./screens/shopping-list/shopping-list.component').then(m => m.ShoppingListComponent),
       },
       {
         path: 'planner',
-        component: MealPlannerComponent,
+        loadComponent: () => import('./screens/meal-planner/meal-planner.component').then(m => m.MealPlannerComponent),
       },
       {
         path: 'profile',
-        component: ProfileComponent,
+        loadComponent: () => import('./screens/profile/profile.component').then(m => m.ProfileComponent),
       },
     ],
   },
-  { path: '**', redirectTo: '', pathMatch: 'full' }
+  { path: '**', redirectTo: '' },
 ];
-
-@NgModule({
-  imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
-})
-export class AppRoutingModule { }

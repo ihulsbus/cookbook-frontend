@@ -1,118 +1,109 @@
-<div class="px-4 py-4 md:px-6 lg:px-8">
-  <div class="flex flex-row flex-wrap">
-    <div class="flex align-items-center cancelButton">
-      <p-button class="mr-2" icon="pi pi-times" label="Cancel" [rounded]="true" [raised]="true" [outlined]="true" severity="danger" (keydown)="cancelPopup=true" (click)="cancelPopup=true"></p-button>
+<div class="mx-auto flex max-w-7xl flex-col gap-6 p-4 md:px-6 lg:px-8">
+  @if (draft(); as draft) {
+    <div class="flex gap-2">
+      <p-button icon="pi pi-times" label="Cancel" severity="danger" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="cancelDialog = true" />
+      <p-button icon="pi pi-check" label="Save" severity="success" [rounded]="true" [raised]="true" [outlined]="true" [loading]="saving()" (onClick)="confirmSave(draft)" />
     </div>
-    <div class="flex align-items-center saveButton">
-      <p-button icon="pi pi-check" label="Save" [rounded]="true" [raised]="true" [outlined]="true" severity="success" (keydown)="saveRecipeUpdate()" (click)="saveRecipeUpdate()"></p-button>
-    </div>
-  </div>
-  <div class="grid grid-nogutter surface-section text-800">
-    <div class="col-12 md:col-6 pl-3 pt-3 text-center md:text-left">
-        <div class="flex flex-row flex-grow-1 md:gap-1 lg:gap-4">
-          <div class="field" style="width: 100%;">
-            <label for="title">Name</label><br />
-            <input pInputText id="title" type="text" class="p-inputtext-lg" placeholder="Recipe title"
-              [(ngModel)]="recipe.name" style="width: 100%;"/>
-          </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="name">Name</label>
+          <input pInputText pSize="large" id="name" type="text" [(ngModel)]="draft.name">
         </div>
-        <div class="flex flex-row md:gap-1 lg:gap-4">
-          <div class="description">
-            <div class="field">
-              <label for="description">Description</label><br />
-              <textarea pTextarea id="description" maxlength="280" [(ngModel)]="recipe.description" class="description" style="height: 300px;"></textarea>
-            </div>
-          </div>
-          <div class="metadata">
-            <div class="field">
-              <i class="pi pi-clock" style="margin-right: 10px"></i>
-              <p-inputNumber class="p-inputnumber-sm" placeholder="Cooking time" [showButtons]="true" suffix=" Minutes"
-                [(ngModel)]="metadata.serving_count"></p-inputNumber>
-            </div>
-            <div class="field">
-              <i class="pi pi-user" style="margin-right: 10px"></i>
-              <p-inputNumber class="p-inputnumber-sm" placeholder="Servings" [showButtons]="true" suffix=" Persons"
-                [(ngModel)]="metadata.serving_count"></p-inputNumber>
-            </div>
-            <div class="mb-2">
-              Categories <p-multiSelect [options]="categories" [(ngModel)]="metadata.categories" placeholder="Select a Category"
-                optionLabel="name" display="chip"></p-multiSelect>
-            </div>
-            <div class="mb-2">
-              Tags <p-multiSelect [options]="tags" [(ngModel)]="metadata.tags" placeholder="Select a tag" optionLabel="name"
-                display="chip"></p-multiSelect>
-            </div>
-            <div class="mb-2">
-              CuisineType <p-select [options]="cuisineTypes" [(ngModel)]="metadata.cuisine_type" placeholder="Select a quisine type"
-                optionLabel="name"></p-select>
-            </div>
-          </div>
+        <div class="flex flex-col gap-1">
+          <label for="description">Description</label>
+          <textarea pTextarea id="description" rows="4" maxlength="280" [(ngModel)]="draft.description"></textarea>
         </div>
-    </div>
-    <div class="col-12 md:col-6 overflow-hidden coverImageContainer">
-      <img src="{{imgUrl}}" onerror="this.src='assets/images/placeholder.png';" alt="Image" class="md:ml-auto block md:h-full cover-image" style="max-height: 458px; clip-path: polygon(8% 0, 100% 0%, 100% 100%, 0 100%)">
-      <p-button icon="pi pi-upload" label="Upload image" [rounded]="true" [raised]="true" (click)="fileUploadToggle()" class="coverImageButton"></p-button>
-    </div>
-  </div>
-  <div class="grid">
-    <div class="col-12 lg:col-6">
-      <div class="pt-3 h-full">
-        <div class="shadow-2 p-3 h-full flex flex-column surface-card" style="border-radius: 6px">
-          <div class="flex justify-content-between align-items-center mb-2">
-            <div class="text-900 font-medium text-xl">Ingredients</div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="flex flex-col gap-1">
+            <label for="servings">Servings</label>
+            <p-inputnumber inputId="servings" styleClass="w-full" [min]="1" [showButtons]="true" [(ngModel)]="draft.servings" />
           </div>
-          <hr class="my-3 mx-0 border-top-1 border-none surface-border" />
-          <app-ingredient-editor [ingredientAmounts]="amounts" (updateIngredientAmounts)="updateIngredientAmounts($event)" class="ingredienteditor"></app-ingredient-editor>
+          @if (draft.metadata; as metadata) {
+            <div class="flex flex-col gap-1">
+              <label for="minutes">Cooking time</label>
+              <p-inputnumber inputId="minutes" styleClass="w-full" [min]="0" [showButtons]="true" suffix=" minutes" [(ngModel)]="metadata.minutes" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cuisine">Cuisine</label>
+              <p-select inputId="cuisine" [options]="cuisines()" optionLabel="name" dataKey="id" placeholder="Select a cuisine" [(ngModel)]="metadata.cuisine" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="difficulty">Difficulty</label>
+              <p-select inputId="difficulty" [options]="difficulties()" optionLabel="level" dataKey="id" placeholder="Select a level" [(ngModel)]="metadata.difficulty" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-1">
+              <label for="categories">Categories</label>
+              <p-multiselect inputId="categories" [options]="categories()" optionLabel="name" dataKey="id" display="chip" placeholder="Select categories" [(ngModel)]="metadata.categories" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-1">
+              <label for="tags">Tags</label>
+              <p-multiselect inputId="tags" [options]="tags()" optionLabel="name" dataKey="id" display="chip" placeholder="Select tags" [(ngModel)]="metadata.tags" />
+            </div>
+          }
         </div>
+        @if (!draft.metadata) {
+          <p-message severity="warn">Cooking time, cuisine, difficulty, categories and tags could not be loaded. They keep their current values when you save.</p-message>
+        }
+      </div>
+
+      <div class="relative h-64 md:h-auto md:min-h-[28rem]">
+        <img [appImage]="cover()?.url" alt="Cover" class="absolute inset-0 size-full object-cover md:[clip-path:polygon(8%_0,100%_0,100%_100%,0_100%)]">
+        <p-button class="absolute right-4 bottom-4" icon="pi pi-upload" label="Upload image" [rounded]="true" [raised]="true" [disabled]="!coverKnown()" (onClick)="uploadDialog = true" />
       </div>
     </div>
 
-    <div class="col-12 lg:col-6">
-      <div class="pt-3 h-full">
-        <div class="shadow-2 p-3 h-full flex flex-column surface-card" style="border-radius: 6px">
-          <div class="flex justify-content-between align-items-center mb-1">
-            <div class="text-900 font-medium text-xl">Method</div>
-            <p-button size="small" icon="pi pi-plus" severity="success" label="Add Step" [rounded]="true" [raised]="true" [outlined]="true" (click)="addInstruction()"> </p-button>
-          </div>
-          <hr class="my-3 mx-0 border-top-1 border-none surface-border" />
-          <div *ngFor="let step of instructions; let i = index" class="mb-3">
-            <div class="flex align-items-center justify-content-between">
-              <div class="text-900 font-semibold mb-1">Step {{ step.sequence }}</div>
-              <p-button class="mb-2" size="small" icon="pi pi-trash" [rounded]="true" [raised]="true" [outlined]="true" severity="danger" (click)="deleteInstruction(i)"></p-button>
-            </div>
-            <p-editor [(ngModel)]="step.description" [style]="{'height': '100%'}"></p-editor>
-          </div>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <section class="min-w-0 rounded-lg border border-surface p-4 shadow-sm">
+        <h2 class="mb-4 border-b border-surface pb-3 text-xl font-medium">Ingredients</h2>
+        <app-ingredient-editor [(ingredients)]="draft.ingredients" />
+      </section>
+
+      <section class="min-w-0 rounded-lg border border-surface p-4 shadow-sm">
+        <div class="mb-4 flex items-center justify-between border-b border-surface pb-3">
+          <h2 class="text-xl font-medium">Method</h2>
+          <p-button size="small" icon="pi pi-plus" severity="success" label="Add step" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="addStep(draft)" />
         </div>
-      </div>
+        @for (step of draft.instructions; track step) {
+          <div class="mb-6">
+            <div class="mb-2 flex items-center justify-between">
+              <h3 class="font-semibold">Step {{ $index + 1 }}</h3>
+              <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete step ' + ($index + 1)" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="removeStep(draft, $index)" />
+            </div>
+            <p-editor [(ngModel)]="step.description" [style]="{ height: '8rem' }" />
+          </div>
+        } @empty {
+          <p class="text-muted-color">No steps yet.</p>
+        }
+      </section>
     </div>
-  </div>
+
+    <p-dialog [(visible)]="uploadDialog" header="Upload image" [modal]="true" styleClass="w-full max-w-md m-4">
+      <p class="mb-4">A new cover image is applied immediately, also when you cancel your other changes.</p>
+      <p-fileupload mode="basic" accept="image/jpeg,image/png" chooseLabel="Choose image" chooseIcon="pi pi-upload" [maxFileSize]="maxImageBytes" [disabled]="uploading()" [customUpload]="true" (onSelect)="uploadCover($event)" />
+    </p-dialog>
+
+    <p-dialog [(visible)]="cancelDialog" header="Discard changes?" [modal]="true" styleClass="w-full max-w-md m-4">
+      <p>Are you sure you want to cancel?</p>
+      <ng-template #footer>
+        <p-button label="No" icon="pi pi-times" [rounded]="true" [outlined]="true" (onClick)="cancelDialog = false" />
+        <p-button label="Yes" icon="pi pi-check" severity="danger" [rounded]="true" [outlined]="true" [routerLink]="['/app/recipes', id()]" />
+      </ng-template>
+    </p-dialog>
+
+    <p-dialog [(visible)]="emptyDialog" header="Save incomplete recipe?" [modal]="true" styleClass="w-full max-w-md m-4">
+      <p>There are no ingredients or no steps yet. Are you sure you want to save this?</p>
+      <ng-template #footer>
+        <p-button label="No" icon="pi pi-times" [rounded]="true" [outlined]="true" (onClick)="emptyDialog = false" />
+        <p-button label="Yes" icon="pi pi-check" [rounded]="true" [outlined]="true" (onClick)="save(draft)" />
+      </ng-template>
+    </p-dialog>
+  } @else if (loadError()) {
+    <p-message severity="error">{{ loadError() }}</p-message>
+  } @else {
+    <p-skeleton height="30rem" />
+    <p-skeleton height="15rem" />
+  }
 </div>
-
-<p-dialog [(visible)]="fileUpload" [style]="{width: '450px'}" header="Confirm" [modal]="true">
-  <p class="font-medium text-900">Caution!</p>
-  <p>Uploading a new cover is applied immediately!</p>
-  <p-fileUpload [customUpload]="true" accept="image/*" [maxFileSize]="10000000" (uploadHandler)="onUploadHandler($event)">
-  </p-fileUpload>
-</p-dialog>
-
-<p-dialog [(visible)]="cancelPopup" [style]="{width: '450px'}" header="Confirm" [modal]="true">
-  <div class="confirmation-content">
-    <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
-    <span>Are you sure you want to cancel?</span>
-  </div>
-  <ng-template pTemplate="footer">
-    <p-button label="No" icon="pi pi-times" [rounded]="true" [raised]="true" [outlined]="true" (click)="cancelPopup = false"></p-button>
-    <p-button label="Yes" icon="pi pi-check" [rounded]="true" [raised]="true" [outlined]="true" severity="danger" [routerLink] = "['/app/recipes/'+recipe.id]"></p-button>
-  </ng-template>
-</p-dialog>
-
-<p-dialog [(visible)]="confirmPopup" [style]="{width: '450px'}" header="Confirm" [modal]="true">
-  <div class="confirmation-content">
-    <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem"></i>
-    <span>There are no ingredients or method specified. Are you sure you want to save this?</span>
-  </div>
-  <ng-template pTemplate="footer">
-    <p-button label="No" icon="pi pi-times" [rounded]="true" [raised]="true" [outlined]="true" (click)="cancelPopup = false">No</p-button>
-    <p-button label="Yes" icon="pi pi-check" [rounded]="true" [raised]="true" [outlined]="true" (click)="uploadRecipe()">Yes</p-button>
-  </ng-template>
-</p-dialog>

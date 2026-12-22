@@ -1,11 +1,16 @@
-<div class="profile flex flex-row justify-content-center mt-5">
+<div class="mx-auto max-w-xl p-4 md:mt-8">
   <p-card header="Profile">
-    <div *ngIf="user$ | async as profile">
-        <p>Nickname: {{profile['name']?.charAt(0)?.toUpperCase()}}{{profile['name']?.slice(1)}}</p>
-        <p>Name: {{profile.name}}</p>
-        <p>Email: {{ profile.email}}</p>
-        <p>Email verified: {{profile['email_verified']}}</p>
-        <p>Roles: {{profile['cookbookroles']}}</p>
-      </div>
-    </p-card>
-  </div>
+    @if (user(); as profile) {
+      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+        <dt class="text-muted-color">Name</dt>
+        <dd>{{ profile.name }}</dd>
+        <dt class="text-muted-color">Email</dt>
+        <dd class="break-all">{{ profile.email }}</dd>
+        <dt class="text-muted-color">Email verified</dt>
+        <dd>{{ profile.email_verified ? 'Yes' : 'No' }}</dd>
+        <dt class="text-muted-color">Groups</dt>
+        <dd class="break-all">{{ profile.groups?.join(', ') || 'None' }}</dd>
+      </dl>
+    }
+  </p-card>
+</div>

@@ -1,26 +1,15 @@
 import { Component } from '@angular/core';
-import { environment } from 'src/environments/environment';
-import { LoginButtonComponent } from 'src/app/components/login-button/login-button.component';
-import { Card } from 'primeng/card';
-import {Button} from "primeng/button";
+import { ButtonModule } from 'primeng/button';
+import { CardModule } from 'primeng/card';
 import { TooltipModule } from 'primeng/tooltip';
+import { environment } from 'src/environments/environment';
+import { LoginButtonComponent } from '../login-button/login-button.component';
 
 @Component({
   selector: 'app-splashscreen-content',
-  standalone: true,
   templateUrl: './splashscreen-content.component.html',
-  styleUrls: ['./splashscreen-content.component.css'],
-  imports: [
-    LoginButtonComponent,
-    Card,
-    Button,
-    TooltipModule,
-  ]
+  imports: [ButtonModule, CardModule, LoginButtonComponent, TooltipModule],
 })
 export class SplashscreenContentComponent {
-
-  cdn = environment.cdn
-
-  registrationTooltip = "Registration is currently disabled."
-
+  protected readonly logo = `${environment.cdn}/logo/logo_blk.svg`;
 }

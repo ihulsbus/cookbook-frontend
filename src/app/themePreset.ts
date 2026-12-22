@@ -1,5 +1,5 @@
-import { definePreset } from "@primeng/themes";
-import Aura from '@primeng/themes/aura';
+import { definePreset } from "@primeuix/themes";
+import Aura from '@primeuix/themes/aura';
 
 export const Noir = definePreset(Aura, {
   semantic: {
@@ -26,7 +26,7 @@ export const Noir = definePreset(Aura, {
       light: {
         primary: {
           color: '{zinc.950}',
-          inverseColor: '#ffffff',
+          contrastColor: '#ffffff',
           hoverColor: '{zinc.900}',
           activeColor: '{zinc.800}'
         },
@@ -40,7 +40,7 @@ export const Noir = definePreset(Aura, {
       dark: {
         primary: {
           color: '{zinc.50}',
-          inverseColor: '{zinc.950}',
+          contrastColor: '{zinc.950}',
           hoverColor: '{zinc.100}',
           activeColor: '{zinc.200}'
         },
@@ -54,3 +54,5 @@ export const Noir = definePreset(Aura, {
     }
   }
 });
+
+

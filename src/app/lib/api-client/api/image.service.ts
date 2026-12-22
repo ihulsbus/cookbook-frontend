@@ -284,14 +284,16 @@ export class ImageService {
      * Returns images stored in the API in a paginated format
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
+     * @param entityIDs Comma-separated UUIDs, at most 100. Returns all images of these entities on one page, oldest first and with signed URLs, leaving out recipes the caller may not read. Without it, the endpoint lists every image and is restricted to admins.
+     * @param entityType Type of the entities in entityIDs
      * @param body No body required
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllImages(page?: number, limit?: number, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedImageResponse>;
-    public getAllImages(page?: number, limit?: number, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedImageResponse>>;
-    public getAllImages(page?: number, limit?: number, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedImageResponse>>;
-    public getAllImages(page?: number, limit?: number, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: string, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedImageResponse>;
+    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: string, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedImageResponse>>;
+    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: string, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedImageResponse>>;
+    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: string, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {
@@ -301,6 +303,14 @@ export class ImageService {
         if (limit !== undefined && limit !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
             <any>limit, 'limit');
+        }
+        if (entityIDs !== undefined && entityIDs !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>entityIDs, 'entityIDs');
+        }
+        if (entityType !== undefined && entityType !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>entityType, 'entityType');
         }
 
         let localVarHeaders = this.defaultHeaders;

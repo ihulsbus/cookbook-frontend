@@ -1,42 +1,29 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map } from 'rxjs';
 import { User } from '../../models/user';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  constructor(private oidcSecurityService: OidcSecurityService) {}
+  private readonly oidc = inject(OidcSecurityService);
 
-  // name/groups come from the ID token claims; see cookbook/authentik/README.md
-  // for how the Authentik provider is configured to include them.
-  getUserData(): Observable<User | null> {
-    return this.oidcSecurityService.userData$.pipe(
-      map((userData: any) => {
-        if (userData && userData.userData) {
-          return {
-            sub: userData.userData.sub,
-            name: userData.userData.name,
-            email: userData.userData.email,
-            picture: userData.userData.picture,
-            groups: userData.userData.groups ?? [],
-            ...userData.userData,
-          } as User;
-        }
-        return null
-      })
-    );
+  /** The logged-in user's claims, or null. */
+  readonly user = toSignal(
+    this.oidc.userData$.pipe(map(({ userData }) => (userData ?? null) as User | null)),
+    { initialValue: null },
+  );
+
+  /** Whether the user is in an Authentik group, such as "cookbook-admin". */
+  hasGroup(group: string): boolean {
+    return this.user()?.groups?.includes(group) ?? false;
   }
 
-  hasGroup(group: string): Observable<boolean> {
-    return this.getUserData().pipe(
-      map((user) => !!user?.groups?.includes(group))
-    );
+  login(): void {
+    this.oidc.authorize();
   }
 
-  getAccessToken(): Observable<string> {
-    return this.oidcSecurityService.getAccessToken();
+  logout(): void {
+    this.oidc.logoff().subscribe();
   }
 }

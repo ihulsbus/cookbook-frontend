@@ -30,9 +30,9 @@ export interface MetadataSearchResponse {
      */
     difficulty_level_id?: string;
     /**
-     * UUID of the preparation time associated to a recipe
+     * Preparation time in minutes
      */
-    preparation_time_id?: string;
+    preparation_time?: number;
     /**
      * UUID of the cuisine type associated to a recipe
      */

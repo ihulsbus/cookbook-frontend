@@ -336,15 +336,17 @@ export class RecipeService {
      * Retrieves recipes from the API in a paginated format
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
-     * @param scope Narrows the result to recipes the caller owns (\&quot;mine\&quot;), recipes explicitly shared with the caller directly or via a group (\&quot;shared\&quot;), or owned-plus-public, the default behavior (\&quot;all\&quot;)
+     * @param scope Narrows the result to recipes the caller owns (\&quot;mine\&quot;), recipes explicitly shared with the caller directly or via a group (\&quot;shared\&quot;), owned-plus-public, the default behavior (\&quot;all\&quot;), or the caller\&#39;s own deleted recipes that can still be restored, most recently deleted first (\&quot;trash\&quot;)
+     * @param q Only recipes whose name contains this text, ignoring case
+     * @param ids Comma-separated UUIDs, at most 1000. Only these recipes, still subject to scope and paginated as usual.
      * @param body No request body required
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all', body?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedRecipeResponse>;
-    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all', body?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedRecipeResponse>>;
-    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all', body?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedRecipeResponse>>;
-    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all', body?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedRecipeResponse>;
+    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedRecipeResponse>>;
+    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedRecipeResponse>>;
+    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {
@@ -358,6 +360,14 @@ export class RecipeService {
         if (scope !== undefined && scope !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
             <any>scope, 'scope');
+        }
+        if (q !== undefined && q !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>q, 'q');
+        }
+        if (ids !== undefined && ids !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>ids, 'ids');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -567,6 +577,72 @@ export class RecipeService {
             {
                 context: localVarHttpContext,
                 body: body,
+                responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Restore a deleted recipe
+     * Takes a recipe out of the trash. Owner only, and only within the retention window (trash.retentionDays, 30 days by default). 404 covers a recipe the caller doesn\&#39;t own, one that isn\&#39;t in the trash, and one whose window has passed. List the trash with GET /recipe?scope&#x3D;trash.
+     * @param recipeID UUID of a recipe
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public restoreRecipe(recipeID: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<Recipe>;
+    public restoreRecipe(recipeID: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<Recipe>>;
+    public restoreRecipe(recipeID: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<Recipe>>;
+    public restoreRecipe(recipeID: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+        if (recipeID === null || recipeID === undefined) {
+            throw new Error('Required parameter recipeID was null or undefined when calling restoreRecipe.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (apiKey_1) required
+        localVarCredential = this.configuration.lookupCredential('apiKey_1');
+        if (localVarCredential) {
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'application/json',
+                'text/plain'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/recipe/${this.configuration.encodeParam({name: "recipeID", value: recipeID, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/restore`;
+        return this.httpClient.request<Recipe>('post', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
                 responseType: <any>responseType_,
                 withCredentials: this.configuration.withCredentials,
                 headers: localVarHeaders,

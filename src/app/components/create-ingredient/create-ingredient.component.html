@@ -1,26 +1,15 @@
-<p-button size="small" label="New" icon="pi pi-plus" [rounded]="true" [outlined]="true" [raised]="true" (click)="openDialog()"></p-button>
-<p-dialog header="New ingredient" [breakpoints]="{'960px': '75vw', '640px': '100vw'}" [style]="{ width: '50vw'}"
-  [modal]="true" [(visible)]="visible">
-  <ng-template pTemplate="header">
-    Create Ingredient
-  </ng-template>
-    <div class="p-fluid">
-      <div class="p-field">
-        <label for="name">Ingredient Name</label>
-        <input id="name" type="text" pInputText [(ngModel)]="ingredient.name" class="form-control" required minlength="4" #name="ngModel" />
-      </div>
-      <div *ngIf="name.invalid && (name.dirty || name.touched)" class="alert">
+<p-button size="small" [label]="label()" icon="pi pi-plus" [rounded]="true" [outlined]="true" [raised]="true" (onClick)="open()" />
 
-        <div *ngIf="name.errors?.['required']">
-          Name is required.
-        </div>
-        <div *ngIf="name.errors?.['minlength']">
-          Name must be at least 4 characters long.
-        </div>
-      </div>
-    </div>
-  <ng-template pTemplate="footer">
-    <p-button size="small" label="Cancel" icon="pi pi-times" severity="danger" [rounded]="true" [outlined]="true" [raised]="true" (click)="closeDialog()"></p-button>
-    <p-button size="small" label="Create" icon="pi pi-check" severity="success" [rounded]="true" [outlined]="true" [raised]="true" (click)="createIngredient()" [disabled]="name.invalid"></p-button>
+<p-dialog header="New ingredient" [modal]="true" appendTo="body" [(visible)]="visible" styleClass="w-full max-w-md m-4">
+  <div class="flex flex-col gap-1">
+    <label for="ingredient-name">Name</label>
+    <input pInputText #field="ngModel" id="ingredient-name" type="text" required minlength="4" [(ngModel)]="name">
+    @if (field.invalid && field.touched) {
+      <small class="text-red-600">The name must be at least 4 characters long.</small>
+    }
+  </div>
+  <ng-template #footer>
+    <p-button size="small" label="Cancel" icon="pi pi-times" severity="danger" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
+    <p-button size="small" label="Create" icon="pi pi-check" severity="success" [rounded]="true" [outlined]="true" [disabled]="field.invalid" (onClick)="create()" />
   </ng-template>
 </p-dialog>

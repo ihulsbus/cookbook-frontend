@@ -22,7 +22,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v5
         with:
-          node-version: '20.18.2'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install dependencies
@@ -32,12 +32,7 @@ jobs:
         run: npx ng build
 
       - name: Test
-        run: npx ng test --watch=false --browsers=ChromeHeadless
+        run: npx ng test --watch=false
 
-      # Lint has a large pre-existing backlog (mostly in the OpenAPI-generated
-      # src/app/lib/api-client/ code, which regenerates from the backend spec
-      # and isn't meant to be hand-fixed - see KIT-73). Reported, not gated,
-      # until that debt is tracked down separately.
       - name: Lint
-        continue-on-error: true
         run: npx ng lint
