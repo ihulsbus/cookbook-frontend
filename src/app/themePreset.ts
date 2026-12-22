@@ -1,7 +1,28 @@
 import { definePreset } from "@primeuix/themes";
 import Aura from '@primeuix/themes/aura';
 
+// Aura's red, yellow and green text is too pale to read on a light background:
+// these shades reach a contrast of at least 4.5:1.
+const statusText = {
+  error: { color: '{red.700}' },
+  warn: { color: '{yellow.800}' },
+  success: { color: '{green.700}' }
+};
+
 export const Noir = definePreset(Aura, {
+  components: {
+    button: {
+      colorScheme: {
+        light: {
+          outlined: {
+            danger: { color: '{red.700}', borderColor: '{red.300}' }
+          }
+        }
+      }
+    },
+    message: { colorScheme: { light: statusText } },
+    toast: { colorScheme: { light: statusText } }
+  },
   semantic: {
     focusRing: {
       width: '2px',

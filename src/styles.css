@@ -15,6 +15,12 @@
     height: 100%;
   }
 
+  /* The same focus ring as PrimeNG's buttons. */
+  a:focus-visible {
+    outline: 2px dashed var(--p-primary-color);
+    outline-offset: 1px;
+  }
+
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -33,5 +39,17 @@
 
   .rich-text a {
     text-decoration: underline;
+  }
+
+  /* Chosen chips continue on the next line instead of being cut off. */
+  .p-multiselect-display-chip .p-multiselect-label {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  /* Page numbers do the same with large text. */
+  .p-paginator-pages {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }

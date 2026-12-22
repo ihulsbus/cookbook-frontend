@@ -1,6 +1,6 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { authInterceptor, LogLevel, provideAuth, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
 import { providePrimeNG } from 'primeng/config';
 import { environment as env } from '../environments/environment';
@@ -11,7 +11,12 @@ import { Noir } from './themePreset';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      // Keeps the browser history intact when someone stays on a page with unsaved changes.
+      withRouterConfig({ canceledNavigationResolution: 'computed' }),
+    ),
     // Adds the access token, but only to requests that match secureRoutes.
     provideHttpClient(withInterceptors([authInterceptor()])),
     providePrimeNG({

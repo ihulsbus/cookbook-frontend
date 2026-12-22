@@ -4,13 +4,13 @@
   <p-table #table [value]="ingredients()" dataKey="id" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]" [globalFilterFields]="['name']" [(selection)]="selected" [loading]="loading()">
     <ng-template #caption>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <app-create-ingredient (createdIngredient)="load()" />
           <p-button size="small" icon="pi pi-trash" label="Delete" severity="danger" [rounded]="true" [raised]="true" [outlined]="true" [disabled]="!selected.length" (onClick)="deleting = selected" />
         </div>
-        <p-iconfield>
+        <p-iconfield class="max-w-full">
           <p-inputicon class="pi pi-search" />
-          <input pInputText #search type="search" aria-label="Search ingredients" placeholder="Search" (input)="table.filterGlobal(search.value, 'contains')">
+          <input pInputText #search class="max-w-full" type="search" aria-label="Search ingredients" placeholder="Search" (input)="table.filterGlobal(search.value, 'contains')">
         </p-iconfield>
       </div>
     </ng-template>
@@ -36,16 +36,10 @@
   </p-table>
 </div>
 
-<p-dialog [visible]="deleting.length > 0" (visibleChange)="deleting = []" header="Confirm" [modal]="true" styleClass="w-full max-w-md m-4">
-  <p>
-    @if (deleting.length === 1) {
-      Are you sure you want to delete <b>{{ deleting[0].name }}</b>?
-    } @else {
-      Are you sure you want to delete the {{ deleting.length }} selected ingredients?
-    }
-  </p>
+<p-dialog [visible]="deleting.length > 0" (visibleChange)="deleting = []" [header]="deleting.length === 1 ? 'Delete ' + deleting[0].name + '?' : 'Delete ' + deleting.length + ' ingredients?'" [modal]="true" styleClass="w-full max-w-md m-4">
+  <p>You will no longer be able to add {{ deleting.length === 1 ? 'it' : 'them' }} to recipes.</p>
   <ng-template #footer>
-    <p-button label="No" icon="pi pi-times" [rounded]="true" [outlined]="true" (onClick)="deleting = []" />
-    <p-button label="Yes" icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="delete()" />
+    <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="deleting = []" />
+    <p-button label="Delete" severity="danger" [rounded]="true" [outlined]="true" (onClick)="delete()" />
   </ng-template>
 </p-dialog>

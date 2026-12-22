@@ -105,4 +105,49 @@ describe('RecipeEditComponent', () => {
 
     expect(images.createImage).not.toHaveBeenCalled();
   });
+
+  describe('with unsaved changes', () => {
+    function change() {
+      const { component } = edit();
+      component['draft']()!.instructions[0].description = 'Bake';
+      return component;
+    }
+
+    it('asks before leaving, and stays or leaves as answered', async () => {
+      const component = change();
+
+      const stay = component.canLeave();
+      expect(component['leaveRequest']()).not.toBeNull();
+      component['answerLeave'](false);
+      await expect(stay).resolves.toBe(false);
+
+      const leave = component.canLeave();
+      component['answerLeave'](true);
+      await expect(leave).resolves.toBe(true);
+    });
+
+    it('lets the browser warn when the tab closes', () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      change()['warnBeforeUnload'](event as BeforeUnloadEvent);
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('does not ask after saving', () => {
+      const component = change();
+      bff.updateFullRecipe.mockReturnValue(of({ parts: [{ part: 'recipe', status: 'saved' }] }));
+      component['confirmSave'](component['draft']()!);
+      expect(component.canLeave()).toBe(true);
+    });
+
+    it('still asks when a part was not saved', () => {
+      const component = change();
+      bff.updateFullRecipe.mockReturnValue(of({ parts: [{ part: 'recipe', status: 'failed' }] }));
+      component['confirmSave'](component['draft']()!);
+      expect(component.canLeave()).not.toBe(true);
+    });
+  });
+
+  it('does not ask when nothing changed', () => {
+    expect(edit().component.canLeave()).toBe(true);
+  });
 });

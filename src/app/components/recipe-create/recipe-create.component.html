@@ -18,7 +18,7 @@
     </div>
     <div class="flex flex-col gap-1">
       <label for="recipe-servings">Servings</label>
-      <p-inputnumber #servings="ngModel" inputId="recipe-servings" name="servings" required [min]="1" [showButtons]="true" [(ngModel)]="recipe.serving_count" />
+      <p-inputnumber #servings="ngModel" inputId="recipe-servings" [fluid]="true" name="servings" required [min]="1" [showButtons]="true" [(ngModel)]="recipe.serving_count" />
       @if (servings.invalid && servings.touched) {
         <small class="text-red-600">The number of servings is required.</small>
       }
@@ -26,7 +26,7 @@
   </form>
 
   <ng-template #footer>
-    <p-button label="Cancel" icon="pi pi-times" severity="danger" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
-    <p-button type="submit" label="Create" icon="pi pi-check" severity="success" [rounded]="true" [outlined]="true" [loading]="saving()" [disabled]="form.invalid || saving()" (onClick)="create()" />
+    <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
+    <p-button type="submit" label="Create" [rounded]="true" [loading]="saving()" [disabled]="form.invalid || saving()" (onClick)="create()" />
   </ng-template>
 </p-dialog>

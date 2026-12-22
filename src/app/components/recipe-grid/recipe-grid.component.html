@@ -27,7 +27,7 @@
     @if (recipes()) {
       <p class="col-span-full py-8 text-center text-2xl text-muted-color">No recipes found.</p>
     } @else {
-      @for (placeholder of placeholders; track placeholder) {
+      @for (placeholder of placeholders(); track placeholder) {
         <p-skeleton height="20rem" />
       }
     }
