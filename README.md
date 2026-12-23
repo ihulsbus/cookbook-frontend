@@ -14,10 +14,31 @@ Use Node 24 (`nvm use`), then run `npm ci`.
 | `npm run start:local` | The same, against the backend running in Docker on `http://localhost` |
 | `npm run build` | Builds into `dist/` |
 | `npm test` | Runs the unit tests with [Vitest](https://vitest.dev) |
+| `npm run e2e` | Runs the end-to-end tests, see below |
 | `npm run lint` | Runs ESLint |
 | `npm run gen:api` | Regenerates `src/app/lib/api-client` from the OpenAPI specification on the backend's master branch. Do not edit that folder by hand |
 
 Logging in always goes through Authentik (`auth.gourmedy.com`), also with `start:local`.
+
+## End-to-end tests
+
+[Playwright](https://playwright.dev) runs the app in Chromium against the real backend in Docker. The tests bring their
+own Authentik with two test users, so they never touch the live one.
+
+```bash
+npx playwright install chromium   # first time only
+npm run e2e:up                    # starts the backend, which takes a few minutes the first time
+npm run e2e
+npm run e2e:down                  # stops the backend and deletes its data
+```
+
+- The backend's compose file comes from `../backend`. Set `BACKEND_DIR` if your checkout is somewhere else.
+- Ports 80, 4200 and 9100 must be free, so stop `npm start` and the backend's own stack first.
+- The backend runs the images that are published for its master branch, not your local changes.
+- `e2e/docker-compose.yml` describes what differs from the backend's own stack.
+- Images are not covered: the stack has no S3 storage.
+
+Deleting and sharing go through the API, because the app has no buttons for them yet (KIT-53 and KIT-62).
 
 ## Styling
 

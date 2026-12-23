@@ -6,6 +6,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
+    "e2e": "playwright test",
+    "e2e:up": "e2e/stack.sh up",
+    "e2e:down": "e2e/stack.sh down",
     "download:api-template": "openapi-generator-cli author template -g typescript-angular -o ./openapi-generator-template ",
     "gen:api": "openapi-generator-cli generate -i https://raw.githubusercontent.com/ihulsbus/cookbook/master/openapi.yaml -g typescript-angular -o src/app/lib/api-client --template-dir ./openapi-generator-template --additional-properties=ngVersion=21.0.0",
     "start:local": "ng serve --configuration local"
@@ -42,6 +45,7 @@
     "@angular/compiler-cli": "^21.0.0",
     "@eslint/js": "^9.39.0",
     "@openapitools/openapi-generator-cli": "^2.19.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.13.0",
     "angular-eslint": "^21.0.0",
     "eslint": "^9.39.0",

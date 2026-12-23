@@ -1,0 +1,132 @@
+# Laid over the backend's docker-compose.yml by stack.sh, which also sets the variables used here.
+# Paths without a variable are relative to the backend's folder.
+name: cookbook-e2e
+
+x-service: &service
+  # The images are only built for amd64.
+  platform: linux/amd64
+  depends_on:
+    authentik:
+      condition: service_healthy
+  # The check needs wget, which the images do not have. Traefik skips services that fail it, so stack.sh waits instead.
+  healthcheck: &no-check
+    disable: true
+
+x-authentik: &authentik
+  image: ghcr.io/goauthentik/server:2026.8
+  environment:
+    AUTHENTIK_POSTGRESQL__HOST: authentik-postgres
+    AUTHENTIK_POSTGRESQL__PASSWORD: ${E2E_AUTHENTIK_DB_PASSWORD:?}
+    AUTHENTIK_SECRET_KEY: ${E2E_AUTHENTIK_SECRET_KEY:?}
+    AUTHENTIK_BOOTSTRAP_PASSWORD: ${E2E_AUTHENTIK_ADMIN_PASSWORD:?}
+    AUTHENTIK_BOOTSTRAP_TOKEN: ${E2E_AUTHENTIK_TOKEN:?}
+    AUTHENTIK_DISABLE_UPDATE_CHECK: "true"
+    AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+    # The same port inside and outside Docker: the address is part of every token.
+    AUTHENTIK_LISTEN__HTTP: 0.0.0.0:9100
+    E2E_USER_PASSWORD: ${E2E_USER_PASSWORD:?}
+  volumes:
+    - ./authentik/blueprints:/blueprints/cookbook:ro
+    - ${E2E_DIR:?}/authentik/test-users.yaml:/blueprints/e2e/test-users.yaml:ro
+    - ${E2E_DIR:?}/authentik/healthcheck.py:/e2e/healthcheck.py:ro
+  depends_on:
+    authentik-postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    container_name: !reset null
+    ports: !reset []
+
+  rabbitmq:
+    container_name: !reset null
+    ports: !reset []
+
+  traefik:
+    container_name: !reset null
+    # Older versions cannot talk to Docker 29.
+    image: traefik:v3.6
+    ports: !override
+      - "127.0.0.1:80:80"
+
+  # MinIO's images are no longer published. The tests upload no images, so nothing has to replace it.
+  minio:
+    profiles: ["never"]
+  minio-init:
+    profiles: ["never"]
+
+  recipe-service:
+    <<: *service
+    container_name: !reset null
+    volumes: ["${E2E_CONFIG:?}/recipe-service/config.yaml:/config/config.yaml:ro"]
+  metadata-service:
+    <<: *service
+    container_name: !reset null
+    volumes: ["${E2E_CONFIG:?}/metadata-service/config.yaml:/config/config.yaml:ro"]
+  ingredient-service:
+    <<: *service
+    container_name: !reset null
+    volumes: ["${E2E_CONFIG:?}/ingredient-service/config.yaml:/config/config.yaml:ro"]
+  instruction-service:
+    <<: *service
+    container_name: !reset null
+    volumes: ["${E2E_CONFIG:?}/instruction-service/config.yaml:/config/config.yaml:ro"]
+  image-service:
+    platform: linux/amd64
+    healthcheck: *no-check
+    container_name: !reset null
+    volumes: ["${E2E_CONFIG:?}/image-service/config.yaml:/config/config.yaml:ro"]
+    depends_on: !override
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      authentik:
+        condition: service_healthy
+  search-service:
+    <<: *service
+    container_name: !reset null
+    volumes: ["${E2E_CONFIG:?}/search-service/config.yaml:/config/config.yaml:ro"]
+  user-service:
+    <<: *service
+    container_name: !reset null
+    volumes: ["${E2E_CONFIG:?}/user-service/config.yaml:/config/config.yaml:ro"]
+  bff-service:
+    <<: *service
+    container_name: !reset null
+    volumes: ["${E2E_CONFIG:?}/bff-service/config.yaml:/config/config.yaml:ro"]
+
+  authentik-postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: authentik
+      POSTGRES_DB: authentik
+      POSTGRES_PASSWORD: ${E2E_AUTHENTIK_DB_PASSWORD:?}
+    networks: [cookbook-network]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U authentik"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  authentik:
+    <<: *authentik
+    command: server
+    ports:
+      - "127.0.0.1:9100:9100"
+    networks:
+      cookbook-network:
+        # Browsers send every *.localhost name to this machine, so both sides reach it by this name.
+        aliases: [auth.localhost]
+    healthcheck:
+      test: ["CMD", "python", "/e2e/healthcheck.py"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  authentik-worker:
+    <<: *authentik
+    command: worker
+    networks: [cookbook-network]
+    healthcheck:
+      disable: true
