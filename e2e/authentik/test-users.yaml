@@ -1,0 +1,42 @@
+version: 1
+metadata:
+  name: cookbook-e2e-users
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+
+# Two ordinary users for the e2e tests. Their password comes from stack.sh.
+
+entries:
+  # Creates the groups, and the application they log in to.
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
+        name: cookbook-oidc
+      required: true
+
+  # Recent versions of Authentik refuse every login without this, and the backend's blueprint does not set it yet.
+  - model: authentik_providers_oauth2.oauth2provider
+    identifiers:
+      name: cookbook-web
+    attrs:
+      grant_types: [authorization_code, refresh_token]
+
+  - model: authentik_core.user
+    identifiers:
+      username: alice
+    attrs:
+      name: Alice Baker
+      email: alice@example.com
+      password: !Env E2E_USER_PASSWORD
+      groups:
+        - !Find [authentik_core.group, [name, cookbook-user]]
+
+  - model: authentik_core.user
+    identifiers:
+      username: bob
+    attrs:
+      name: Bob Cook
+      email: bob@example.com
+      password: !Env E2E_USER_PASSWORD
+      groups:
+        - !Find [authentik_core.group, [name, cookbook-user]]
