@@ -1,6 +1,7 @@
 export const environment = {
   baseURL: 'http://localhost:4200',
-  backend: 'https://api.gourmedy.com',
+  // The dev server passes /api on to the live API, see proxy.conf.mjs.
+  backend: 'http://localhost:4200',
   cdn: 'https://s3.gourmedy.com/cbhbe',
   production: false,
   oidc: {

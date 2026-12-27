@@ -105,7 +105,8 @@
               "buildTarget": "cookbook-frontend:build:production"
             },
             "development": {
-              "buildTarget": "cookbook-frontend:build:development"
+              "buildTarget": "cookbook-frontend:build:development",
+              "proxyConfig": "proxy.conf.mjs"
             },
             "local": {
               "buildTarget": "cookbook-frontend:build:local"

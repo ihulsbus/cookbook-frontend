@@ -18,7 +18,11 @@ Use Node 24 (`nvm use`), then run `npm ci`.
 | `npm run lint` | Runs ESLint |
 | `npm run gen:api` | Regenerates `src/app/lib/api-client` from the OpenAPI specification on the backend's master branch. Do not edit that folder by hand |
 
-Logging in always goes through Authentik (`auth.gourmedy.com`), also with `start:local`.
+`npm start` works on the live data, and you log in with your own account on `auth.gourmedy.com`. The dev server passes the
+API calls on (`proxy.conf.mjs`), because the live API refuses requests that come straight from `localhost`.
+
+`npm run start:local` uses the Authentik in the backend's compose file. Log in as `demo` or `friend`, see its
+`DOCKER_SETUP.md`.
 
 ## End-to-end tests
 
