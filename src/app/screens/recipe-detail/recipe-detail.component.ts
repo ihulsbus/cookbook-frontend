@@ -8,6 +8,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { IngredientListComponent } from '../../components/ingredient-list/ingredient-list.component';
+import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService, FullRecipe } from '../../lib/api-client';
 import { ImageFallbackDirective } from '../../lib/image-fallback.directive';
@@ -20,7 +21,7 @@ interface Result {
 @Component({
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.component.html',
-  imports: [ButtonModule, ChipModule, ImageFallbackDirective, IngredientListComponent, MessageModule, RouterLink, SkeletonModule, TagModule],
+  imports: [ButtonModule, ChipModule, ImageFallbackDirective, IngredientListComponent, MessageModule, RecipeDeleteComponent, RouterLink, SkeletonModule, TagModule],
 })
 export class RecipeDetailComponent {
   private readonly bff = inject(BffService);

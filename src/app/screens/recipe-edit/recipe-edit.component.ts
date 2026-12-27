@@ -16,6 +16,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TextareaModule } from 'primeng/textarea';
 import { catchError, Observable, of, Subscription, switchMap } from 'rxjs';
 import { IngredientEditorComponent } from '../../components/ingredient-editor/ingredient-editor.component';
+import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import {
   BffService,
@@ -25,6 +26,7 @@ import {
   CuisineType,
   DifficultyLevel,
   DifficultylevelService,
+  FullRecipe,
   ImageData,
   ImageService,
   SaveResult,
@@ -53,6 +55,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
     InputTextModule,
     MessageModule,
     MultiSelectModule,
+    RecipeDeleteComponent,
     RouterLink,
     SelectModule,
     SkeletonModule,
@@ -73,6 +76,8 @@ export class RecipeEditComponent {
   readonly id = input.required<string>();
 
   protected readonly draft = signal<RecipeDraft | undefined>(undefined);
+  /** The recipe as loaded, without the changes in the draft. */
+  protected readonly recipe = signal<FullRecipe | undefined>(undefined);
   protected readonly loadError = signal('');
   protected readonly saving = signal(false);
   protected readonly uploading = signal(false);
@@ -107,6 +112,7 @@ export class RecipeEditComponent {
     return this.bff.getFullRecipe(id).subscribe({
       next: recipe => {
         const draft = toDraft(recipe);
+        this.recipe.set(recipe);
         this.savedDraft = JSON.stringify(draft);
         this.draft.set(draft);
         this.cover.set(recipe.images[0]);
@@ -140,6 +146,11 @@ export class RecipeEditComponent {
   private hasChanges(): boolean {
     const draft = this.draft();
     return draft !== undefined && JSON.stringify(draft) !== this.savedDraft;
+  }
+
+  /** Lets the user leave without a question about unsaved changes. */
+  protected forgetChanges(): void {
+    this.savedDraft = JSON.stringify(this.draft());
   }
 
   protected addStep(draft: RecipeDraft): void {
