@@ -40,3 +40,15 @@ entries:
       password: !Env E2E_USER_PASSWORD
       groups:
         - !Find [authentik_core.group, [name, cookbook-user]]
+
+  # Manages the ingredient catalogue.
+  - model: authentik_core.user
+    identifiers:
+      username: carol
+    attrs:
+      name: Carol Admin
+      email: carol@example.com
+      password: !Env E2E_USER_PASSWORD
+      groups:
+        - !Find [authentik_core.group, [name, cookbook-user]]
+        - !Find [authentik_core.group, [name, cookbook-admin]]

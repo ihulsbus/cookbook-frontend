@@ -6,7 +6,7 @@ import { environment } from '../../src/environments/environment.e2e';
 const SECRETS = join(__dirname, '../.stack/.env');
 
 /** A user from e2e/authentik/test-users.yaml. */
-export type Username = 'alice' | 'bob';
+export type Username = 'alice' | 'bob' | 'carol';
 
 /** A user who is logged in, in a browser session of their own. */
 export interface Session {

@@ -56,6 +56,90 @@ test('keeps the changes to a recipe after a reload', async ({ browser }) => {
   await expect(page.getByText('Mix everything')).toBeHidden();
 });
 
+// KIT-49: only the steps used to be saved.
+test('keeps changed amounts and details after a reload', async ({ browser }) => {
+  const alice = await logIn(browser, 'alice');
+  const { page } = alice;
+  const id = await createRecipe(alice, unique('Curry'));
+  const ingredient = unique('Lentils');
+
+  await page.goto(`/app/recipes/${id}/edit`);
+  await addNewIngredient(page, ingredient, '400', 'Gram');
+  await save(page);
+
+  await page.goto(`/app/recipes/${id}/edit`);
+  await page.getByRole('button', { name: `Edit ${ingredient}` }).click();
+  const line = page.getByRole('dialog', { name: 'Edit ingredient' });
+  await line.getByLabel('Amount').fill('250');
+  await line.getByRole('button', { name: 'Update' }).click();
+  await expect(line).toBeHidden();
+  await page.getByLabel('Description').fill('Hot and red');
+  await page.getByLabel('Cooking time').fill('45');
+  await choose(page, 'cuisine', 'Chinese');
+  await choose(page, 'difficulty', '2');
+  await choose(page, 'categories', 'Vegetarian');
+  await page.keyboard.press('Escape');
+  await save(page);
+
+  await page.reload();
+  await expect(page.getByRole('listitem').filter({ hasText: ingredient })).toContainText('250 g');
+  for (const text of ['Hot and red', '45 minutes', 'Chinese', 'Vegetarian']) {
+    await expect(page.getByText(text)).toBeVisible();
+  }
+});
+
+// KIT-50: the links went to /undefined, and the order was arbitrary.
+test('shows the newest recipe first on the home page, and links to it', async ({ browser }) => {
+  const bob = await logIn(browser, 'bob');
+  const { page } = bob;
+  const older = unique('Older');
+  const newer = unique('Newer');
+  await createRecipe(bob, older);
+  const id = await createRecipe(bob, newer);
+
+  await page.goto('/app/home');
+  const cards = page.getByRole('region', { name: 'Latest recipes' }).getByRole('link');
+  await expect(cards.nth(0)).toContainText(newer);
+  await expect(cards.nth(1)).toContainText(older);
+
+  await cards.nth(0).click();
+  await expect(page).toHaveURL(`/app/recipes/${id}`);
+  await expect(page.getByRole('heading', { level: 1, name: newer })).toBeVisible();
+});
+
+// KIT-51: the list used to reload before the deletions were done.
+test('deletes several ingredients, except one that a recipe uses', async ({ browser }) => {
+  const carol = await logIn(browser, 'carol');
+  const { page } = carol;
+  const used = unique('Nutmeg');
+  const unused = unique('Paprika');
+  const id = await createRecipe(carol, unique('Stew'));
+  await page.goto(`/app/recipes/${id}/edit`);
+  await addNewIngredient(page, used, '1', 'Gram');
+  await save(page);
+
+  await page.goto('/app/ingredients');
+  await page.getByRole('button', { name: /New$/ }).click();
+  const creation = page.getByRole('dialog', { name: 'New ingredient' });
+  await creation.getByLabel('Name').fill(unused);
+  await creation.getByRole('button', { name: 'Create' }).click();
+  await expect(creation).toBeHidden();
+
+  const search = page.getByRole('searchbox', { name: 'Search ingredients' });
+  for (const name of [used, unused]) {
+    await search.fill(name);
+    await page.getByRole('checkbox', { name: `Select ${name}` }).check();
+  }
+  await page.getByRole('button', { name: /Delete$/ }).click();
+  await page.getByRole('dialog', { name: 'Delete 2 ingredients?' }).getByRole('button', { name: 'Delete' }).click();
+
+  await expect(page.getByText(`${used}: ingredient is used by 1 recipe`)).toBeVisible();
+  await search.fill(used);
+  await expect(page.getByRole('cell', { name: used, exact: true })).toBeVisible();
+  await search.fill(unused);
+  await expect(page.getByText('No ingredients found.')).toBeVisible();
+});
+
 test('no longer shows a deleted recipe', async ({ browser }) => {
   const alice = await logIn(browser, 'alice');
   const { page } = alice;
@@ -124,6 +208,12 @@ async function addNewIngredient(page: Page, name: string, amount: string, unit: 
   await page.getByRole('option', { name: unit, exact: true }).click();
   await line.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(line).toBeHidden();
+}
+
+/** Picks an option of a select on the edit screen, by its id: a screen reader hears its value, not its label. */
+async function choose(page: Page, id: string, option: string): Promise<void> {
+  await page.locator('p-select, p-multiselect').filter({ has: page.locator(`#${id}`) }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
 }
 
 /** The text field of a step on the edit screen, counted from 1. */
