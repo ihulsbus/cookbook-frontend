@@ -46,15 +46,15 @@
 
 <p-dialog [(visible)]="formVisible" [header]="original ? 'Edit ingredient' : 'Add ingredient'" [modal]="true" styleClass="w-full max-w-md m-4">
   <div class="flex flex-col gap-4">
-    @if (catalogFailed()) {
-      <small class="text-red-600">The ingredients or units could not be loaded.</small>
+    @if (unitsFailed()) {
+      <small class="text-red-600">The units could not be loaded.</small>
     }
     <div class="flex flex-col gap-1">
       <label id="line-ingredient-label" for="line-ingredient">Ingredient</label>
-      <p-select inputId="line-ingredient" ariaLabelledBy="line-ingredient-label" appendTo="body" [options]="catalog()" optionLabel="name" optionValue="id" [filter]="true" placeholder="Select an ingredient" [formControl]="form.controls.ingredientId" />
-      @if (form.controls.ingredientId.hasError('duplicate')) {
+      <app-ingredient-picker inputId="line-ingredient" labelId="line-ingredient-label" [control]="form.controls.ingredient" />
+      @if (form.controls.ingredient.hasError('duplicate')) {
         <small class="text-red-600">This ingredient is already in the recipe.</small>
-      } @else if (invalid(form.controls.ingredientId)) {
+      } @else if (invalid(form.controls.ingredient)) {
         <small class="text-red-600">Choose an ingredient.</small>
       }
     </div>
@@ -82,13 +82,8 @@
     </div>
   </div>
   <ng-template #footer>
-    <div class="flex w-full flex-wrap justify-between gap-2">
-      <app-create-ingredient label="New ingredient" (createdIngredient)="loadCatalog()" />
-      <div class="flex gap-2">
-        <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="formVisible = false" />
-        <p-button size="small" [label]="original ? 'Update' : 'Add'" [rounded]="true" (onClick)="saveLine()" />
-      </div>
-    </div>
+    <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="formVisible = false" />
+    <p-button size="small" [label]="original ? 'Update' : 'Add'" [rounded]="true" (onClick)="saveLine()" />
   </ng-template>
 </p-dialog>
 

@@ -1,5 +1,16 @@
 <!-- Never wider than a phone. -->
-<p-toast styleClass="max-w-[calc(100vw-2.5rem)]" />
+<p-toast styleClass="max-w-[calc(100vw-2.5rem)]">
+  <ng-template #message let-message>
+    <i class="p-toast-message-icon pi {{ icon(message) }}" aria-hidden="true"></i>
+    <div class="p-toast-message-text">
+      <div class="p-toast-summary">{{ message.summary }}</div>
+      <div class="p-toast-detail break-words">{{ message.detail }}</div>
+      @if (action(message); as action) {
+        <p-button size="small" severity="secondary" styleClass="mt-2" [label]="action.label" [rounded]="true" [outlined]="true" (onClick)="run(action)" />
+      }
+    </div>
+  </ng-template>
+</p-toast>
 <app-header class="z-10 shrink-0" />
 <main #main class="grow overflow-y-auto">
   <router-outlet />

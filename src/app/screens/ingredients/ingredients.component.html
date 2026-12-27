@@ -1,46 +1,100 @@
 <div class="mx-auto max-w-7xl p-4 md:px-6 lg:px-8">
-  <h1 class="mb-4 text-3xl font-medium">Ingredients</h1>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-3xl font-medium">Ingredients</h1>
+    <a routerLink="/app/ingredients/units" class="inline-flex min-h-11 items-center underline">Units</a>
+  </div>
 
-  @if (loading() && !ingredients()) {
-    <p-skeleton height="30rem" />
-  } @else {
-    <p-table #table [value]="ingredients() ?? []" dataKey="id" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]" [globalFilterFields]="['name']" [(selection)]="selected" [loading]="loading()">
+  @if (ingredients(); as page) {
+    <p-table [value]="page" dataKey="id" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="goTo($event)" [paginator]="true" [first]="first()" [rows]="rows()" [totalRecords]="total()" [rowsPerPageOptions]="[10, 25, 50]" [(selection)]="selected" [loading]="loading()">
       <ng-template #caption>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-2">
             <app-create-ingredient (createdIngredient)="load()" />
-            <p-button size="small" icon="pi pi-trash" label="Delete" severity="danger" [rounded]="true" [raised]="true" [outlined]="true" [disabled]="!selected.length" (onClick)="deleting = selected" />
+            @if (isAdmin()) {
+              <p-button size="small" icon="pi pi-trash" label="Delete" severity="danger" [rounded]="true" [raised]="true" [outlined]="true" [disabled]="!selected.length" (onClick)="deleting = selected" />
+            }
           </div>
           <p-iconfield class="max-w-full">
             <p-inputicon class="pi pi-search" />
-            <input pInputText #search class="max-w-full" type="search" aria-label="Search ingredients" placeholder="Search" (input)="table.filterGlobal(search.value, 'contains')">
+            <input pInputText #search class="max-w-full" type="search" aria-label="Search ingredients" placeholder="Search" (input)="searchText.next(search.value)">
           </p-iconfield>
         </div>
       </ng-template>
       <ng-template #header>
         <tr>
-          <th scope="col" class="w-12"><p-tableHeaderCheckbox ariaLabel="Select all" /></th>
-          <th scope="col" pSortableColumn="name">Name <p-sortIcon field="name" /></th>
-          <th scope="col"><span class="sr-only">Actions</span></th>
+          @if (isAdmin()) {
+            <th scope="col" class="w-12"><p-tableHeaderCheckbox ariaLabel="Select all on this page" /></th>
+          }
+          <th scope="col">Name</th>
+          <th scope="col" class="hidden sm:table-cell">Density</th>
+          <th scope="col" class="hidden sm:table-cell">Weight per piece</th>
+          @if (isAdmin()) {
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          }
         </tr>
       </ng-template>
       <ng-template #body let-ingredient>
         <tr>
-          <td><p-tableCheckbox [value]="ingredient" [ariaLabel]="'Select ' + ingredient.name" /></td>
-          <td>{{ ingredient.name }}</td>
-          <td class="text-right">
-            <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete ' + ingredient.name" [rounded]="true" [outlined]="true" (onClick)="deleting = [ingredient]" />
-          </td>
+          @if (isAdmin()) {
+            <td><p-tableCheckbox [value]="ingredient" [ariaLabel]="'Select ' + ingredient.name" /></td>
+          }
+          <td class="break-words">{{ ingredient.name }}</td>
+          <td class="hidden sm:table-cell">{{ ingredient.density_g_per_ml ? ingredient.density_g_per_ml + ' g/ml' : '–' }}</td>
+          <td class="hidden sm:table-cell">{{ ingredient.grams_per_piece ? ingredient.grams_per_piece + ' g' : '–' }}</td>
+          @if (isAdmin()) {
+            <td>
+              <div class="flex justify-end gap-2">
+                <p-button size="small" icon="pi pi-pencil" [ariaLabel]="'Edit ' + ingredient.name" [rounded]="true" [outlined]="true" (onClick)="edit(ingredient)" />
+                <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete ' + ingredient.name" [rounded]="true" [outlined]="true" (onClick)="deleting = [ingredient]" />
+              </div>
+            </td>
+          }
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="3" class="text-muted-color">{{ loadFailed() ? 'The ingredients could not be loaded.' : 'No ingredients found.' }}</td></tr>
+        <tr><td colspan="5" class="text-muted-color">{{ loadFailed() ? 'The ingredients could not be loaded.' : 'No ingredients found.' }}</td></tr>
       </ng-template>
     </p-table>
+  } @else {
+    <p-skeleton height="30rem" />
   }
 </div>
 
+<p-dialog [visible]="editing !== null" (visibleChange)="editing = null" header="Edit ingredient" [modal]="true" styleClass="w-full max-w-md m-4">
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-1">
+      <label for="edit-name">Name</label>
+      <input pInputText id="edit-name" type="text" [formControl]="form.controls.name" aria-describedby="edit-name-error">
+      @if (invalid(form.controls.name)) {
+        <small id="edit-name-error" class="text-red-600">Name is required.</small>
+      }
+    </div>
+    <p class="text-sm text-muted-color">The values below are used to convert between weight, volume and pieces. Leave them empty when unknown.</p>
+    <div class="flex flex-col gap-1">
+      <label for="edit-density">Density (grams per milliliter)</label>
+      <p-inputnumber inputId="edit-density" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="4" [formControl]="form.controls.density" />
+      @if (invalid(form.controls.density)) {
+        <small class="text-red-600">Enter a number above 0, or leave it empty.</small>
+      }
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="edit-piece">Weight per piece (grams)</label>
+      <p-inputnumber inputId="edit-piece" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="4" [formControl]="form.controls.gramsPerPiece" />
+      @if (invalid(form.controls.gramsPerPiece)) {
+        <small class="text-red-600">Enter a number above 0, or leave it empty.</small>
+      }
+    </div>
+  </div>
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="editing = null" />
+    <p-button label="Save" [rounded]="true" [loading]="saving()" (onClick)="editing && save(editing)" />
+  </ng-template>
+</p-dialog>
+
 <p-dialog [visible]="deleting.length > 0" (visibleChange)="deleting = []" [header]="deleting.length === 1 ? 'Delete ' + deleting[0].name + '?' : 'Delete ' + deleting.length + ' ingredients?'" [modal]="true" styleClass="w-full max-w-md m-4">
+  @if (deleting.length > 1) {
+    <p class="mb-2 break-words">{{ deletingNames() }}</p>
+  }
   <p>You will no longer be able to add {{ deleting.length === 1 ? 'it' : 'them' }} to recipes.</p>
   <ng-template #footer>
     <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="deleting = []" />

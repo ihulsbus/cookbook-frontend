@@ -1,0 +1,24 @@
+<div class="mx-auto max-w-3xl p-4 md:px-6">
+  <h1 class="text-3xl font-medium">Trash</h1>
+  <p class="mt-1 mb-4 text-muted-color">Deleted recipes stay here for 30 days. After that they are gone for good.</p>
+
+  @if (loadError(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  } @else if (recipes(); as recipes) {
+    <ul>
+      @for (recipe of recipes; track recipe.id) {
+        <li class="flex items-center justify-between gap-4 border-b border-surface py-3">
+          <div class="min-w-0">
+            <p class="font-medium break-words">{{ recipe.name }}</p>
+            <p class="text-sm text-muted-color">{{ timeLeft(recipe) }}</p>
+          </div>
+          <p-button class="shrink-0" label="Restore" icon="pi pi-undo" [ariaLabel]="'Restore ' + recipe.name" [rounded]="true" [outlined]="true" [loading]="restoring() === recipe.id" [disabled]="restoring() !== null" (onClick)="restore(recipe)" />
+        </li>
+      } @empty {
+        <li class="py-3 text-muted-color">The trash is empty.</li>
+      }
+    </ul>
+  } @else {
+    <p-skeleton height="12rem" />
+  }
+</div>

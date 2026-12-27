@@ -256,18 +256,19 @@ export class IngredientService {
 
     /**
      * Get all ingredients
-     * Get all ingredients known to the API in a paginated format
+     * Get all ingredients known to the API in a paginated format, sorted by name
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
      * @param ids Comma-separated UUIDs, at most 100. Returns these entries on one page, leaving out unknown ones.
+     * @param q Only ingredients whose name contains this text, whatever the case and accents.
      * @param body No body
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllIngredient(page?: number, limit?: number, ids?: string, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedIngredientResponse>;
-    public getAllIngredient(page?: number, limit?: number, ids?: string, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedIngredientResponse>>;
-    public getAllIngredient(page?: number, limit?: number, ids?: string, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedIngredientResponse>>;
-    public getAllIngredient(page?: number, limit?: number, ids?: string, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedIngredientResponse>;
+    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedIngredientResponse>>;
+    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedIngredientResponse>>;
+    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {
@@ -281,6 +282,10 @@ export class IngredientService {
         if (ids !== undefined && ids !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
             <any>ids, 'ids');
+        }
+        if (q !== undefined && q !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>q, 'q');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -424,7 +429,7 @@ export class IngredientService {
 
     /**
      * Suggest similar ingredients
-     * Returns up to 5 ingredients similar to q (pg_trgm similarity, KIT-77), for a type-ahead \&quot;pick an existing ingredient\&quot; UI - the same similarity check POST /ingredient\&#39;s duplicate prevention uses.
+     * Returns up to 10 ingredients for a type-ahead \&quot;pick an existing ingredient\&quot; UI: names that start with q first, then names that contain or resemble it (pg_trgm similarity).
      * @param q Name to find similar existing ingredients for.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
@@ -497,7 +502,7 @@ export class IngredientService {
 
     /**
      * Update ingredient
-     * Update an ingredient
+     * Update an ingredient. A density_g_per_ml or grams_per_piece that is left out is cleared.
      * @param ingredientID UUID of an Ingredient
      * @param ingredient Updates an ingredient. ID field must be omitted. If presented, field will be ignored
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

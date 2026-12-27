@@ -225,13 +225,40 @@ test('no longer shows a deleted recipe', async ({ browser }) => {
   await expect(question).toBeHidden();
   await page.getByRole('button', { name: /Delete$/ }).click();
   await question.getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText('Recipe deleted')).toBeVisible();
+  await expect(page.getByText('Moved to trash')).toBeVisible();
   await expect(page).toHaveURL('/app/recipes');
 
   await findRecipe(page, name);
   await expect(page.getByText('No recipes found.')).toBeVisible();
   await page.goto(`/app/recipes/${id}`);
   await expect(page.getByText('recipe not found')).toBeVisible();
+
+  await page.getByRole('button', { name: 'User menu' }).click();
+  await page.getByRole('menuitem', { name: 'Trash' }).click();
+  const trashed = page.getByRole('listitem').filter({ hasText: name });
+  await expect(trashed).toContainText('30 days left');
+  await trashed.getByRole('button', { name: `Restore ${name}` }).click();
+  await expect(trashed).toBeHidden();
+  await findRecipe(page, name);
+  await expect(page.getByRole('link', { name })).toBeVisible();
+});
+
+test('undoes a deletion', async ({ browser }) => {
+  const alice = await logIn(browser, 'alice');
+  const { page } = alice;
+  const name = unique('Rescued risotto');
+  const id = await createRecipe(alice, name);
+
+  await page.goto(`/app/recipes/${id}`);
+  await page.getByRole('button', { name: /Delete$/ }).click();
+  await page.getByRole('alertdialog', { name: `Delete ${name}?` }).getByRole('button', { name: 'Delete' }).click();
+  // By now the other services know about the deletion too, so the recipe is not readable at once.
+  await page.waitForTimeout(4_000);
+  await page.getByRole('button', { name: 'Undo' }).click();
+
+  await expect(page.getByText('Recipe restored')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(page.getByText('Mix everything')).toBeVisible();
 });
 
 test('deletes a recipe while editing it, without asking about unsaved changes', async ({ browser }) => {
@@ -245,7 +272,7 @@ test('deletes a recipe while editing it, without asking about unsaved changes', 
   await page.getByRole('button', { name: /Delete$/ }).click();
   await page.getByRole('alertdialog', { name: `Delete ${name}?` }).getByRole('button', { name: 'Delete' }).click();
 
-  await expect(page.getByText('Recipe deleted')).toBeVisible();
+  await expect(page.getByText('Moved to trash')).toBeVisible();
   await expect(page).toHaveURL('/app/recipes');
 });
 
@@ -287,15 +314,9 @@ async function addNewIngredient(page: Page, name: string, amount: string, unit: 
   // Not exact, because the name starts with the character of the icon.
   await page.getByRole('button', { name: /Add$/ }).click();
   const line = page.getByRole('dialog', { name: 'Add ingredient' });
-  await line.getByRole('button', { name: 'New ingredient' }).click();
-  const creation = page.getByRole('dialog', { name: 'New ingredient' });
-  await creation.getByLabel('Name').fill(name);
-  await creation.getByRole('button', { name: 'Create' }).click();
-  await expect(creation).toBeHidden();
-
-  await line.getByRole('combobox', { name: 'Ingredient' }).click();
-  await page.getByRole('searchbox').fill(name);
-  await page.getByRole('option', { name }).click();
+  await line.getByRole('combobox', { name: 'Ingredient' }).fill(name);
+  await page.getByRole('option', { name: `Create "${name}"` }).click();
+  await expect(page.getByText('Created ingredient')).toBeVisible();
   await line.getByLabel('Amount').fill(amount);
   await line.getByRole('combobox', { name: 'Unit' }).click();
   await page.getByRole('option', { name: unit, exact: true }).click();

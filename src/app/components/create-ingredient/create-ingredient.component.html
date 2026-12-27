@@ -1,15 +1,26 @@
-<p-button size="small" [label]="label()" icon="pi pi-plus" [rounded]="true" [outlined]="true" [raised]="true" (onClick)="open()" />
+<p-button size="small" label="New" icon="pi pi-plus" [rounded]="true" [outlined]="true" [raised]="true" (onClick)="open()" />
 
 <p-dialog header="New ingredient" [modal]="true" appendTo="body" [(visible)]="visible" styleClass="w-full max-w-md m-4">
   <div class="flex flex-col gap-1">
     <label for="ingredient-name">Name</label>
-    <input pInputText id="ingredient-name" type="text" [formControl]="name" aria-describedby="ingredient-name-error">
+    <input pInputText id="ingredient-name" type="text" [formControl]="name" aria-describedby="ingredient-name-error" (input)="similar.set(null)">
     @if (name.invalid && name.touched) {
       <small id="ingredient-name-error" class="text-red-600">Name is required.</small>
     }
+    <div aria-live="polite">
+      @if (similar(); as similar) {
+        <p class="mt-2">
+          @if (similar.exact) {
+            {{ similarNames() }} already exists.
+          } @else {
+            Similar ingredients exist: {{ similarNames() }}.
+          }
+        </p>
+      }
+    </div>
   </div>
   <ng-template #footer>
     <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
-    <p-button size="small" label="Create" [rounded]="true" [disabled]="name.invalid" (onClick)="create()" />
+    <p-button size="small" [label]="similar() && !similar()?.exact ? 'Create anyway' : 'Create'" [rounded]="true" [disabled]="name.invalid || !!similar()?.exact" (onClick)="create(!!similar())" />
   </ng-template>
 </p-dialog>

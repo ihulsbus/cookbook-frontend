@@ -7,12 +7,11 @@ import { MenuModule } from 'primeng/menu';
 import { environment } from 'src/environments/environment';
 import { AuthService } from '../../lib/auth/auth.service';
 
+/** The shopping list and meal planner have a component, but no route until they work. */
 const PAGES = [
   { label: 'Home', path: '/app/home' },
   { label: 'Recipes', path: '/app/recipes' },
   { label: 'Ingredients', path: '/app/ingredients' },
-  { label: 'Shopping Lists', path: '/app/shopping' },
-  { label: 'Mealplanner', path: '/app/planner' },
 ];
 
 @Component({
@@ -33,6 +32,7 @@ export class HeaderComponent {
 
   protected readonly userMenu: MenuItem[] = [
     { label: 'Profile', routerLink: '/app/profile' },
+    { label: 'Trash', routerLink: '/app/trash' },
     { separator: true },
     { label: 'Logout', command: () => this.auth.logout() },
   ];

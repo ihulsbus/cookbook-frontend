@@ -10,7 +10,7 @@
 
 
 /**
- * Who besides the owner can read a recipe, before any explicit shares (see RecipeShare) are considered
+ * Who besides the owner can read a recipe, before any explicit shares (see RecipeShare) are considered. \"public\" means every logged-in user; nothing is ever served without logging in.
  */
 export type Visibility = 'private' | 'shared' | 'public';
 

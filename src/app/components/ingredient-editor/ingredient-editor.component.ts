@@ -8,10 +8,9 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
-import { Ingredient, IngredientService, RecipeIngredientLine, Unit, UnitService } from '../../lib/api-client';
+import { RecipeIngredientLine, Unit, UnitService } from '../../lib/api-client';
 import { fetchAllPages } from '../../lib/pagination';
-import { sortByName } from '../../lib/sort-by-name';
-import { CreateIngredientComponent } from '../create-ingredient/create-ingredient.component';
+import { IngredientPickerComponent, PickedIngredient } from '../ingredient-picker/ingredient-picker.component';
 
 /** The database keeps 4 decimals and 8 digits before them. */
 const DECIMALS = 4;
@@ -21,24 +20,22 @@ const MAX_QUANTITY = 99_999_999;
 @Component({
   selector: 'app-ingredient-editor',
   templateUrl: './ingredient-editor.component.html',
-  imports: [ButtonModule, CheckboxModule, CreateIngredientComponent, DialogModule, DragDropModule, InputNumberModule, InputTextModule, ReactiveFormsModule, SelectModule, TableModule],
+  imports: [ButtonModule, CheckboxModule, DialogModule, DragDropModule, IngredientPickerComponent, InputNumberModule, InputTextModule, ReactiveFormsModule, SelectModule, TableModule],
 })
 export class IngredientEditorComponent {
-  private readonly ingredientService = inject(IngredientService);
   private readonly unitService = inject(UnitService);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly ingredients = model.required<RecipeIngredientLine[]>();
 
-  protected readonly catalog = signal<Ingredient[]>([]);
   protected readonly units = signal<Unit[]>([]);
-  protected readonly catalogFailed = signal(false);
+  protected readonly unitsFailed = signal(false);
 
   /** The line being edited, or null for a new one. */
   protected original: RecipeIngredientLine | null = null;
   protected readonly form = new FormGroup({
-    ingredientId: new FormControl<string | null>(null, [Validators.required, control => this.notInRecipe(control)]),
+    ingredient: new FormControl<PickedIngredient | null>(null, [Validators.required, control => this.notInRecipe(control)]),
     quantity: new FormControl<number | null>(null, [Validators.required, Validators.min(MIN_QUANTITY)]),
     unitId: new FormControl<string | null>(null, Validators.required),
     note: new FormControl('', { nonNullable: true }),
@@ -52,24 +49,16 @@ export class IngredientEditorComponent {
   protected removing: RecipeIngredientLine[] = [];
 
   constructor() {
-    this.loadCatalog();
     fetchAllPages<Unit>((page, limit) => this.unitService.getAllUnits(page, limit)).subscribe({
       next: units => this.units.set(units),
-      error: () => this.catalogFailed.set(true),
-    });
-  }
-
-  protected loadCatalog(): void {
-    fetchAllPages<Ingredient>((page, limit) => this.ingredientService.getAllIngredient(page, limit)).subscribe({
-      next: ingredients => this.catalog.set(sortByName(ingredients)),
-      error: () => this.catalogFailed.set(true),
+      error: () => this.unitsFailed.set(true),
     });
   }
 
   protected openForm(line: RecipeIngredientLine | null): void {
     this.original = line;
     this.form.reset({
-      ingredientId: line?.ingredient_id ?? null,
+      ingredient: line ? { id: line.ingredient_id, name: line.name || 'Unknown ingredient' } : null,
       quantity: line ? Number(line.quantity) : null,
       unitId: line?.unit_id ?? null,
       note: line?.note ?? '',
@@ -79,9 +68,9 @@ export class IngredientEditorComponent {
   }
 
   /** A recipe can hold an ingredient only once. */
-  private notInRecipe({ value }: AbstractControl<string | null>): ValidationErrors | null {
+  private notInRecipe({ value }: AbstractControl<PickedIngredient | null>): ValidationErrors | null {
     // Without a choice there is nothing to compare, and this first runs before the input is set.
-    const duplicate = value !== null && this.ingredients().some(line => line !== this.original && line.ingredient_id === value);
+    const duplicate = value !== null && this.ingredients().some(line => line !== this.original && line.ingredient_id === value.id);
     return duplicate ? { duplicate: true } : null;
   }
 
@@ -90,8 +79,8 @@ export class IngredientEditorComponent {
   }
 
   protected saveLine(): void {
-    const { ingredientId, quantity, unitId, note, optional } = this.form.getRawValue();
-    if (this.form.invalid || !ingredientId || !unitId || quantity === null) {
+    const { ingredient, quantity, unitId, note, optional } = this.form.getRawValue();
+    if (this.form.invalid || !ingredient || !unitId || quantity === null) {
       this.form.markAllAsTouched();
       return;
     }
@@ -99,8 +88,8 @@ export class IngredientEditorComponent {
     const unit = this.units().find(({ id }) => id === unitId);
     const line: RecipeIngredientLine = {
       ...original,
-      ingredient_id: ingredientId,
-      name: this.catalog().find(({ id }) => id === ingredientId)?.name,
+      ingredient_id: ingredient.id,
+      name: ingredient.name,
       quantity: String(quantity),
       unit_id: unitId,
       unit_name: unit?.full_name,

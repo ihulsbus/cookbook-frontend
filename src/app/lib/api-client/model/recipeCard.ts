@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { Visibility } from './visibility';
 import { Tag } from './tag';
 
 
@@ -29,9 +30,13 @@ export interface RecipeCard {
      * Empty when unknown
      */
     owner_display_name: string;
+    visibility: Visibility;
     /**
      * Whether someone else owns the recipe and shared it with the caller
      */
     shared: boolean;
 }
+export namespace RecipeCard {
+}
+
 

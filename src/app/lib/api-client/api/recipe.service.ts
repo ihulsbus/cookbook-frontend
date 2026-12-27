@@ -336,17 +336,17 @@ export class RecipeService {
      * Retrieves recipes from the API in a paginated format
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
-     * @param scope Narrows the result to recipes the caller owns (\&quot;mine\&quot;), recipes explicitly shared with the caller directly or via a group (\&quot;shared\&quot;), owned-plus-public, the default behavior (\&quot;all\&quot;), or the caller\&#39;s own deleted recipes that can still be restored, most recently deleted first (\&quot;trash\&quot;)
+     * @param scope Narrows the result to recipes the caller owns (\&quot;mine\&quot;), recipes explicitly shared with the caller directly or via a group (\&quot;shared\&quot;), every public recipe including the caller\&#39;s own (\&quot;public\&quot;), owned-plus-public, the default behavior (\&quot;all\&quot;), or the caller\&#39;s own deleted recipes that can still be restored, most recently deleted first (\&quot;trash\&quot;)
      * @param q Only recipes whose name contains this text, ignoring case
      * @param ids Comma-separated UUIDs, at most 1000. Only these recipes, still subject to scope and paginated as usual.
      * @param body No request body required
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedRecipeResponse>;
-    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedRecipeResponse>>;
-    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedRecipeResponse>>;
-    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedRecipeResponse>;
+    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedRecipeResponse>>;
+    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedRecipeResponse>>;
+    public getAllRecipes(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all' | 'trash', q?: string, ids?: string, body?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {

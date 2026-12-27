@@ -39,12 +39,12 @@ export const routes: Routes = [
         loadComponent: () => import('./screens/ingredients/ingredients.component').then(m => m.IngredientsComponent),
       },
       {
-        path: 'shopping',
-        loadComponent: () => import('./screens/shopping-list/shopping-list.component').then(m => m.ShoppingListComponent),
+        path: 'ingredients/units',
+        loadComponent: () => import('./screens/units/units.component').then(m => m.UnitsComponent),
       },
       {
-        path: 'planner',
-        loadComponent: () => import('./screens/meal-planner/meal-planner.component').then(m => m.MealPlannerComponent),
+        path: 'trash',
+        loadComponent: () => import('./screens/trash/trash.component').then(m => m.TrashComponent),
       },
       {
         path: 'profile',
