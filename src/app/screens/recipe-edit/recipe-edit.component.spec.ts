@@ -56,7 +56,7 @@ describe('RecipeEditComponent', () => {
     const { component, navigate } = edit();
     bff.updateFullRecipe.mockReturnValue(of({ parts: [{ part: 'recipe', status: 'saved' }] }));
 
-    component['confirmSave'](component['draft']()!);
+    component['confirmSave'](component['form']()!);
 
     expect(bff.updateFullRecipe).toHaveBeenCalledWith('r1', expect.objectContaining({ name: 'Soup' }));
     expect(navigate).toHaveBeenCalledWith(['/app/recipes', 'r1']);
@@ -69,20 +69,37 @@ describe('RecipeEditComponent', () => {
     const { component, navigate } = edit();
     bff.updateFullRecipe.mockImplementation(response);
 
-    component['confirmSave'](component['draft']()!);
+    component['confirmSave'](component['form']()!);
 
     expect(navigate).not.toHaveBeenCalled();
     expect(component['saving']()).toBe(false);
     expect(messages.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: expect.stringContaining(detail) }));
   });
 
-  it('asks before saving a recipe without steps', () => {
-    const { component } = edit({ ...recipe, instructions: [] });
+  it('asks before saving a recipe without ingredients', () => {
+    const { component } = edit({ ...recipe, ingredients: [] });
 
-    component['confirmSave'](component['draft']()!);
+    component['confirmSave'](component['form']()!);
 
-    expect(component['emptyDialog']).toBe(true);
+    expect(component['noIngredientsDialog']).toBe(true);
     expect(bff.updateFullRecipe).not.toHaveBeenCalled();
+  });
+
+  it('does not save a recipe without steps, and marks what is wrong', () => {
+    const { component } = edit({ ...recipe, instructions: [] });
+    const form = component['form']()!;
+    expect(component['invalid'](form.controls.steps)).toBe(false);
+
+    component['confirmSave'](form);
+
+    expect(component['invalid'](form.controls.steps)).toBe(true);
+    expect(bff.updateFullRecipe).not.toHaveBeenCalled();
+    expect(messages.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'warn' }));
+  });
+
+  it('shows which parts could not be loaded', () => {
+    const { component } = edit({ ...recipe, warnings: [{ part: 'images', message: 'images could not be loaded' }, { part: 'metadata', message: 'x' }] });
+    expect(component['otherWarnings']()).toEqual([{ part: 'images', message: 'images could not be loaded' }]);
   });
 
   it('adds the first cover image and replaces an existing one', () => {
@@ -109,7 +126,7 @@ describe('RecipeEditComponent', () => {
   describe('with unsaved changes', () => {
     function change() {
       const { component } = edit();
-      component['draft']()!.instructions[0].description = 'Bake';
+      component['form']()!.controls.steps.at(0).controls.description.setValue('Bake');
       return component;
     }
 
@@ -135,7 +152,7 @@ describe('RecipeEditComponent', () => {
     it('does not ask after saving', () => {
       const component = change();
       bff.updateFullRecipe.mockReturnValue(of({ parts: [{ part: 'recipe', status: 'saved' }] }));
-      component['confirmSave'](component['draft']()!);
+      component['confirmSave'](component['form']()!);
       expect(component.canLeave()).toBe(true);
     });
 
@@ -148,7 +165,7 @@ describe('RecipeEditComponent', () => {
     it('still asks when a part was not saved', () => {
       const component = change();
       bff.updateFullRecipe.mockReturnValue(of({ parts: [{ part: 'recipe', status: 'failed' }] }));
-      component['confirmSave'](component['draft']()!);
+      component['confirmSave'](component['form']()!);
       expect(component.canLeave()).not.toBe(true);
     });
   });

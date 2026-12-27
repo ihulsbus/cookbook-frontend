@@ -1,16 +1,17 @@
 import { Component, inject, input, output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { apiErrorMessage } from '../../lib/api-error';
 import { Ingredient, IngredientService } from '../../lib/api-client';
+import { notBlank } from '../../lib/form-validators';
 
 @Component({
   selector: 'app-create-ingredient',
   templateUrl: './create-ingredient.component.html',
-  imports: [ButtonModule, DialogModule, FormsModule, InputTextModule],
+  imports: [ButtonModule, DialogModule, InputTextModule, ReactiveFormsModule],
 })
 export class CreateIngredientComponent {
   private readonly ingredientService = inject(IngredientService);
@@ -20,15 +21,15 @@ export class CreateIngredientComponent {
   readonly createdIngredient = output<Ingredient>();
 
   protected visible = false;
-  protected name = '';
+  protected readonly name = new FormControl('', { nonNullable: true, validators: notBlank });
 
   protected open(): void {
-    this.name = '';
+    this.name.reset();
     this.visible = true;
   }
 
   protected create(): void {
-    this.ingredientService.createIngredient(false, { name: this.name.trim() } as Ingredient).subscribe({
+    this.ingredientService.createIngredient(false, { name: this.name.value.trim() } as Ingredient).subscribe({
       next: ingredient => {
         this.visible = false;
         this.messages.add({ severity: 'success', summary: 'Created ingredient', detail: ingredient.name });

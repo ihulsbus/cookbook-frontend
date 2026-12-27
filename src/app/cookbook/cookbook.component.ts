@@ -1,7 +1,6 @@
 import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { filter } from 'rxjs';
 import { HeaderComponent } from '../components/header/header.component';
@@ -9,7 +8,6 @@ import { HeaderComponent } from '../components/header/header.component';
 @Component({
   selector: 'app-cookbook',
   templateUrl: './cookbook.component.html',
-  providers: [MessageService],
   imports: [HeaderComponent, RouterOutlet, ToastModule],
   host: { class: 'flex h-full flex-col' },
 })

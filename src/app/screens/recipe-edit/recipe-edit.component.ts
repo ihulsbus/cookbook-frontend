@@ -1,6 +1,6 @@
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -35,7 +35,7 @@ import {
 } from '../../lib/api-client';
 import { ImageFallbackDirective } from '../../lib/image-fallback.directive';
 import { fetchAllPages } from '../../lib/pagination';
-import { draftError, RecipeDraft, toDraft, toInput } from './recipe-input';
+import { MetadataForm, RecipeForm, stepForm, toForm, toInput } from './recipe-form';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
 
@@ -48,13 +48,13 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
     DialogModule,
     EditorModule,
     FileUploadModule,
-    FormsModule,
     ImageFallbackDirective,
     IngredientEditorComponent,
     InputNumberModule,
     InputTextModule,
     MessageModule,
     MultiSelectModule,
+    ReactiveFormsModule,
     RecipeDeleteComponent,
     RouterLink,
     SelectModule,
@@ -67,6 +67,8 @@ export class RecipeEditComponent {
   private readonly images = inject(ImageService);
   private readonly messages = inject(MessageService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly categoryService = inject(CategoryService);
   private readonly cuisineService = inject(CuisinetypeService);
   private readonly difficultyService = inject(DifficultylevelService);
@@ -75,9 +77,11 @@ export class RecipeEditComponent {
   /** Route parameter. */
   readonly id = input.required<string>();
 
-  protected readonly draft = signal<RecipeDraft | undefined>(undefined);
-  /** The recipe as loaded, without the changes in the draft. */
+  protected readonly form = signal<RecipeForm | undefined>(undefined);
+  /** The recipe as loaded, without the changes in the form. */
   protected readonly recipe = signal<FullRecipe | undefined>(undefined);
+  /** Parts that could not be loaded. Missing metadata has a message of its own. */
+  protected readonly otherWarnings = computed(() => this.recipe()?.warnings.filter(({ part }) => part !== 'metadata') ?? []);
   protected readonly loadError = signal('');
   protected readonly saving = signal(false);
   protected readonly uploading = signal(false);
@@ -86,9 +90,9 @@ export class RecipeEditComponent {
   protected readonly coverKnown = signal(false);
   protected readonly maxImageBytes = MAX_IMAGE_BYTES;
 
-  protected emptyDialog = false;
-  /** The draft as last loaded or saved, to tell whether there are unsaved changes. */
-  private savedDraft = '';
+  protected noIngredientsDialog = false;
+  /** The form's value as last loaded or saved, to tell whether there are unsaved changes. */
+  private savedValue = '';
   /** Answers the navigation that waits for the "Discard changes?" dialog. */
   protected readonly leaveRequest = signal<((leave: boolean) => void) | null>(null);
   protected uploadDialog = false;
@@ -107,14 +111,14 @@ export class RecipeEditComponent {
   }
 
   private load(id: string): Subscription {
-    this.draft.set(undefined);
+    this.form.set(undefined);
     this.loadError.set('');
     return this.bff.getFullRecipe(id).subscribe({
       next: recipe => {
-        const draft = toDraft(recipe);
+        const form = toForm(recipe);
         this.recipe.set(recipe);
-        this.savedDraft = JSON.stringify(draft);
-        this.draft.set(draft);
+        this.savedValue = serialize(form);
+        this.form.set(form);
         this.cover.set(recipe.images[0]);
         this.coverKnown.set(!recipe.warnings.some(({ part }) => part === 'images'));
       },
@@ -144,43 +148,57 @@ export class RecipeEditComponent {
   }
 
   private hasChanges(): boolean {
-    const draft = this.draft();
-    return draft !== undefined && JSON.stringify(draft) !== this.savedDraft;
+    const form = this.form();
+    return form !== undefined && serialize(form) !== this.savedValue;
   }
 
   /** Lets the user leave without a question about unsaved changes. */
   protected forgetChanges(): void {
-    this.savedDraft = JSON.stringify(this.draft());
+    const form = this.form();
+    this.savedValue = form ? serialize(form) : '';
   }
 
-  protected addStep(draft: RecipeDraft): void {
-    draft.instructions.push({ sequence: draft.instructions.length + 1, description: '' });
+  protected invalid({ invalid, touched }: AbstractControl): boolean {
+    return invalid && touched;
   }
 
-  protected removeStep(draft: RecipeDraft, index: number): void {
-    draft.instructions.splice(index, 1);
+  protected incomplete(metadata: MetadataForm): boolean {
+    return metadata.touched && metadata.hasError('incomplete');
   }
 
-  protected confirmSave(draft: RecipeDraft): void {
+  protected addStep(form: RecipeForm): void {
+    form.controls.steps.push(stepForm());
+  }
+
+  protected removeStep(form: RecipeForm, index: number): void {
+    form.controls.steps.removeAt(index);
+  }
+
+  protected confirmSave(form: RecipeForm): void {
     this.messages.clear();
-    const error = draftError(draft);
-    if (error) {
-      this.messages.add({ severity: 'warn', summary: 'Not saved yet', detail: error });
-    } else if (!draft.ingredients.length || !draft.instructions.length) {
-      this.emptyDialog = true;
+    if (form.invalid) {
+      form.markAllAsTouched();
+      this.messages.add({ severity: 'warn', summary: 'Not saved yet', detail: 'Check the fields marked in red.' });
+      this.showFirstError();
+    } else if (!form.controls.ingredients.value.length) {
+      this.noIngredientsDialog = true;
     } else {
-      this.save(draft);
+      this.save(form);
     }
   }
 
-  protected save(draft: RecipeDraft): void {
-    this.emptyDialog = false;
+  private showFirstError(): void {
+    afterNextRender(() => this.host.nativeElement.querySelector('[data-error]')?.scrollIntoView({ block: 'center' }), { injector: this.injector });
+  }
+
+  protected save(form: RecipeForm): void {
+    this.noIngredientsDialog = false;
     this.saving.set(true);
-    const sentDraft = JSON.stringify(draft);
-    this.bff.updateFullRecipe(this.id(), toInput(draft)).subscribe({
+    const sentValue = serialize(form);
+    this.bff.updateFullRecipe(this.id(), toInput(form)).subscribe({
       next: result => {
         this.saving.set(false);
-        this.reportSave(result, sentDraft);
+        this.reportSave(result, sentValue);
       },
       error: error => {
         this.saving.set(false);
@@ -190,13 +208,13 @@ export class RecipeEditComponent {
   }
 
   /** Every part is saved separately, so some can fail. Saving again completes the rest. */
-  private reportSave({ parts }: SaveResult, sentDraft: string): void {
+  private reportSave({ parts }: SaveResult, sentValue: string): void {
     const failed = parts.filter(({ status }) => status === 'failed' || status === 'not_attempted');
     if (failed.length) {
       this.saveFailed(`Not saved: ${failed.map(({ part, error }) => (error ? `${part} (${error})` : part)).join(', ')}. Save again to retry.`);
       return;
     }
-    this.savedDraft = sentDraft;
+    this.savedValue = sentValue;
     this.messages.add({ severity: 'success', summary: 'Recipe saved' });
     this.router.navigate(['/app/recipes', this.id()]);
   }
@@ -242,4 +260,8 @@ export class RecipeEditComponent {
       { initialValue: [] as T[] },
     );
   }
+}
+
+function serialize(form: RecipeForm): string {
+  return JSON.stringify(form.getRawValue());
 }
