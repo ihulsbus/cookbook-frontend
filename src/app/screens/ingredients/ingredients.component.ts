@@ -5,6 +5,7 @@ import { DialogModule } from 'primeng/dialog';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { CreateIngredientComponent } from '../../components/create-ingredient/create-ingredient.component';
@@ -16,14 +17,15 @@ import { sortByName } from '../../lib/sort-by-name';
 @Component({
   selector: 'app-ingredients',
   templateUrl: './ingredients.component.html',
-  imports: [ButtonModule, CreateIngredientComponent, DialogModule, IconFieldModule, InputIconModule, InputTextModule, TableModule],
+  imports: [ButtonModule, CreateIngredientComponent, DialogModule, IconFieldModule, InputIconModule, InputTextModule, SkeletonModule, TableModule],
 })
 export class IngredientsComponent {
   private readonly ingredientService = inject(IngredientService);
   private readonly messages = inject(MessageService);
 
-  protected readonly ingredients = signal<Ingredient[]>([]);
+  protected readonly ingredients = signal<Ingredient[] | undefined>(undefined);
   protected readonly loading = signal(true);
+  protected readonly loadFailed = signal(false);
 
   protected selected: Ingredient[] = [];
   /** Ingredients waiting for the user to confirm their deletion. */
@@ -35,6 +37,7 @@ export class IngredientsComponent {
 
   protected load(): void {
     this.loading.set(true);
+    this.loadFailed.set(false);
     fetchAllPages<Ingredient>((page, limit) => this.ingredientService.getAllIngredient(page, limit)).subscribe({
       next: ingredients => {
         this.ingredients.set(sortByName(ingredients));
@@ -42,6 +45,7 @@ export class IngredientsComponent {
       },
       error: error => {
         this.loading.set(false);
+        this.loadFailed.set(true);
         this.messages.add({ severity: 'error', summary: 'Error', detail: apiErrorMessage(error, 'The ingredients could not be loaded') });
       },
     });

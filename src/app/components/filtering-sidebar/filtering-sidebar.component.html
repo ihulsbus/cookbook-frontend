@@ -20,12 +20,12 @@
       </p-iconfield>
     </div>
     <div class="flex flex-col gap-1">
-      <label [attr.for]="prefix + '-category'">Category</label>
-      <p-select [inputId]="prefix + '-category'" [options]="categories()" optionLabel="name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Any category" [ngModel]="filter().category" (ngModelChange)="change({ category: $event })" />
+      <label [id]="prefix + '-category-label'" [attr.for]="prefix + '-category'">Category</label>
+      <p-select [inputId]="prefix + '-category'" [ariaLabelledBy]="prefix + '-category-label'" [options]="categories()" optionLabel="name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Any category" [ngModel]="filter().category" (ngModelChange)="change({ category: $event })" />
     </div>
     <div class="flex flex-col gap-1">
-      <label [attr.for]="prefix + '-tag'">Tag</label>
-      <p-select [inputId]="prefix + '-tag'" [options]="tags()" optionLabel="name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Any tag" [ngModel]="filter().tag" (ngModelChange)="change({ tag: $event })" />
+      <label [id]="prefix + '-tag-label'" [attr.for]="prefix + '-tag'">Tag</label>
+      <p-select [inputId]="prefix + '-tag'" [ariaLabelledBy]="prefix + '-tag-label'" [options]="tags()" optionLabel="name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Any tag" [ngModel]="filter().tag" (ngModelChange)="change({ tag: $event })" />
     </div>
   </div>
 </ng-template>

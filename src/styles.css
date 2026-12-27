@@ -52,4 +52,19 @@
     flex-wrap: wrap;
     justify-content: center;
   }
+
+  /* A table row that is being dragged is drawn outside its table. */
+  tr.cdk-drag-preview {
+    display: table;
+    background: var(--p-content-background);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+  }
+
+  tr.cdk-drag-placeholder {
+    opacity: 0.3;
+  }
+
+  .cdk-drop-list-dragging tr.cdk-drag:not(.cdk-drag-placeholder) {
+    transition: transform 200ms ease;
+  }
 }

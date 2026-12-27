@@ -70,19 +70,21 @@ test('keeps changed amounts and details after a reload', async ({ browser }) => 
   await page.goto(`/app/recipes/${id}/edit`);
   await page.getByRole('button', { name: `Edit ${ingredient}` }).click();
   const line = page.getByRole('dialog', { name: 'Edit ingredient' });
-  await line.getByLabel('Amount').fill('250');
+  await line.getByLabel('Amount').fill('0.0025');
+  await line.getByLabel('Note').fill('rinsed');
+  await line.getByLabel('Optional').check();
   await line.getByRole('button', { name: 'Update' }).click();
   await expect(line).toBeHidden();
   await page.getByLabel('Description').fill('Hot and red');
   await page.getByLabel('Cooking time').fill('45');
-  await choose(page, 'cuisine', 'Chinese');
-  await choose(page, 'difficulty', '2');
-  await choose(page, 'categories', 'Vegetarian');
+  await choose(page, 'Cuisine', 'Chinese');
+  await choose(page, 'Difficulty', '2');
+  await choose(page, 'Categories', 'Vegetarian');
   await page.keyboard.press('Escape');
   await save(page);
 
   await page.reload();
-  await expect(page.getByRole('listitem').filter({ hasText: ingredient })).toContainText('250 g');
+  await expect(page.getByRole('listitem').filter({ hasText: ingredient })).toContainText(/optional.*rinsed.*0\.0025 g/);
   for (const text of ['Hot and red', '45 minutes', 'Chinese', 'Vegetarian']) {
     await expect(page.getByText(text)).toBeVisible();
   }
@@ -138,6 +140,74 @@ test('deletes several ingredients, except one that a recipe uses', async ({ brow
   await expect(page.getByRole('cell', { name: used, exact: true })).toBeVisible();
   await search.fill(unused);
   await expect(page.getByText('No ingredients found.')).toBeVisible();
+});
+
+test('reorders ingredients by dragging and with the keyboard', async ({ browser }) => {
+  const alice = await logIn(browser, 'alice');
+  const { page } = alice;
+  const id = await createRecipe(alice, unique('Salad'));
+  const [first, second, third] = [unique('Cucumber'), unique('Radish'), unique('Vinegar')];
+  await page.goto(`/app/recipes/${id}/edit`);
+  for (const name of [first, second, third]) {
+    await addNewIngredient(page, name, '1', 'Gram');
+  }
+  const handle = (name: string) => page.getByRole('button', { name: new RegExp(`^Move ${name}`) });
+
+  await handle(third).press('ArrowUp');
+  await expect(handle(third)).toBeFocused();
+  await expect(handle(third)).toHaveAccessibleName(/2 of 3/);
+
+  const target = await handle(third).boundingBox();
+  await handle(first).hover();
+  await page.mouse.down();
+  await page.mouse.move(target!.x + 5, target!.y, { steps: 5 });
+  await page.mouse.move(target!.x + 5, target!.y + target!.height, { steps: 10 });
+  await page.mouse.up();
+  await expect(handle(first)).toHaveAccessibleName(/2 of 3/);
+  await save(page);
+
+  await page.reload();
+  const lines = page.locator('app-ingredient-list').getByRole('listitem');
+  await expect(lines).toContainText([third, first, second]);
+});
+
+test('says what is missing instead of saving', async ({ browser }) => {
+  const alice = await logIn(browser, 'alice');
+  const { page } = alice;
+
+  await page.goto('/app/recipes');
+  await page.getByRole('button', { name: 'New' }).click();
+  await page.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByText('Title is required.')).toBeVisible();
+  await page.getByLabel('Title').fill(unique('Mystery dish'));
+  await page.getByLabel('Description').fill('Nobody knows');
+  await page.getByRole('button', { name: 'Create' }).click();
+
+  await page.getByLabel('Name').fill(' ');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Name is required.')).toBeInViewport();
+  await expect(page.getByText('Add at least one step.')).toBeVisible();
+
+  await page.getByRole('button', { name: /Add$/ }).click();
+  const line = page.getByRole('dialog', { name: 'Add ingredient' });
+  await line.getByLabel('Amount').fill('0');
+  await line.getByRole('button', { name: 'Add', exact: true }).click();
+  for (const text of ['Choose an ingredient.', 'Enter an amount above 0.', 'Choose a unit.']) {
+    await expect(line.getByText(text)).toBeVisible();
+  }
+});
+
+// The rest of the app shows its own errors, so this makes the backend refuse the session.
+test('logs in again when the session is no longer accepted', async ({ browser }) => {
+  const { page } = await logIn(browser, 'alice');
+  await page.route('**/api/v2/bff/recipes*', route => route.fulfill({ status: 401, json: { error: 'invalid token' } }));
+  const login = page.waitForRequest(request => request.url().includes('/application/o/authorize/'));
+
+  await page.goto('/app/recipes');
+
+  await login;
+  await page.waitForURL('**/app/home'); // the login service still knew the user
+  await expect(page.getByText('Your session has ended. Log in again.')).toBeVisible(); // and does not try forever
 });
 
 test('no longer shows a deleted recipe', async ({ browser }) => {
@@ -233,9 +303,10 @@ async function addNewIngredient(page: Page, name: string, amount: string, unit: 
   await expect(line).toBeHidden();
 }
 
-/** Picks an option of a select on the edit screen, by its id: a screen reader hears its value, not its label. */
-async function choose(page: Page, id: string, option: string): Promise<void> {
-  await page.locator('p-select, p-multiselect').filter({ has: page.locator(`#${id}`) }).click();
+/** Picks an option of a select on the edit screen. */
+async function choose(page: Page, label: string, option: string): Promise<void> {
+  const field = page.getByRole('combobox', { name: label });
+  await page.locator('p-select, p-multiselect').filter({ has: field }).click();
   await page.getByRole('option', { name: option, exact: true }).click();
 }
 

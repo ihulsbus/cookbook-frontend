@@ -1,11 +1,14 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { authInterceptor, LogLevel, provideAuth, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
+import { MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
 import { environment as env } from '../environments/environment';
 import { routes } from './app.routes';
 import { BASE_PATH } from './lib/api-client';
+import { sessionInterceptor } from './lib/auth/session.interceptor';
+import { UnhandledErrorHandler } from './lib/unhandled-error-handler';
 import { Noir } from './themePreset';
 
 export const appConfig: ApplicationConfig = {
@@ -18,7 +21,10 @@ export const appConfig: ApplicationConfig = {
       withRouterConfig({ canceledNavigationResolution: 'computed' }),
     ),
     // Adds the access token, but only to requests that match secureRoutes.
-    provideHttpClient(withInterceptors([authInterceptor()])),
+    provideHttpClient(withInterceptors([sessionInterceptor, authInterceptor()])),
+    // Shown by the toast in CookbookComponent.
+    MessageService,
+    { provide: ErrorHandler, useClass: UnhandledErrorHandler },
     providePrimeNG({
       ripple: true,
       theme: {

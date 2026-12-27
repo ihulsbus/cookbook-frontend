@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -9,11 +9,12 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService } from '../../lib/api-client';
+import { notBlank } from '../../lib/form-validators';
 
 @Component({
   selector: 'app-recipe-create',
   templateUrl: './recipe-create.component.html',
-  imports: [ButtonModule, DialogModule, FormsModule, InputNumberModule, InputTextModule, TextareaModule],
+  imports: [ButtonModule, DialogModule, InputNumberModule, InputTextModule, ReactiveFormsModule, TextareaModule],
 })
 export class RecipeCreateComponent {
   private readonly bff = inject(BffService);
@@ -22,16 +23,29 @@ export class RecipeCreateComponent {
 
   protected visible = false;
   protected readonly saving = signal(false);
-  protected recipe = emptyRecipe();
+  protected readonly form = new FormGroup({
+    name: new FormControl('', { nonNullable: true, validators: notBlank }),
+    description: new FormControl('', { nonNullable: true, validators: notBlank }),
+    servings: new FormControl<number | null>(2, [Validators.required, Validators.min(1)]),
+  });
 
   protected open(): void {
-    this.recipe = emptyRecipe();
+    this.form.reset({ servings: 2 });
     this.visible = true;
   }
 
+  protected invalid({ invalid, touched }: AbstractControl): boolean {
+    return invalid && touched;
+  }
+
   protected create(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const { name, description, servings } = this.form.getRawValue();
     this.saving.set(true);
-    this.bff.createFullRecipe(this.recipe).subscribe({
+    this.bff.createFullRecipe({ name: name.trim(), description: description.trim(), serving_count: servings ?? undefined }).subscribe({
       next: ({ recipe_id }) => {
         this.messages.add({ severity: 'success', summary: 'Success', detail: 'Recipe created' });
         this.router.navigate(['/app/recipes', recipe_id, 'edit']);
@@ -42,8 +56,4 @@ export class RecipeCreateComponent {
       },
     });
   }
-}
-
-function emptyRecipe() {
-  return { name: '', description: '', serving_count: 2 };
 }

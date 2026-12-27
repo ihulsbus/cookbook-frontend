@@ -1,51 +1,70 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-6 p-4 md:px-6 lg:px-8">
-  @if (draft(); as draft) {
+  @if (form(); as form) {
     <div class="sticky top-0 z-10 -mx-4 -mt-4 flex flex-wrap items-center gap-2 border-b border-surface bg-surface-0 px-4 py-3 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
       <h1 class="mr-auto text-xl font-medium">Edit recipe</h1>
       <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" [routerLink]="['/app/recipes', id()]" />
-      <p-button label="Save" [rounded]="true" [loading]="saving()" (onClick)="confirmSave(draft)" />
+      <p-button label="Save" [rounded]="true" [loading]="saving()" (onClick)="confirmSave(form)" />
     </div>
+
+    @for (warning of otherWarnings(); track warning.part) {
+      <p-message severity="warn">{{ warning.message }}</p-message>
+    }
 
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
       <div class="flex min-w-0 flex-col gap-4">
         <div class="flex min-w-0 flex-col gap-1">
           <label for="name">Name</label>
-          <input pInputText pSize="large" id="name" type="text" [(ngModel)]="draft.name">
+          <input pInputText pSize="large" id="name" type="text" [formControl]="form.controls.name" [invalid]="invalid(form.controls.name)" [attr.aria-invalid]="invalid(form.controls.name)" aria-describedby="name-error">
+          @if (invalid(form.controls.name)) {
+            <small id="name-error" data-error class="text-red-600">Name is required.</small>
+          }
         </div>
         <div class="flex min-w-0 flex-col gap-1">
           <label for="description">Description</label>
-          <textarea pTextarea id="description" rows="4" maxlength="280" [(ngModel)]="draft.description"></textarea>
+          <textarea pTextarea id="description" rows="4" maxlength="280" [formControl]="form.controls.description" [invalid]="invalid(form.controls.description)" [attr.aria-invalid]="invalid(form.controls.description)" aria-describedby="description-error"></textarea>
+          @if (invalid(form.controls.description)) {
+            <small id="description-error" data-error class="text-red-600">Description is required.</small>
+          }
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="flex min-w-0 flex-col gap-1">
             <label for="servings">Servings</label>
-            <p-inputnumber inputId="servings" [fluid]="true" [min]="1" [showButtons]="true" [(ngModel)]="draft.servings" />
+            <p-inputnumber inputId="servings" [fluid]="true" [min]="1" [showButtons]="true" [formControl]="form.controls.servings" [invalid]="invalid(form.controls.servings)" />
+            @if (invalid(form.controls.servings)) {
+              <small data-error class="text-red-600">Enter at least 1 serving.</small>
+            }
           </div>
-          @if (draft.metadata; as metadata) {
+          @if (form.controls.metadata; as metadata) {
             <div class="flex min-w-0 flex-col gap-1">
               <label for="minutes">Cooking time</label>
-              <p-inputnumber inputId="minutes" [fluid]="true" [min]="0" [showButtons]="true" suffix=" minutes" [(ngModel)]="metadata.minutes" />
+              <p-inputnumber inputId="minutes" [fluid]="true" [min]="0" [showButtons]="true" suffix=" minutes" [formControl]="metadata.controls.minutes" />
             </div>
             <div class="flex min-w-0 flex-col gap-1">
-              <label for="cuisine">Cuisine</label>
-              <p-select inputId="cuisine" [options]="cuisines()" optionLabel="name" dataKey="id" placeholder="Select a cuisine" [(ngModel)]="metadata.cuisine" />
+              <label id="cuisine-label" for="cuisine">Cuisine</label>
+              <p-select inputId="cuisine" ariaLabelledBy="cuisine-label" [options]="cuisines()" optionLabel="name" dataKey="id" placeholder="Select a cuisine" [formControl]="metadata.controls.cuisine" [invalid]="incomplete(metadata) && !metadata.controls.cuisine.value" />
+              @if (incomplete(metadata) && !metadata.controls.cuisine.value) {
+                <small data-error class="text-red-600">Needed to save the cooking time, categories and tags.</small>
+              }
             </div>
             <div class="flex min-w-0 flex-col gap-1">
-              <label for="difficulty">Difficulty</label>
-              <p-select inputId="difficulty" [options]="difficulties()" optionLabel="level" dataKey="id" placeholder="Select a level" [(ngModel)]="metadata.difficulty" />
+              <label id="difficulty-label" for="difficulty">Difficulty</label>
+              <p-select inputId="difficulty" ariaLabelledBy="difficulty-label" [options]="difficulties()" optionLabel="level" dataKey="id" placeholder="Select a level" [formControl]="metadata.controls.difficulty" [invalid]="incomplete(metadata) && !metadata.controls.difficulty.value" />
+              @if (incomplete(metadata) && !metadata.controls.difficulty.value) {
+                <small data-error class="text-red-600">Needed to save the cooking time, categories and tags.</small>
+              }
             </div>
             <div class="flex min-w-0 flex-col gap-1">
               <label for="categories">Categories</label>
-              <p-multiselect inputId="categories" [options]="categories()" optionLabel="name" dataKey="id" display="chip" placeholder="Select categories" [(ngModel)]="metadata.categories" />
+              <p-multiselect inputId="categories" [options]="categories()" optionLabel="name" dataKey="id" display="chip" placeholder="Select categories" [formControl]="metadata.controls.categories" />
             </div>
             <div class="flex min-w-0 flex-col gap-1">
               <label for="tags">Tags</label>
-              <p-multiselect inputId="tags" [options]="tags()" optionLabel="name" dataKey="id" display="chip" placeholder="Select tags" [(ngModel)]="metadata.tags" />
+              <p-multiselect inputId="tags" [options]="tags()" optionLabel="name" dataKey="id" display="chip" placeholder="Select tags" [formControl]="metadata.controls.tags" />
             </div>
           }
         </div>
-        @if (!draft.metadata) {
+        @if (!form.controls.metadata) {
           <p-message severity="warn">Cooking time, cuisine, difficulty, categories and tags could not be loaded. They keep their current values when you save.</p-message>
         }
       </div>
@@ -59,24 +78,30 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section class="min-w-0 rounded-lg border border-surface p-4 shadow-sm">
         <h2 class="mb-4 border-b border-surface pb-3 text-xl font-medium">Ingredients</h2>
-        <app-ingredient-editor [(ingredients)]="draft.ingredients" />
+        <app-ingredient-editor [ingredients]="form.controls.ingredients.value" (ingredientsChange)="form.controls.ingredients.setValue($event)" />
       </section>
 
       <section class="min-w-0 rounded-lg border border-surface p-4 shadow-sm">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-surface pb-3">
           <h2 class="text-xl font-medium">Method</h2>
-          <p-button size="small" icon="pi pi-plus" label="Add step" [rounded]="true" [outlined]="true" (onClick)="addStep(draft)" />
+          <p-button size="small" icon="pi pi-plus" label="Add step" [rounded]="true" [outlined]="true" (onClick)="addStep(form)" />
         </div>
-        @for (step of draft.instructions; track step) {
+        @for (step of form.controls.steps.controls; track step) {
           <div class="mb-6">
             <div class="mb-2 flex items-center justify-between">
               <h3 class="font-semibold">Step {{ $index + 1 }}</h3>
-              <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete step ' + ($index + 1)" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="removeStep(draft, $index)" />
+              <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete step ' + ($index + 1)" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="removeStep(form, $index)" />
             </div>
-            <p-editor [(ngModel)]="step.description" [style]="{ height: '8rem' }" />
+            <p-editor [formControl]="step.controls.description" [style]="{ height: '8rem' }" />
+            @if (invalid(step.controls.description)) {
+              <small data-error class="text-red-600">Describe this step, or delete it.</small>
+            }
           </div>
         } @empty {
           <p class="text-muted-color">No steps yet.</p>
+          @if (invalid(form.controls.steps)) {
+            <small data-error class="text-red-600">Add at least one step.</small>
+          }
         }
       </section>
     </div>
@@ -98,11 +123,11 @@
       </ng-template>
     </p-dialog>
 
-    <p-dialog [(visible)]="emptyDialog" header="Save incomplete recipe?" [modal]="true" styleClass="w-full max-w-md m-4">
-      <p>This recipe has no ingredients or no steps yet. You can add them later.</p>
+    <p-dialog [(visible)]="noIngredientsDialog" header="Save without ingredients?" [modal]="true" styleClass="w-full max-w-md m-4">
+      <p>This recipe has no ingredients yet. You can add them later.</p>
       <ng-template #footer>
-        <p-button label="Keep editing" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="emptyDialog = false" />
-        <p-button label="Save anyway" [rounded]="true" (onClick)="save(draft)" />
+        <p-button label="Keep editing" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="noIngredientsDialog = false" />
+        <p-button label="Save anyway" [rounded]="true" (onClick)="save(form)" />
       </ng-template>
     </p-dialog>
   } @else if (loadError()) {

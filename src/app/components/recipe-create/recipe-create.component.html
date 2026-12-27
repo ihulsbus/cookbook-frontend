@@ -1,32 +1,32 @@
 <p-button label="New" icon="pi pi-plus" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="open()" />
 
 <p-dialog header="New recipe" [modal]="true" [(visible)]="visible" styleClass="w-full max-w-lg m-4">
-  <form #form="ngForm" class="flex flex-col gap-4" (ngSubmit)="create()">
+  <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="create()">
     <div class="flex flex-col gap-1">
       <label for="recipe-name">Title</label>
-      <input pInputText #name="ngModel" id="recipe-name" name="name" type="text" required [(ngModel)]="recipe.name">
-      @if (name.invalid && name.touched) {
-        <small class="text-red-600">Title is required.</small>
+      <input pInputText id="recipe-name" type="text" formControlName="name" [attr.aria-invalid]="invalid(form.controls.name)" aria-describedby="recipe-name-error">
+      @if (invalid(form.controls.name)) {
+        <small id="recipe-name-error" class="text-red-600">Title is required.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="recipe-description">Description</label>
-      <textarea pTextarea #description="ngModel" id="recipe-description" name="description" rows="3" required maxlength="280" [(ngModel)]="recipe.description"></textarea>
-      @if (description.invalid && description.touched) {
-        <small class="text-red-600">Description is required.</small>
+      <textarea pTextarea id="recipe-description" rows="3" maxlength="280" formControlName="description" [attr.aria-invalid]="invalid(form.controls.description)" aria-describedby="recipe-description-error"></textarea>
+      @if (invalid(form.controls.description)) {
+        <small id="recipe-description-error" class="text-red-600">Description is required.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="recipe-servings">Servings</label>
-      <p-inputnumber #servings="ngModel" inputId="recipe-servings" [fluid]="true" name="servings" required [min]="1" [showButtons]="true" [(ngModel)]="recipe.serving_count" />
-      @if (servings.invalid && servings.touched) {
-        <small class="text-red-600">The number of servings is required.</small>
+      <p-inputnumber inputId="recipe-servings" [fluid]="true" [min]="1" [showButtons]="true" formControlName="servings" />
+      @if (invalid(form.controls.servings)) {
+        <small class="text-red-600">Enter at least 1 serving.</small>
       }
     </div>
   </form>
 
   <ng-template #footer>
     <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
-    <p-button type="submit" label="Create" [rounded]="true" [loading]="saving()" [disabled]="form.invalid || saving()" (onClick)="create()" />
+    <p-button type="submit" label="Create" [rounded]="true" [loading]="saving()" [disabled]="saving()" (onClick)="create()" />
   </ng-template>
 </p-dialog>

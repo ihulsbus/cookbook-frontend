@@ -3,19 +3,33 @@
   <p-button size="small" label="Remove" severity="danger" icon="pi pi-trash" [rounded]="true" [outlined]="true" [raised]="true" [disabled]="!selected.length" (onClick)="removing = selected" />
 </div>
 
-<p-table size="small" [value]="ingredients()" dataKey="ingredient_id" [(selection)]="selected">
+<p-table size="small" [value]="ingredients()" dataKey="ingredient_id" [(selection)]="selected" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="drop($event)">
   <ng-template #header>
     <tr>
+      <th scope="col" class="w-8"><span class="sr-only">Order</span></th>
       <th scope="col" class="w-12"><p-tableHeaderCheckbox ariaLabel="Select all" /></th>
       <th scope="col">Name</th>
       <th scope="col">Amount</th>
       <th scope="col"><span class="sr-only">Actions</span></th>
     </tr>
   </ng-template>
-  <ng-template #body let-line>
-    <tr>
+  <ng-template #body let-line let-index="rowIndex">
+    <tr cdkDrag>
+      <td class="px-0!">
+        <button type="button" cdkDragHandle class="cursor-grab touch-none rounded p-2 text-muted-color" [attr.aria-label]="'Move ' + line.name + ', ' + (index + 1) + ' of ' + ingredients().length + '. Use the up and down arrow keys.'" (keydown.arrowup)="moveWithKey($event, index, index - 1)" (keydown.arrowdown)="moveWithKey($event, index, index + 1)">
+          <i class="pi pi-bars" aria-hidden="true"></i>
+        </button>
+      </td>
       <td><p-tableCheckbox [value]="line" [ariaLabel]="'Select ' + line.name" /></td>
-      <td>{{ line.name || 'Unknown ingredient' }}</td>
+      <td>
+        {{ line.name || 'Unknown ingredient' }}
+        @if (line.optional) {
+          <span class="text-sm text-muted-color">(optional)</span>
+        }
+        @if (line.note) {
+          <span class="block text-sm text-muted-color">{{ line.note }}</span>
+        }
+      </td>
       <td>{{ line.quantity }} {{ line.unit_name }}</td>
       <td>
         <div class="flex flex-wrap justify-end gap-2">
@@ -26,29 +40,45 @@
     </tr>
   </ng-template>
   <ng-template #emptymessage>
-    <tr><td colspan="4" class="text-muted-color">No ingredients yet.</td></tr>
+    <tr><td colspan="5" class="text-muted-color">No ingredients yet.</td></tr>
   </ng-template>
 </p-table>
 
-<p-dialog [(visible)]="formVisible" [header]="form.original ? 'Edit ingredient' : 'Add ingredient'" [modal]="true" styleClass="w-full max-w-md m-4">
+<p-dialog [(visible)]="formVisible" [header]="original ? 'Edit ingredient' : 'Add ingredient'" [modal]="true" styleClass="w-full max-w-md m-4">
   <div class="flex flex-col gap-4">
     @if (catalogFailed()) {
       <small class="text-red-600">The ingredients or units could not be loaded.</small>
     }
     <div class="flex flex-col gap-1">
-      <label for="line-ingredient">Ingredient</label>
-      <p-select inputId="line-ingredient" appendTo="body" [options]="catalog()" optionLabel="name" optionValue="id" [filter]="true" placeholder="Select an ingredient" [(ngModel)]="form.ingredientId" />
-      @if (duplicate) {
+      <label id="line-ingredient-label" for="line-ingredient">Ingredient</label>
+      <p-select inputId="line-ingredient" ariaLabelledBy="line-ingredient-label" appendTo="body" [options]="catalog()" optionLabel="name" optionValue="id" [filter]="true" placeholder="Select an ingredient" [formControl]="form.controls.ingredientId" />
+      @if (form.controls.ingredientId.hasError('duplicate')) {
         <small class="text-red-600">This ingredient is already in the recipe.</small>
+      } @else if (invalid(form.controls.ingredientId)) {
+        <small class="text-red-600">Choose an ingredient.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="line-quantity">Amount</label>
-      <p-inputnumber inputId="line-quantity" [fluid]="true" [min]="0" [maxFractionDigits]="3" [(ngModel)]="form.quantity" />
+      <p-inputnumber inputId="line-quantity" [fluid]="true" [min]="0" [max]="maxQuantity" [maxFractionDigits]="decimals" [formControl]="form.controls.quantity" />
+      @if (invalid(form.controls.quantity)) {
+        <small class="text-red-600">Enter an amount above 0.</small>
+      }
     </div>
     <div class="flex flex-col gap-1">
-      <label for="line-unit">Unit</label>
-      <p-select inputId="line-unit" appendTo="body" [options]="units()" optionLabel="full_name" optionValue="id" [filter]="true" placeholder="Select a unit" [(ngModel)]="form.unitId" />
+      <label id="line-unit-label" for="line-unit">Unit</label>
+      <p-select inputId="line-unit" ariaLabelledBy="line-unit-label" appendTo="body" [options]="units()" optionLabel="full_name" optionValue="id" [filter]="true" placeholder="Select a unit" [formControl]="form.controls.unitId" />
+      @if (invalid(form.controls.unitId)) {
+        <small class="text-red-600">Choose a unit.</small>
+      }
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="line-note">Note</label>
+      <input pInputText id="line-note" type="text" maxlength="200" placeholder="For example: finely chopped" [formControl]="form.controls.note">
+    </div>
+    <div class="flex items-center gap-2">
+      <p-checkbox inputId="line-optional" [binary]="true" [formControl]="form.controls.optional" />
+      <label for="line-optional">Optional</label>
     </div>
   </div>
   <ng-template #footer>
@@ -56,7 +86,7 @@
       <app-create-ingredient label="New ingredient" (createdIngredient)="loadCatalog()" />
       <div class="flex gap-2">
         <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="formVisible = false" />
-        <p-button size="small" [label]="form.original ? 'Update' : 'Add'" [rounded]="true" [disabled]="!form.ingredientId || !form.unitId || form.quantity === null || duplicate" (onClick)="saveLine()" />
+        <p-button size="small" [label]="original ? 'Update' : 'Add'" [rounded]="true" (onClick)="saveLine()" />
       </div>
     </div>
   </ng-template>

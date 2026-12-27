@@ -1,39 +1,43 @@
 <div class="mx-auto max-w-7xl p-4 md:px-6 lg:px-8">
   <h1 class="mb-4 text-3xl font-medium">Ingredients</h1>
 
-  <p-table #table [value]="ingredients()" dataKey="id" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]" [globalFilterFields]="['name']" [(selection)]="selected" [loading]="loading()">
-    <ng-template #caption>
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap gap-2">
-          <app-create-ingredient (createdIngredient)="load()" />
-          <p-button size="small" icon="pi pi-trash" label="Delete" severity="danger" [rounded]="true" [raised]="true" [outlined]="true" [disabled]="!selected.length" (onClick)="deleting = selected" />
+  @if (loading() && !ingredients()) {
+    <p-skeleton height="30rem" />
+  } @else {
+    <p-table #table [value]="ingredients() ?? []" dataKey="id" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]" [globalFilterFields]="['name']" [(selection)]="selected" [loading]="loading()">
+      <ng-template #caption>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <app-create-ingredient (createdIngredient)="load()" />
+            <p-button size="small" icon="pi pi-trash" label="Delete" severity="danger" [rounded]="true" [raised]="true" [outlined]="true" [disabled]="!selected.length" (onClick)="deleting = selected" />
+          </div>
+          <p-iconfield class="max-w-full">
+            <p-inputicon class="pi pi-search" />
+            <input pInputText #search class="max-w-full" type="search" aria-label="Search ingredients" placeholder="Search" (input)="table.filterGlobal(search.value, 'contains')">
+          </p-iconfield>
         </div>
-        <p-iconfield class="max-w-full">
-          <p-inputicon class="pi pi-search" />
-          <input pInputText #search class="max-w-full" type="search" aria-label="Search ingredients" placeholder="Search" (input)="table.filterGlobal(search.value, 'contains')">
-        </p-iconfield>
-      </div>
-    </ng-template>
-    <ng-template #header>
-      <tr>
-        <th scope="col" class="w-12"><p-tableHeaderCheckbox ariaLabel="Select all" /></th>
-        <th scope="col" pSortableColumn="name">Name <p-sortIcon field="name" /></th>
-        <th scope="col"><span class="sr-only">Actions</span></th>
-      </tr>
-    </ng-template>
-    <ng-template #body let-ingredient>
-      <tr>
-        <td><p-tableCheckbox [value]="ingredient" [ariaLabel]="'Select ' + ingredient.name" /></td>
-        <td>{{ ingredient.name }}</td>
-        <td class="text-right">
-          <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete ' + ingredient.name" [rounded]="true" [outlined]="true" (onClick)="deleting = [ingredient]" />
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template #emptymessage>
-      <tr><td colspan="3" class="text-muted-color">No ingredients found.</td></tr>
-    </ng-template>
-  </p-table>
+      </ng-template>
+      <ng-template #header>
+        <tr>
+          <th scope="col" class="w-12"><p-tableHeaderCheckbox ariaLabel="Select all" /></th>
+          <th scope="col" pSortableColumn="name">Name <p-sortIcon field="name" /></th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-ingredient>
+        <tr>
+          <td><p-tableCheckbox [value]="ingredient" [ariaLabel]="'Select ' + ingredient.name" /></td>
+          <td>{{ ingredient.name }}</td>
+          <td class="text-right">
+            <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete ' + ingredient.name" [rounded]="true" [outlined]="true" (onClick)="deleting = [ingredient]" />
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="3" class="text-muted-color">{{ loadFailed() ? 'The ingredients could not be loaded.' : 'No ingredients found.' }}</td></tr>
+      </ng-template>
+    </p-table>
+  }
 </div>
 
 <p-dialog [visible]="deleting.length > 0" (visibleChange)="deleting = []" [header]="deleting.length === 1 ? 'Delete ' + deleting[0].name + '?' : 'Delete ' + deleting.length + ' ingredients?'" [modal]="true" styleClass="w-full max-w-md m-4">
