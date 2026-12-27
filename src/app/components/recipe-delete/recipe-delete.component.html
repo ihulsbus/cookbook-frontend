@@ -1,0 +1,4 @@
+@if (isOwner()) {
+  <p-button label="Delete" icon="pi pi-trash" severity="danger" [rounded]="true" [raised]="true" [outlined]="true" [loading]="deleting()" (onClick)="confirm()" />
+  <p-confirmdialog styleClass="w-full max-w-md m-4" />
+}

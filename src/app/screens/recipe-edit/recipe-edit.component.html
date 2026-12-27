@@ -81,6 +81,10 @@
       </section>
     </div>
 
+    @if (recipe(); as recipe) {
+      <app-recipe-delete [recipe]="recipe" (deleted)="forgetChanges()" />
+    }
+
     <p-dialog [(visible)]="uploadDialog" header="Upload image" [modal]="true" styleClass="w-full max-w-md m-4">
       <p class="mb-4">A new cover image is applied immediately, also when you cancel your other changes.</p>
       <p-fileupload mode="basic" accept="image/jpeg,image/png" chooseLabel="Choose image" chooseIcon="pi pi-upload" [maxFileSize]="maxImageBytes" [disabled]="uploading()" [customUpload]="true" (onSelect)="uploadCover($event)" />

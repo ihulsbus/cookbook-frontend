@@ -148,13 +148,35 @@ test('no longer shows a deleted recipe', async ({ browser }) => {
   await findRecipe(page, name);
   await expect(page.getByRole('link', { name })).toBeVisible();
 
-  // Through the API until the app can delete recipes (KIT-53).
-  await expectSuccess(await alice.api.delete(`recipe/${id}`));
+  await page.getByRole('link', { name }).click();
+  await page.getByRole('button', { name: /Delete$/ }).click();
+  const question = page.getByRole('alertdialog', { name: `Delete ${name}?` });
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(question).toBeHidden();
+  await page.getByRole('button', { name: /Delete$/ }).click();
+  await question.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('Recipe deleted')).toBeVisible();
+  await expect(page).toHaveURL('/app/recipes');
 
   await findRecipe(page, name);
   await expect(page.getByText('No recipes found.')).toBeVisible();
   await page.goto(`/app/recipes/${id}`);
   await expect(page.getByText('recipe not found')).toBeVisible();
+});
+
+test('deletes a recipe while editing it, without asking about unsaved changes', async ({ browser }) => {
+  const alice = await logIn(browser, 'alice');
+  const { page } = alice;
+  const name = unique('Failed cake');
+  const id = await createRecipe(alice, name);
+
+  await page.goto(`/app/recipes/${id}/edit`);
+  await page.getByLabel('Name').fill('Changed but not saved');
+  await page.getByRole('button', { name: /Delete$/ }).click();
+  await page.getByRole('alertdialog', { name: `Delete ${name}?` }).getByRole('button', { name: 'Delete' }).click();
+
+  await expect(page.getByText('Recipe deleted')).toBeVisible();
+  await expect(page).toHaveURL('/app/recipes');
 });
 
 test('shares a recipe with someone who can read but not change it', async ({ browser }) => {
@@ -177,6 +199,7 @@ test('shares a recipe with someone who can read but not change it', async ({ bro
     await expect(bob.page.getByRole('heading', { level: 1, name })).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   await expect(bob.page.getByText('Mix everything')).toBeVisible();
+  await expect(bob.page.getByRole('button', { name: /Delete$/ })).toBeHidden();
 
   // The app still offers Bob the edit screen (KIT-63), so this checks that saving is refused.
   await bob.page.goto(`/app/recipes/${id}/edit`);

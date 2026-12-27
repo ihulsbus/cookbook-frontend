@@ -139,6 +139,12 @@ describe('RecipeEditComponent', () => {
       expect(component.canLeave()).toBe(true);
     });
 
+    it('does not ask after the recipe is deleted', () => {
+      const component = change();
+      component['forgetChanges']();
+      expect(component.canLeave()).toBe(true);
+    });
+
     it('still asks when a part was not saved', () => {
       const component = change();
       bff.updateFullRecipe.mockReturnValue(of({ parts: [{ part: 'recipe', status: 'failed' }] }));
