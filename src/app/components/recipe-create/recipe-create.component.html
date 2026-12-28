@@ -1,26 +1,26 @@
-<p-button label="New" icon="pi pi-plus" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="open()" />
+<p-button label="New" icon="pi pi-plus" [rounded]="true" [outlined]="true" (onClick)="open()" />
 
-<p-dialog header="New recipe" [modal]="true" [(visible)]="visible" styleClass="w-full max-w-lg m-4">
+<p-dialog closeAriaLabel="Close" header="New recipe" [modal]="true" [(visible)]="visible" styleClass="w-full max-w-lg m-4">
   <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="create()">
     <div class="flex flex-col gap-1">
       <label for="recipe-name">Title</label>
       <input pInputText id="recipe-name" type="text" formControlName="name" [attr.aria-invalid]="invalid(form.controls.name)" aria-describedby="recipe-name-error">
       @if (invalid(form.controls.name)) {
-        <small id="recipe-name-error" class="text-red-600">Title is required.</small>
+        <small id="recipe-name-error" class="text-error">Title is required.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="recipe-description">Description</label>
       <textarea pTextarea id="recipe-description" rows="3" maxlength="280" formControlName="description" [attr.aria-invalid]="invalid(form.controls.description)" aria-describedby="recipe-description-error"></textarea>
       @if (invalid(form.controls.description)) {
-        <small id="recipe-description-error" class="text-red-600">Description is required.</small>
+        <small id="recipe-description-error" class="text-error">Description is required.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="recipe-servings">Servings</label>
       <p-inputnumber inputId="recipe-servings" [fluid]="true" [min]="1" [showButtons]="true" formControlName="servings" />
       @if (invalid(form.controls.servings)) {
-        <small class="text-red-600">Enter at least 1 serving.</small>
+        <small class="text-error">Enter at least 1 serving.</small>
       }
     </div>
   </form>

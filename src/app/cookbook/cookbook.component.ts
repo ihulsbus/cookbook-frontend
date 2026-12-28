@@ -6,6 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { filter } from 'rxjs';
 import { HeaderComponent } from '../components/header/header.component';
+import { TabBarComponent } from '../components/tab-bar/tab-bar.component';
 import { ToastAction } from '../lib/toast-action';
 
 const ICONS: Record<string, string> = {
@@ -17,7 +18,7 @@ const ICONS: Record<string, string> = {
 @Component({
   selector: 'app-cookbook',
   templateUrl: './cookbook.component.html',
-  imports: [ButtonModule, HeaderComponent, RouterOutlet, ToastModule],
+  imports: [ButtonModule, HeaderComponent, RouterOutlet, TabBarComponent, ToastModule],
   host: { class: 'flex h-full flex-col' },
 })
 export class CookbookComponent {

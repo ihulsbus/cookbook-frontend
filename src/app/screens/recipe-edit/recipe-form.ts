@@ -1,5 +1,6 @@
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
-import { Category, CuisineType, DifficultyLevel, FullRecipe, RecipeIngredientLine, RecipeInput, RecipeInstructionStep, Tag } from '../../lib/api-client';
+import { Category, CuisineType, FullRecipe, RecipeIngredientLine, RecipeInput, RecipeInstructionStep, Tag } from '../../lib/api-client';
+import { NamedDifficulty, withName } from '../../lib/difficulty';
 import { notBlank } from '../../lib/form-validators';
 
 export type StepForm = FormGroup<{
@@ -13,7 +14,7 @@ export type MetadataForm = FormGroup<{
   categories: FormControl<Category[]>;
   tags: FormControl<Tag[]>;
   cuisine: FormControl<CuisineType | null>;
-  difficulty: FormControl<DifficultyLevel | null>;
+  difficulty: FormControl<NamedDifficulty | null>;
 }>;
 
 export type RecipeForm = FormGroup<{
@@ -55,7 +56,7 @@ function metadataForm({ metadata }: FullRecipe): MetadataForm {
       categories: new FormControl(metadata?.categories ?? [], { nonNullable: true }),
       tags: new FormControl(metadata?.tags ?? [], { nonNullable: true }),
       cuisine: new FormControl(metadata?.cuisine_type ?? null),
-      difficulty: new FormControl(metadata?.difficulty_level ?? null),
+      difficulty: new FormControl(metadata?.difficulty_level ? withName(metadata.difficulty_level) : null),
     },
     metadata ? cuisineAndDifficulty : cuisineAndDifficultyIfUsed,
   );
@@ -89,11 +90,12 @@ export function toInput(form: RecipeForm): RecipeInput {
     })),
   };
   if (metadata?.cuisine && metadata.difficulty) {
+    const { id, level } = metadata.difficulty;
     input.metadata = {
       categories: metadata.categories,
       tags: metadata.tags,
       cuisine_type: metadata.cuisine,
-      difficulty_level: metadata.difficulty,
+      difficulty_level: { id, level },
       preparation_time: metadata.minutes ?? 0,
       serving_count: servings ?? undefined,
     };

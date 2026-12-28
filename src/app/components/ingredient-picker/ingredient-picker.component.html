@@ -10,7 +10,7 @@
 </p-autocomplete>
 <div aria-live="polite">
   @if (searchFailed()) {
-    <small class="text-red-600">The ingredients could not be searched.</small>
+    <small class="text-error">The ingredients could not be searched.</small>
   }
   @if (similar(); as similar) {
     <div class="mt-2 flex flex-col gap-2 rounded-md border border-surface p-3">

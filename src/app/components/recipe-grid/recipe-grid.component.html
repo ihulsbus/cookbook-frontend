@@ -1,11 +1,11 @@
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
   @for (recipe of recipes(); track recipe.id) {
-    <a [routerLink]="['/app/recipes', recipe.id]" class="group flex flex-col overflow-hidden rounded-lg border border-surface shadow-sm transition-shadow hover:shadow-md">
-      <div class="h-56 overflow-hidden">
-        <img [appImage]="recipe.cover_image_url" alt="" class="size-full object-cover transition-transform duration-300 group-hover:scale-105">
+    <a [routerLink]="['/app/recipes', recipe.id]" class="group flex flex-col overflow-hidden rounded-lg border border-surface">
+      <div class="slant-bottom h-56 overflow-hidden">
+        <app-recipe-photo class="size-full transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" [url]="recipe.cover_image_url" [name]="recipe.name" />
       </div>
       <div class="flex grow flex-col gap-2 p-4">
-        <h2 class="text-xl font-semibold">{{ recipe.name }}</h2>
+        <h2 class="text-xl font-semibold group-hover:underline">{{ recipe.name }}</h2>
         <p class="flex flex-wrap gap-x-4 text-sm text-muted-color empty:hidden">
           @if (recipe.prep_time) {
             <span><i class="pi pi-clock mr-1" aria-hidden="true"></i>{{ recipe.prep_time }} minutes</span>

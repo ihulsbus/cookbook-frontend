@@ -1,6 +1,6 @@
 <div class="mb-4 flex flex-wrap gap-2">
-  <p-button size="small" label="Add" icon="pi pi-plus" [rounded]="true" [outlined]="true" [raised]="true" (onClick)="openForm(null)" />
-  <p-button size="small" label="Remove" severity="danger" icon="pi pi-trash" [rounded]="true" [outlined]="true" [raised]="true" [disabled]="!selected.length" (onClick)="removing = selected" />
+  <p-button size="small" label="Add" icon="pi pi-plus" [rounded]="true" [outlined]="true" (onClick)="openForm(null)" />
+  <p-button size="small" label="Remove" severity="danger" icon="pi pi-trash" [rounded]="true" [outlined]="true" [disabled]="!selected.length" (onClick)="removing = selected" />
 </div>
 
 <p-table size="small" [value]="ingredients()" dataKey="ingredient_id" [(selection)]="selected" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="drop($event)">
@@ -9,20 +9,22 @@
       <th scope="col" class="w-8"><span class="sr-only">Order</span></th>
       <th scope="col" class="w-12"><p-tableHeaderCheckbox ariaLabel="Select all" /></th>
       <th scope="col">Name</th>
-      <th scope="col">Amount</th>
+      <!-- With large text on a phone, the amount is below the name. -->
+      <th scope="col" class="max-[18em]:hidden">Amount</th>
       <th scope="col"><span class="sr-only">Actions</span></th>
     </tr>
   </ng-template>
   <ng-template #body let-line let-index="rowIndex">
     <tr cdkDrag>
       <td class="px-0!">
-        <button type="button" cdkDragHandle class="cursor-grab touch-none rounded p-2 text-muted-color" [attr.aria-label]="'Move ' + line.name + ', ' + (index + 1) + ' of ' + ingredients().length + '. Use the up and down arrow keys.'" (keydown.arrowup)="moveWithKey($event, index, index - 1)" (keydown.arrowdown)="moveWithKey($event, index, index + 1)">
+        <button type="button" cdkDragHandle class="cursor-grab touch-none rounded p-2 max-[18em]:p-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-muted-color" [attr.aria-label]="'Move ' + line.name + ', ' + (index + 1) + ' of ' + ingredients().length + '. Use the up and down arrow keys.'" (keydown.arrowup)="moveWithKey($event, index, index - 1)" (keydown.arrowdown)="moveWithKey($event, index, index + 1)">
           <i class="pi pi-bars" aria-hidden="true"></i>
         </button>
       </td>
       <td><p-tableCheckbox [value]="line" [ariaLabel]="'Select ' + line.name" /></td>
       <td>
         {{ line.name || 'Unknown ingredient' }}
+        <span class="hidden text-sm text-muted-color max-[18em]:block">{{ line.quantity }} {{ line.unit_name }}</span>
         @if (line.optional) {
           <span class="text-sm text-muted-color">(optional)</span>
         }
@@ -30,9 +32,9 @@
           <span class="block text-sm text-muted-color">{{ line.note }}</span>
         }
       </td>
-      <td>{{ line.quantity }} {{ line.unit_name }}</td>
-      <td>
-        <div class="flex flex-wrap justify-end gap-2">
+      <td class="max-[18em]:hidden">{{ line.quantity }} {{ line.unit_name }}</td>
+      <td class="row-actions">
+        <div class="flex min-w-[96px] flex-wrap justify-end gap-2">
           <p-button size="small" icon="pi pi-pencil" [ariaLabel]="'Edit ' + line.name" [rounded]="true" [outlined]="true" (onClick)="openForm(line)" />
           <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Remove ' + line.name" [rounded]="true" [outlined]="true" (onClick)="removing = [line]" />
         </div>
@@ -44,32 +46,32 @@
   </ng-template>
 </p-table>
 
-<p-dialog [(visible)]="formVisible" [header]="original ? 'Edit ingredient' : 'Add ingredient'" [modal]="true" styleClass="w-full max-w-md m-4">
+<p-dialog closeAriaLabel="Close" [(visible)]="formVisible" [header]="original ? 'Edit ingredient' : 'Add ingredient'" [modal]="true" styleClass="w-full max-w-md m-4">
   <div class="flex flex-col gap-4">
     @if (unitsFailed()) {
-      <small class="text-red-600">The units could not be loaded.</small>
+      <small class="text-error">The units could not be loaded.</small>
     }
     <div class="flex flex-col gap-1">
       <label id="line-ingredient-label" for="line-ingredient">Ingredient</label>
       <app-ingredient-picker inputId="line-ingredient" labelId="line-ingredient-label" [control]="form.controls.ingredient" />
       @if (form.controls.ingredient.hasError('duplicate')) {
-        <small class="text-red-600">This ingredient is already in the recipe.</small>
+        <small class="text-error">This ingredient is already in the recipe.</small>
       } @else if (invalid(form.controls.ingredient)) {
-        <small class="text-red-600">Choose an ingredient.</small>
+        <small class="text-error">Choose an ingredient.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="line-quantity">Amount</label>
       <p-inputnumber inputId="line-quantity" [fluid]="true" [min]="0" [max]="maxQuantity" [maxFractionDigits]="decimals" [formControl]="form.controls.quantity" />
       @if (invalid(form.controls.quantity)) {
-        <small class="text-red-600">Enter an amount above 0.</small>
+        <small class="text-error">Enter an amount above 0.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label id="line-unit-label" for="line-unit">Unit</label>
       <p-select inputId="line-unit" ariaLabelledBy="line-unit-label" appendTo="body" [options]="units()" optionLabel="full_name" optionValue="id" [filter]="true" placeholder="Select a unit" [formControl]="form.controls.unitId" />
       @if (invalid(form.controls.unitId)) {
-        <small class="text-red-600">Choose a unit.</small>
+        <small class="text-error">Choose a unit.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
@@ -87,7 +89,7 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog [visible]="removing.length > 0" (visibleChange)="removing = []" [header]="removing.length === 1 ? 'Remove ' + (removing[0].name || 'ingredient') + '?' : 'Remove ' + removing.length + ' ingredients?'" [modal]="true" styleClass="w-full max-w-md m-4">
+<p-dialog closeAriaLabel="Close" [visible]="removing.length > 0" (visibleChange)="removing = []" [header]="removing.length === 1 ? 'Remove ' + (removing[0].name || 'ingredient') + '?' : 'Remove ' + removing.length + ' ingredients?'" [modal]="true" styleClass="w-full max-w-md m-4">
   <p>This takes effect when you save the recipe.</p>
   <ng-template #footer>
     <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="removing = []" />
