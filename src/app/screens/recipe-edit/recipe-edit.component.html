@@ -90,7 +90,7 @@
               <h3 class="font-semibold">Step {{ $index + 1 }}</h3>
               <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete step ' + ($index + 1)" [rounded]="true" [outlined]="true" (onClick)="removeStep(form, $index)" />
             </div>
-            <p-editor [formControl]="step.controls.description" [style]="{ height: '8rem' }">
+            <p-editor [formControl]="step.controls.description" (onInit)="focusIfAdded(step, $event)">
               <!-- Only what the recipe page shows as well. -->
               <ng-template #header>
                 <span class="ql-formats">
