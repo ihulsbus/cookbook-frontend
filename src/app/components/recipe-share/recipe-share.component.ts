@@ -4,21 +4,22 @@ import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { Observable } from 'rxjs';
+import { LoadErrorComponent } from '../load-error/load-error.component';
 import { apiErrorMessage, isNotFound } from '../../lib/api-error';
 import { FullRecipe, Household, RecipeService, RecipeShare, UserService } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
 /** Lets the owner decide who can see and change a recipe. Changes show at once, and are taken back when saving them fails. */
 @Component({
   selector: 'app-recipe-share',
   templateUrl: './recipe-share.component.html',
-  imports: [ButtonModule, DialogModule, FormsModule, InputTextModule, MessageModule, SelectButtonModule, SelectModule, SkeletonModule, ToggleSwitchModule],
+  imports: [ButtonModule, DialogModule, FormsModule, InputTextModule, LoadErrorComponent, ReturnFocusDirective, SelectButtonModule, SelectModule, SkeletonModule, ToggleSwitchModule],
 })
 export class RecipeShareComponent {
   private readonly messages = inject(MessageService);
@@ -64,6 +65,11 @@ export class RecipeShareComponent {
     this.targetType = 'user';
     this.permission = 'read';
     this.clearTarget();
+    this.load();
+    this.loadHouseholds();
+  }
+
+  protected load(): void {
     this.shares.set(undefined);
     this.loadError.set('');
     this.recipeService.getRecipeShares(this.recipe().id).subscribe({
@@ -73,6 +79,10 @@ export class RecipeShareComponent {
       },
       error: error => this.loadError.set(apiErrorMessage(error, 'The people this recipe is shared with could not be loaded.')),
     });
+  }
+
+  protected loadHouseholds(): void {
+    this.households.set([]);
     this.userService.getMyHouseholds().subscribe({
       next: households => this.households.set(households),
       error: () => this.households.set(null),
@@ -154,6 +164,7 @@ export class RecipeShareComponent {
   private send(share: RecipeShare, previous: RecipeShare | undefined, request: Observable<unknown>): void {
     const done = () => this.saving.update(keys => keys.filter(other => other !== key(share)));
     this.saving.update(keys => [...keys, key(share)]);
+    this.messages.clear();
     request.subscribe({
       next: done,
       error: error => {
@@ -181,6 +192,7 @@ export class RecipeShareComponent {
   protected setPublic(isPublic: boolean): void {
     this.isPublic.set(isPublic);
     this.savingVisibility.set(true);
+    this.messages.clear();
     this.recipeService.updateRecipeVisibility(this.recipe().id, { visibility: isPublic ? 'public' : 'private' }).subscribe({
       next: () => this.savingVisibility.set(false),
       error: error => {
@@ -192,7 +204,7 @@ export class RecipeShareComponent {
   }
 
   private failed(error: unknown): void {
-    this.messages.add({ severity: 'error', summary: 'Not saved', detail: apiErrorMessage(error, 'Sharing could not be changed. Try again.'), life: 8000 });
+    this.messages.add({ severity: 'error', summary: 'Not saved', detail: apiErrorMessage(error, 'Sharing could not be changed. Try again.') });
   }
 
   protected readonly key = key;

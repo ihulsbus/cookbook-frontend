@@ -13,7 +13,7 @@ const COUNT_FROM = MAX_DESCRIPTION_LENGTH * 0.9;
   template: `
     <small aria-live="polite" class="text-error">
       @if (showsError(control())) {
-        <span data-error>
+        <span>
           @if (control().hasError('maxlength')) {
             Use at most {{ max | number }} characters.
           } @else {

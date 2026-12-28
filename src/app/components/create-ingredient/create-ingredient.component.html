@@ -1,9 +1,9 @@
 <p-button size="small" label="New" icon="pi pi-plus" [rounded]="true" [outlined]="true" (onClick)="open()" />
 
-<p-dialog closeAriaLabel="Close" header="New ingredient" [modal]="true" appendTo="body" [(visible)]="visible" styleClass="w-full max-w-md m-4">
-  <div class="flex flex-col gap-1">
+<p-dialog closeAriaLabel="Close" header="New ingredient" [modal]="true" appendTo="body" [(visible)]="visible" styleClass="form-dialog w-full max-w-md m-4">
+  <form class="flex flex-col gap-1" (submit)="$event.preventDefault(); create()">
     <label for="ingredient-name">Name</label>
-    <input pInputText id="ingredient-name" type="text" [formControl]="name" aria-describedby="ingredient-name-error" (input)="similar.set(null)">
+    <input pInputText id="ingredient-name" type="text" [formControl]="name" [appFieldError]="name.invalid && name.touched ? 'ingredient-name-error' : null" (input)="similar.set(null)">
     @if (name.invalid && name.touched) {
       <small id="ingredient-name-error" class="text-error">Name is required.</small>
     }
@@ -18,9 +18,9 @@
         </p>
       }
     </div>
-  </div>
+  </form>
   <ng-template #footer>
     <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
-    <p-button size="small" [label]="similar() && !similar()?.exact ? 'Create anyway' : 'Create'" [rounded]="true" [disabled]="name.invalid || !!similar()?.exact" (onClick)="create(!!similar())" />
+    <p-button size="small" [label]="similar() && !similar()?.exact ? 'Create anyway' : 'Create'" [rounded]="true" [loading]="saving()" [disabled]="name.invalid || !!similar()?.exact" (onClick)="create()" />
   </ng-template>
 </p-dialog>

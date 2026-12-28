@@ -2,8 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
+import { LoadErrorComponent } from '../../components/load-error/load-error.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { Recipe, RecipeService } from '../../lib/api-client';
 import { fetchAllPages } from '../../lib/pagination';
@@ -16,7 +16,7 @@ const DAY = 24 * 60 * 60 * 1000;
 @Component({
   selector: 'app-trash',
   templateUrl: './trash.component.html',
-  imports: [ButtonModule, MessageModule, SkeletonModule],
+  imports: [ButtonModule, LoadErrorComponent, SkeletonModule],
 })
 export class TrashComponent {
   private readonly recipeService = inject(RecipeService);
@@ -31,6 +31,11 @@ export class TrashComponent {
   protected readonly restoring = signal<string | null>(null);
 
   constructor() {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loadError.set('');
     fetchAllPages<Recipe>((page, limit) => this.recipeService.getAllRecipes(page, limit, 'trash')).subscribe({
       next: recipes => this.recipes.set(recipes),
       error: error => this.loadError.set(apiErrorMessage(error, 'The trash could not be loaded.')),
@@ -44,6 +49,7 @@ export class TrashComponent {
 
   protected restore({ id, name }: Recipe): void {
     this.restoring.set(id);
+    this.messages.clear();
     this.trash.restore(id).subscribe({
       next: () => {
         this.restoring.set(null);
@@ -53,7 +59,7 @@ export class TrashComponent {
       },
       error: error => {
         this.restoring.set(null);
-        this.messages.add({ severity: 'error', summary: 'Not restored', detail: apiErrorMessage(error, 'The recipe could not be restored.'), life: 8000 });
+        this.messages.add({ severity: 'error', summary: 'Not restored', detail: apiErrorMessage(error, 'The recipe could not be restored.') });
       },
     });
   }

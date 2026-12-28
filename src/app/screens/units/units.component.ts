@@ -9,11 +9,15 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
+import { LoadErrorComponent } from '../../components/load-error/load-error.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { Unit, UnitService } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
+import { FieldErrorDirective } from '../../lib/field-error.directive';
+import { FirstErrorService } from '../../lib/first-error.service';
 import { notBlank } from '../../lib/form-validators';
 import { fetchAllPages } from '../../lib/pagination';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
 /** What a unit can measure, with the unit that the others are converted to. */
 const DIMENSIONS = [
@@ -30,15 +34,16 @@ const MAX_FACTOR = 9_999_999_999;
 @Component({
   selector: 'app-units',
   templateUrl: './units.component.html',
-  imports: [ButtonModule, DialogModule, InputNumberModule, InputTextModule, ReactiveFormsModule, RouterLink, SelectModule, SkeletonModule, TableModule],
+  imports: [ButtonModule, DialogModule, FieldErrorDirective, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SelectModule, SkeletonModule, TableModule],
 })
 export class UnitsComponent {
   private readonly unitService = inject(UnitService);
   private readonly messages = inject(MessageService);
+  private readonly firstError = inject(FirstErrorService);
   protected readonly isAdmin = inject(AuthService).isAdmin;
 
   protected readonly units = signal<Unit[] | undefined>(undefined);
-  protected readonly loadFailed = signal(false);
+  protected readonly loadError = signal('');
   protected readonly dimensions = DIMENSIONS;
   protected readonly maxFactor = MAX_FACTOR;
 
@@ -55,13 +60,13 @@ export class UnitsComponent {
     this.load();
   }
 
-  private load(): void {
+  protected load(): void {
+    this.loadError.set('');
     fetchAllPages<Unit>((page, limit) => this.unitService.getAllUnits(page, limit)).subscribe({
       next: units => this.units.set(units.sort(byDimensionAndSize)),
       error: error => {
         this.units.set([]);
-        this.loadFailed.set(true);
-        this.messages.add({ severity: 'error', summary: 'Error', detail: apiErrorMessage(error, 'The units could not be loaded') });
+        this.loadError.set(apiErrorMessage(error, 'The units could not be loaded.'));
       },
     });
   }
@@ -80,12 +85,17 @@ export class UnitsComponent {
   }
 
   protected save({ id }: Unit): void {
+    if (this.saving()) {
+      return;
+    }
     const { name, shortName, dimension, factor } = this.form.getRawValue();
     if (this.form.invalid || factor === null) {
       this.form.markAllAsTouched();
+      this.firstError.focus();
       return;
     }
     this.saving.set(true);
+    this.messages.clear();
     this.unitService.updateUnit(id, { id, full_name: name.trim(), short_name: shortName.trim(), dimension, to_base: factor.toFixed(6) }).subscribe({
       next: unit => {
         this.saving.set(false);
@@ -95,7 +105,7 @@ export class UnitsComponent {
       },
       error: error => {
         this.saving.set(false);
-        this.messages.add({ severity: 'error', summary: 'Not saved', detail: apiErrorMessage(error, 'The unit could not be saved.'), life: 8000 });
+        this.messages.add({ severity: 'error', summary: 'Not saved', detail: apiErrorMessage(error, 'The unit could not be saved.') });
       },
     });
   }

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
 import { Ingredient, IngredientService } from '../../lib/api-client';
@@ -17,7 +18,7 @@ describe('IngredientsComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: IngredientService, useValue: { getAllIngredient, deleteIngredient: (id: string) => (id === 'i1' ? slow : inUse) } },
-        { provide: MessageService, useValue: { add } },
+        { provide: MessageService, useValue: { add, clear: vi.fn() } },
         admin,
       ],
     });
@@ -31,7 +32,7 @@ describe('IngredientsComponent', () => {
     slow.next();
     slow.complete();
     expect(getAllIngredient).toHaveBeenCalledTimes(2);
-    expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', detail: '1 ingredient(s)' }));
+    expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', summary: '1 ingredient deleted' }));
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'Basil: in use' }));
   });
 
@@ -46,7 +47,7 @@ describe('IngredientsComponent', () => {
 
     function create() {
       TestBed.configureTestingModule({
-        providers: [{ provide: IngredientService, useValue: service }, { provide: MessageService, useValue: { add: vi.fn() } }, admin],
+        providers: [{ provide: IngredientService, useValue: service }, { provide: MessageService, useValue: { add: vi.fn(), clear: vi.fn() } }, admin],
       });
       TestBed.overrideComponent(IngredientsComponent, { set: { template: '', imports: [] } });
       return TestBed.createComponent(IngredientsComponent).componentInstance;
@@ -100,6 +101,58 @@ describe('IngredientsComponent', () => {
       component['save'](honey);
       expect(component['editing']).toBe(honey);
       expect(component['saving']()).toBe(false);
+    });
+  });
+
+  describe('on the page', () => {
+    const honey: Ingredient = { id: 'i1', name: 'Honey', density_g_per_ml: '1.42' };
+    const service = { getAllIngredient: vi.fn(), updateIngredient: vi.fn() };
+
+    function open() {
+      TestBed.configureTestingModule({
+        providers: [provideRouter([]), { provide: IngredientService, useValue: service }, { provide: MessageService, useValue: { add: vi.fn(), clear: vi.fn() } }, admin],
+      });
+      const fixture = TestBed.createComponent(IngredientsComponent);
+      fixture.detectChanges();
+      return { fixture, component: fixture.componentInstance, element: fixture.nativeElement as HTMLElement };
+    }
+
+    it('loads the ingredients again after a failure, and says how many there are', () => {
+      service.getAllIngredient.mockReturnValueOnce(throwError(() => new Error())).mockReturnValue(of({ data: [honey], pagination: { total: 1 } }));
+      const { fixture, element } = open();
+      const error = element.querySelector('app-load-error')!;
+      expect(error.textContent).toContain('The ingredients could not be loaded.');
+      expect(element.querySelector('[role=status]')?.textContent).toBe('');
+
+      error.querySelector('button')!.click();
+      fixture.detectChanges();
+      expect(element.querySelector('app-load-error')).toBeNull();
+      expect(element.querySelector('[role=status]')?.textContent).toBe('1 ingredient found');
+    });
+
+    it('saves with Enter, but links the errors to their fields first', () => {
+      service.getAllIngredient.mockReturnValue(of({ data: [honey] }));
+      service.updateIngredient.mockReturnValue(of(honey));
+      const { fixture, component } = open();
+      component['edit'](honey);
+      fixture.detectChanges();
+      const name = document.querySelector<HTMLInputElement>('#edit-name')!;
+      const submit = () => {
+        name.form!.dispatchEvent(new Event('submit'));
+        fixture.detectChanges();
+      };
+
+      component['form'].setValue({ name: ' ', density: 0, gramsPerPiece: 0 });
+      submit();
+      expect(name.getAttribute('aria-describedby')).toBe('edit-name-error');
+      expect(document.querySelector('#edit-density')?.getAttribute('aria-describedby')).toBe('edit-density-error');
+      expect(service.updateIngredient).not.toHaveBeenCalled();
+
+      component['form'].setValue({ name: 'Honey', density: 1.4, gramsPerPiece: null });
+      submit();
+      expect(name.hasAttribute('aria-invalid')).toBe(false);
+      expect(service.updateIngredient).toHaveBeenCalledOnce();
+      expect(component['editing']).toBeNull();
     });
   });
 });

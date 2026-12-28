@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { MessageModule } from 'primeng/message';
-import { catchError, EMPTY, map, switchMap } from 'rxjs';
+import { catchError, EMPTY, map, switchMap, tap } from 'rxjs';
+import { LoadErrorComponent } from '../../components/load-error/load-error.component';
+import { RecipeCreateComponent } from '../../components/recipe-create/recipe-create.component';
 import { RecipesGridComponent } from '../../components/recipe-grid/recipe-grid.component';
 import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
 import { apiErrorMessage } from '../../lib/api-error';
@@ -14,7 +15,7 @@ const LATEST_COUNT = 6;
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  imports: [MessageModule, RecipePhotoComponent, RecipesGridComponent, RouterLink],
+  imports: [LoadErrorComponent, RecipeCreateComponent, RecipePhotoComponent, RecipesGridComponent, RouterLink],
 })
 export class HomeComponent {
   private readonly auth = inject(AuthService);
@@ -28,9 +29,13 @@ export class HomeComponent {
 
   protected readonly latestCount = LATEST_COUNT;
   protected readonly error = signal('');
+  protected readonly attempt = signal(0);
+  /** Changes when the recipes have to be loaded again. */
+  private readonly request = computed(() => ({ attempt: this.attempt(), memberships: this.auth.memberships() }));
   /** Newest first; undefined while loading. */
   protected readonly recipes = toSignal(
-    toObservable(this.auth.memberships).pipe(
+    toObservable(this.request).pipe(
+      tap(() => this.error.set('')),
       switchMap(() =>
         this.bff.browseRecipeCards(1, LATEST_COUNT).pipe(
           map(page => page.data),

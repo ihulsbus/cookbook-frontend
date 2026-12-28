@@ -27,7 +27,7 @@ describe('RecipeShareComponent', () => {
       providers: [
         { provide: RecipeService, useValue: recipes },
         { provide: UserService, useValue: users },
-        { provide: MessageService, useValue: { add } },
+        { provide: MessageService, useValue: { add, clear: vi.fn() } },
         { provide: AuthService, useValue: { user: signal({ sub: 'me' }) } },
       ],
     });

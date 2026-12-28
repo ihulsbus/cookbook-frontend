@@ -1,5 +1,4 @@
-import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, signal, untracked } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, signal, untracked } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
@@ -15,9 +14,10 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TextareaModule } from 'primeng/textarea';
-import { catchError, Observable, of, Subscription, switchMap } from 'rxjs';
+import { Observable, Subscription, switchMap } from 'rxjs';
 import { DescriptionHintComponent } from '../../components/description-hint/description-hint.component';
 import { IngredientEditorComponent } from '../../components/ingredient-editor/ingredient-editor.component';
+import { LoadErrorComponent } from '../../components/load-error/load-error.component';
 import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
 import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
 import { apiErrorMessage } from '../../lib/api-error';
@@ -36,13 +36,23 @@ import {
   Tag,
   TagService,
 } from '../../lib/api-client';
+import { Catalog } from '../../lib/catalog';
 import { withName } from '../../lib/difficulty';
+import { FieldErrorDirective } from '../../lib/field-error.directive';
+import { FirstErrorService } from '../../lib/first-error.service';
 import { showsError } from '../../lib/form-validators';
 import { pageTitle } from '../../lib/page-title';
-import { fetchAllPages } from '../../lib/pagination';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
+import { StepEditorDirective } from '../../lib/step-editor.directive';
+import { ToastAction } from '../../lib/toast-action';
 import {MetadataForm, RecipeForm, StepForm, stepForm, toForm, toInput} from './recipe-form';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
+
+interface DeletedStep {
+  step: StepForm;
+  index: number;
+}
 
 @Component({
   selector: 'app-recipe-edit',
@@ -53,18 +63,22 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
     DescriptionHintComponent,
     DialogModule,
     EditorModule,
+    FieldErrorDirective,
     FileUploadModule,
     IngredientEditorComponent,
     InputNumberModule,
     InputTextModule,
+    LoadErrorComponent,
     MessageModule,
     MultiSelectModule,
     ReactiveFormsModule,
     RecipeDeleteComponent,
     RecipePhotoComponent,
+    ReturnFocusDirective,
     RouterLink,
     SelectModule,
     SkeletonModule,
+    StepEditorDirective,
     TextareaModule,
   ],
 })
@@ -72,6 +86,7 @@ export class RecipeEditComponent {
   private readonly bff = inject(BffService);
   private readonly images = inject(ImageService);
   private readonly messages = inject(MessageService);
+  private readonly firstError = inject(FirstErrorService);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   private readonly injector = inject(Injector);
@@ -90,6 +105,7 @@ export class RecipeEditComponent {
   /** Parts that could not be loaded. Missing metadata has a message of its own. */
   protected readonly otherWarnings = computed(() => this.recipe()?.warnings.filter(({ part }) => part !== 'metadata') ?? []);
   protected readonly loadError = signal('');
+  protected readonly attempt = signal(0);
   protected readonly saving = signal(false);
   protected readonly uploading = signal(false);
   protected readonly invalid = showsError;
@@ -105,19 +121,34 @@ export class RecipeEditComponent {
   protected readonly leaveRequest = signal<((leave: boolean) => void) | null>(null);
   protected uploadDialog = false;
 
-  protected readonly categories = this.catalog<Category>('categories', (page, limit) => this.categoryService.getAllCategory(page, limit));
-  protected readonly tags = this.catalog<Tag>('tags', (page, limit) => this.tagService.getAllTags(page, limit));
-  protected readonly cuisines = this.catalog<CuisineType>('cuisines', (page, limit) => this.cuisineService.getAllCuisinetype(page, limit));
-  private readonly difficultyLevels = this.catalog<DifficultyLevel>('difficulty levels', (page, limit) => this.difficultyService.getAllDificultylevels(page, limit));
-  protected readonly difficulties = computed(() => this.difficultyLevels().map(withName).sort((a, b) => a.level - b.level));
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly categoryCatalog = new Catalog<Category>('categories', (page, limit) => this.categoryService.getAllCategory(page, limit), this.destroyRef);
+  private readonly tagCatalog = new Catalog<Tag>('tags', (page, limit) => this.tagService.getAllTags(page, limit), this.destroyRef);
+  private readonly cuisineCatalog = new Catalog<CuisineType>('cuisines', (page, limit) => this.cuisineService.getAllCuisinetype(page, limit), this.destroyRef);
+  private readonly difficultyCatalog = new Catalog<DifficultyLevel>('difficulty levels', (page, limit) => this.difficultyService.getAllDificultylevels(page, limit), this.destroyRef);
+  private readonly catalogs = [this.cuisineCatalog, this.difficultyCatalog, this.categoryCatalog, this.tagCatalog];
+  protected readonly categories = this.categoryCatalog.items;
+  protected readonly tags = this.tagCatalog.items;
+  protected readonly cuisines = this.cuisineCatalog.items;
+  protected readonly difficulties = computed(() => this.difficultyCatalog.items().map(withName).sort((a, b) => a.level - b.level));
+  protected readonly catalogError = computed(() => Catalog.error(this.catalogs));
 
-  private addedStep: StepForm | null = null;
+  /** A step that was just added or put back, to go to once its editor is there. */
+  private newStep: StepForm | null = null;
+  /** The last one first, to undo them one by one. */
+  private deletedSteps: DeletedStep[] = [];
 
   constructor() {
     effect(onCleanup => {
       const id = this.id();
+      this.attempt();
       const loading = untracked(() => this.load(id));
       onCleanup(() => loading.unsubscribe());
+    });
+    this.destroyRef.onDestroy(() => {
+      if (this.deletedSteps.length) {
+        this.messages.clear(); // there is nothing left to undo it in
+      }
     });
   }
 
@@ -159,6 +190,8 @@ export class RecipeEditComponent {
     }
   }
 
+  protected readonly unsavedChanges = () => this.hasChanges();
+
   private hasChanges(): boolean {
     const form = this.form();
     return form !== undefined && serialize(form) !== this.savedValue;
@@ -168,6 +201,7 @@ export class RecipeEditComponent {
   protected forgetChanges(): void {
     const form = this.form();
     this.savedValue = form ? serialize(form) : '';
+    this.deletedSteps = [];
   }
 
   protected incomplete(metadata: MetadataForm): boolean {
@@ -175,21 +209,57 @@ export class RecipeEditComponent {
   }
 
   protected addStep(form: RecipeForm): void {
-    this.addedStep = stepForm();
-    form.controls.steps.push(this.addedStep);
+    this.newStep = stepForm();
+    form.controls.steps.push(this.newStep);
   }
 
-  protected focusIfAdded(step: StepForm, { editor }: EditorInitEvent): void {
-    if (step !== this.addedStep) {
+  protected focusIfNew(step: StepForm, { editor }: EditorInitEvent): void {
+    if (step !== this.newStep) {
       return;
     }
-    this.addedStep = null;
+    this.newStep = null;
     editor.focus();
     editor.container.scrollIntoView({ block: 'center' });
   }
 
   protected removeStep(form: RecipeForm, index: number): void {
+    const step = form.controls.steps.at(index);
     form.controls.steps.removeAt(index);
+    this.focusNearStep(index);
+    if (step.controls.description.value) {
+      this.deletedSteps.unshift({ step, index });
+      this.offerUndo(form);
+    }
+  }
+
+  private offerUndo(form: RecipeForm): void {
+    this.messages.clear();
+    const last = this.deletedSteps[0];
+    if (last) {
+      const undo: ToastAction = { label: 'Undo', run: () => this.restoreStep(form) };
+      this.messages.add({ severity: 'success', summary: `Step ${last.index + 1} deleted`, data: undo, life: 10_000 });
+    }
+  }
+
+  private restoreStep(form: RecipeForm): void {
+    const last = this.deletedSteps.shift();
+    if (last) {
+      this.newStep = last.step;
+      form.controls.steps.insert(last.index, last.step);
+      this.offerUndo(form);
+    }
+  }
+
+  /** The button that had the focus is gone, so the focus moves to the closest one. */
+  private focusNearStep(index: number): void {
+    afterNextRender(
+      () => {
+        const page = this.host.nativeElement;
+        const buttons = page.querySelectorAll<HTMLElement>('[data-delete-step] button');
+        (buttons[Math.min(index, buttons.length - 1)] ?? page.querySelector<HTMLElement>('[data-add-step] button'))?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected confirmSave(form: RecipeForm): void {
@@ -197,16 +267,12 @@ export class RecipeEditComponent {
     if (form.invalid) {
       form.markAllAsTouched();
       this.messages.add({ severity: 'warn', summary: 'Not saved yet', detail: 'Check the fields marked in red.' });
-      this.showFirstError();
+      this.firstError.focus('[data-add-step] button'); // without a step, there is no field
     } else if (!form.controls.ingredients.value.length) {
       this.noIngredientsDialog = true;
     } else {
       this.save(form);
     }
-  }
-
-  private showFirstError(): void {
-    afterNextRender(() => this.host.nativeElement.querySelector('[data-error]')?.scrollIntoView({ block: 'center' }), { injector: this.injector });
   }
 
   protected save(form: RecipeForm): void {
@@ -233,12 +299,13 @@ export class RecipeEditComponent {
       return;
     }
     this.savedValue = sentValue;
+    this.deletedSteps = [];
     this.messages.add({ severity: 'success', summary: 'Recipe saved' });
     this.router.navigate(['/app/recipes', this.id()]);
   }
 
   private saveFailed(detail: string): void {
-    this.messages.add({ severity: 'error', summary: 'Save failed', detail, life: 8000 });
+    this.messages.add({ severity: 'error', summary: 'Not saved', detail });
   }
 
   protected uploadCover({ currentFiles }: FileSelectEvent): void {
@@ -252,6 +319,7 @@ export class RecipeEditComponent {
       : this.images.createImage('recipe', this.id(), file);
 
     this.uploading.set(true);
+    this.messages.clear();
     // Read back for the signed URL.
     upload.pipe(switchMap(() => this.bff.getFullRecipe(this.id()))).subscribe({
       next: ({ images }) => {
@@ -262,21 +330,13 @@ export class RecipeEditComponent {
       },
       error: error => {
         this.uploading.set(false);
-        this.messages.add({ severity: 'error', summary: 'Upload failed', detail: apiErrorMessage(error, 'The cover image could not be uploaded.') });
+        this.messages.add({ severity: 'error', summary: 'Not uploaded', detail: apiErrorMessage(error, 'The cover image could not be uploaded.') });
       },
     });
   }
 
-  private catalog<T>(name: string, fetchPage: Parameters<typeof fetchAllPages<T>>[0]) {
-    return toSignal(
-      fetchAllPages<T>(fetchPage).pipe(
-        catchError(() => {
-          this.messages.add({ severity: 'error', summary: 'Error', detail: `The ${name} could not be loaded` });
-          return of<T[]>([]);
-        }),
-      ),
-      { initialValue: [] as T[] },
-    );
+  protected loadCatalogs(): void {
+    Catalog.retry(this.catalogs);
   }
 }
 

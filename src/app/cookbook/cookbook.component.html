@@ -1,18 +1,21 @@
-<!-- Never wider than a phone. -->
-<p-toast styleClass="max-w-[calc(100vw-2.5rem)]">
-  <ng-template #message let-message>
-    <i class="p-toast-message-icon pi {{ icon(message) }}" aria-hidden="true"></i>
-    <div class="p-toast-message-text">
-      <div class="p-toast-summary">{{ message.summary }}</div>
-      <div class="p-toast-detail break-words">{{ message.detail }}</div>
-      @if (action(message); as action) {
-        <p-button size="small" severity="secondary" styleClass="mt-2" [label]="action.label" [rounded]="true" [outlined]="true" (onClick)="run(action)" />
-      }
-    </div>
-  </ng-template>
-</p-toast>
 <app-header class="z-10 shrink-0" />
-<main #main class="grow overflow-y-auto">
+<!-- Gets the focus when the page changes, so that the keyboard scrolls it. -->
+<main #main tabindex="-1" class="grow overflow-y-auto outline-none">
   <router-outlet />
 </main>
+<!-- Messages are at the bottom of the page (styles.css), and never wider than a phone. -->
+<div class="relative shrink-0">
+  <p-toast position="bottom-right" styleClass="max-w-[calc(100vw-2.5rem)]">
+    <ng-template #message let-message>
+      <i class="p-toast-message-icon pi {{ icon(message) }}" aria-hidden="true"></i>
+      <div class="p-toast-message-text">
+        <div class="p-toast-summary">{{ message.summary }}</div>
+        <div class="p-toast-detail break-words">{{ message.detail }}</div>
+        @if (action(message); as action) {
+          <p-button size="small" severity="secondary" styleClass="mt-2" [label]="action.label" [rounded]="true" [outlined]="true" (onClick)="run(action)" />
+        }
+      </div>
+    </ng-template>
+  </p-toast>
+</div>
 <app-tab-bar class="shrink-0" />

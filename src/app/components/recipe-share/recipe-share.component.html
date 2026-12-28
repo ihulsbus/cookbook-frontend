@@ -1,4 +1,4 @@
-<p-button label="Share" icon="pi pi-users" [rounded]="true" [text]="true" (onClick)="open()" />
+<p-button label="Share" icon="pi pi-users" [rounded]="true" [outlined]="true" (onClick)="open()" />
 
 <p-dialog closeAriaLabel="Close" [header]="'Share ' + recipe().name" [modal]="true" [(visible)]="visible" styleClass="w-full max-w-lg m-4">
   <div class="flex items-center justify-between gap-4 border-b border-surface pb-4">
@@ -6,18 +6,20 @@
       Everyone can view
       <span class="block text-sm text-muted-color">Everyone with an account, not only the people below.</span>
     </label>
-    <p-toggleswitch inputId="share-public" [ngModel]="isPublic()" [disabled]="savingVisibility()" (ngModelChange)="setPublic($event)" />
+    <p-toggleswitch class="shrink-0" inputId="share-public" [ngModel]="isPublic()" [disabled]="savingVisibility()" (ngModelChange)="setPublic($event)" />
   </div>
 
   <h2 class="mt-4 mb-2 font-semibold">Shared with</h2>
   @if (loadError(); as error) {
-    <p-message severity="error">{{ error }}</p-message>
+    <app-load-error [message]="error" (retry)="load()" />
   } @else if (shares(); as shares) {
     <ul>
       @for (share of shares; track key(share)) {
-        <li class="flex items-center gap-2 py-1">
-          <i [class]="share.target_type === 'group' ? 'pi pi-home' : 'pi pi-user'" aria-hidden="true"></i>
-          <span class="min-w-0 grow break-words">{{ nameOf(share) }}</span>
+        <li class="flex flex-wrap items-center gap-2 py-1">
+          <div class="flex min-w-0 grow basis-32 items-center gap-2">
+            <i [class]="share.target_type === 'group' ? 'pi pi-home' : 'pi pi-user'" aria-hidden="true"></i>
+            <span class="min-w-0 break-words">{{ nameOf(share) }}</span>
+          </div>
           <p-select [options]="permissions" optionLabel="label" optionValue="value" appendTo="body" [ariaLabel]="'Permission of ' + nameOf(share)" [disabled]="saving().includes(key(share))" [ngModel]="share.permission" (ngModelChange)="save({ target_type: share.target_type, target_id: share.target_id, permission: $event })" />
           <p-button icon="pi pi-times" severity="danger" [ariaLabel]="'Stop sharing with ' + nameOf(share)" [rounded]="true" [text]="true" [disabled]="saving().includes(key(share))" (onClick)="remove(share)" />
         </li>
@@ -37,11 +39,11 @@
           <label id="share-household-label" for="share-household">Household</label>
           <p-select inputId="share-household" name="household" ariaLabelledBy="share-household-label" [options]="households" optionLabel="name" optionValue="id" appendTo="body" placeholder="Select a household" emptyMessage="You have no households. Create one in your profile." [(ngModel)]="householdId" (ngModelChange)="addError.set('')" />
         } @else {
-          <p-message severity="error">Your households could not be loaded.</p-message>
+          <app-load-error message="Your households could not be loaded." (retry)="loadHouseholds()" />
         }
         <small id="share-error" class="text-error" aria-live="polite">{{ addError() }}</small>
       </div>
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <p-select name="permission" [options]="permissions" optionLabel="label" optionValue="value" appendTo="body" ariaLabel="Permission" [(ngModel)]="permission" />
         <p-button type="submit" label="Add" icon="pi pi-plus" [rounded]="true" [outlined]="true" [loading]="finding()" />
       </div>

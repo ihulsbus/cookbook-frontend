@@ -1,7 +1,7 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TestBed } from '@angular/core/testing';
 import { MessageService } from 'primeng/api';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { RecipeIngredientLine, UnitService } from '../../lib/api-client';
 import { IngredientEditorComponent } from './ingredient-editor.component';
 
@@ -9,15 +9,20 @@ describe('IngredientEditorComponent', () => {
   const tomato: RecipeIngredientLine = { ingredient_id: 'i1', name: 'Tomato', quantity: '1', unit_id: 'u1', note: 'ripe', optional: true };
   const basil: RecipeIngredientLine = { ingredient_id: 'i2', name: 'Basil', quantity: '2', unit_id: 'u1' };
 
-  const messages = { add: vi.fn() };
+  const messages = { add: vi.fn(), clear: vi.fn() };
 
-  beforeEach(() => vi.resetAllMocks());
+  const getAllUnits = vi.fn();
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    getAllUnits.mockReturnValue(of({ data: [{ id: 'u1', full_name: 'gram', short_name: 'g' }] }));
+  });
 
   function create(lines = [tomato, basil]) {
     TestBed.configureTestingModule({
       providers: [
         { provide: MessageService, useValue: messages },
-        { provide: UnitService, useValue: { getAllUnits: () => of({ data: [{ id: 'u1', full_name: 'gram', short_name: 'g' }] }) } },
+        { provide: UnitService, useValue: { getAllUnits } },
       ],
     });
     TestBed.overrideComponent(IngredientEditorComponent, { set: { template: '', imports: [] } });
@@ -202,5 +207,18 @@ describe('IngredientEditorComponent', () => {
       expect(editor['isSelectable']({ data: line })).toBe(true);
       expect(editor['trackRow'](0, heading)).toBe('Sauce');
     });
+  });
+
+  it('loads the units again after a failure', () => {
+    const editor = create();
+    const gram = { id: 'u1', full_name: 'gram', short_name: 'g' };
+    getAllUnits.mockReturnValueOnce(throwError(() => new Error()));
+    editor['unitCatalog'].failed.set(true);
+    editor['loadUnits']();
+    expect(editor['unitsError']()).toBe('The units could not be loaded.');
+
+    editor['loadUnits']();
+    expect(editor['unitsError']()).toBe('');
+    expect(editor['units']()).toEqual([gram]);
   });
 });

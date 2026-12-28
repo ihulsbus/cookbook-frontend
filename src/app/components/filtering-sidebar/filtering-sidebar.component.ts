@@ -1,18 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject, input, output, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DrawerModule } from 'primeng/drawer';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { catchError, debounceTime, map, Observable, of, Subject } from 'rxjs';
+import { debounceTime, Subject } from 'rxjs';
+import { LoadErrorComponent } from '../load-error/load-error.component';
 import { Category, CategoryService, Tag, TagService } from '../../lib/api-client';
-import { fetchAllPages } from '../../lib/pagination';
+import { Catalog } from '../../lib/catalog';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 import { sortByName } from '../../lib/sort-by-name';
+import { SwipeToCloseDirective } from '../../lib/swipe-to-close.directive';
 
 /** What to browse for. The category and tag are IDs. */
 export interface RecipeFilter {
@@ -24,26 +26,24 @@ export interface RecipeFilter {
 @Component({
   selector: 'app-filtering-sidebar',
   templateUrl: './filtering-sidebar.component.html',
-  imports: [ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, NgTemplateOutlet, SelectModule],
+  imports: [ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, LoadErrorComponent, NgTemplateOutlet, ReturnFocusDirective, SelectModule, SwipeToCloseDirective],
 })
 export class FilteringSidebarComponent {
   private readonly categoryService = inject(CategoryService);
-  private readonly messages = inject(MessageService);
   private readonly tagService = inject(TagService);
 
   readonly filter = input.required<RecipeFilter>();
   readonly filterChange = output<RecipeFilter>();
 
   protected readonly drawerVisible = signal(false);
+  /** How many filters are on, because phones do not show which. */
+  protected readonly chosen = computed(() => [this.filter().category, this.filter().tag].filter(Boolean).length);
 
-  protected readonly categories = toSignal(
-    fetchAllPages<Category>((page, limit) => this.categoryService.getAllCategory(page, limit)).pipe(map(sortByName), catchError(() => this.loadFailed('categories'))),
-    { initialValue: [] },
-  );
-  protected readonly tags = toSignal(
-    fetchAllPages<Tag>((page, limit) => this.tagService.getAllTags(page, limit)).pipe(map(sortByName), catchError(() => this.loadFailed('tags'))),
-    { initialValue: [] },
-  );
+  private readonly categoryCatalog = new Catalog<Category>('categories', (page, limit) => this.categoryService.getAllCategory(page, limit), inject(DestroyRef));
+  private readonly tagCatalog = new Catalog<Tag>('tags', (page, limit) => this.tagService.getAllTags(page, limit), inject(DestroyRef));
+  protected readonly categories = computed(() => sortByName(this.categoryCatalog.items()));
+  protected readonly tags = computed(() => sortByName(this.tagCatalog.items()));
+  protected readonly loadError = computed(() => Catalog.error([this.categoryCatalog, this.tagCatalog]));
 
   protected readonly searchText = new Subject<string>();
 
@@ -51,10 +51,8 @@ export class FilteringSidebarComponent {
     this.searchText.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(q => this.change({ q: q.trim() }));
   }
 
-  /** Browsing still works without the options of a filter, so this only warns. */
-  private loadFailed(name: string): Observable<never[]> {
-    this.messages.add({ severity: 'warn', summary: 'Filters incomplete', detail: `The ${name} could not be loaded` });
-    return of([]);
+  protected load(): void {
+    Catalog.retry([this.categoryCatalog, this.tagCatalog]);
   }
 
   protected change(change: RecipeFilter): void {

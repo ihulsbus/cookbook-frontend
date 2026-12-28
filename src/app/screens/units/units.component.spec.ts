@@ -12,7 +12,7 @@ describe('UnitsComponent', () => {
   const cup: Unit = { id: 'u1', full_name: 'Cup', short_name: 'c', dimension: 'volume', to_base: '236.588' };
   const gram: Unit = { id: 'u2', full_name: 'Gram', short_name: 'g', dimension: 'mass', to_base: '1' };
   const service = { getAllUnits: vi.fn(), updateUnit: vi.fn() };
-  const messages = { add: vi.fn() };
+  const messages = { add: vi.fn(), clear: vi.fn() };
 
   beforeEach(() => {
     vi.resetAllMocks();

@@ -29,7 +29,13 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="4" class="text-muted-color">{{ loadFailed() ? 'The units could not be loaded.' : 'No units found.' }}</td></tr>
+        <tr><td colspan="4" class="text-muted-color">
+          @if (loadError(); as error) {
+            <app-load-error [message]="error" (retry)="load()" />
+          } @else {
+            No units found.
+          }
+        </td></tr>
       </ng-template>
     </p-table>
   } @else {
@@ -37,20 +43,20 @@
   }
 </div>
 
-<p-dialog closeAriaLabel="Close" [visible]="editing !== null" (visibleChange)="editing = null" header="Edit unit" [modal]="true" styleClass="w-full max-w-md m-4">
-  <div class="flex flex-col gap-4">
+<p-dialog closeAriaLabel="Close" [visible]="editing !== null" (visibleChange)="editing = null" header="Edit unit" [modal]="true" styleClass="form-dialog w-full max-w-md m-4">
+  <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="editing && save(editing)">
     <div class="flex flex-col gap-1">
       <label for="unit-name">Name</label>
-      <input pInputText id="unit-name" type="text" [formControl]="form.controls.name">
+      <input pInputText id="unit-name" type="text" [formControl]="form.controls.name" [appFieldError]="invalid(form.controls.name) ? 'unit-name-error' : null">
       @if (invalid(form.controls.name)) {
-        <small class="text-error">Name is required.</small>
+        <small id="unit-name-error" class="text-error">Name is required.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="unit-short-name">Abbreviation</label>
-      <input pInputText id="unit-short-name" type="text" [formControl]="form.controls.shortName">
+      <input pInputText id="unit-short-name" type="text" [formControl]="form.controls.shortName" [appFieldError]="invalid(form.controls.shortName) ? 'unit-short-name-error' : null">
       @if (invalid(form.controls.shortName)) {
-        <small class="text-error">Abbreviation is required.</small>
+        <small id="unit-short-name-error" class="text-error">Abbreviation is required.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
@@ -59,12 +65,14 @@
     </div>
     <div class="flex flex-col gap-1">
       <label for="unit-factor">One of these equals ({{ dimension(form.controls.dimension.value)?.base }})</label>
-      <p-inputnumber inputId="unit-factor" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="6" [formControl]="form.controls.factor" />
+      <p-inputnumber inputId="unit-factor" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="6" [formControl]="form.controls.factor" [appFieldError]="invalid(form.controls.factor) ? 'unit-factor-error' : null" />
       @if (invalid(form.controls.factor)) {
-        <small class="text-error">Enter a number above 0.</small>
+        <small id="unit-factor-error" class="text-error">Enter a number above 0.</small>
       }
     </div>
-  </div>
+    <!-- Makes Enter work, because the button is outside the form. -->
+    <input type="submit" hidden>
+  </form>
   <ng-template #footer>
     <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="editing = null" />
     <p-button label="Save" [rounded]="true" [loading]="saving()" (onClick)="editing && save(editing)" />

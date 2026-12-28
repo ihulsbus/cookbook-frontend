@@ -15,9 +15,9 @@
 
   <div class="shrink-0">
     @if (user(); as profile) {
-      <button type="button" class="block cursor-pointer rounded-full" aria-label="User menu" aria-haspopup="true" (click)="menu.toggle($event)">
+      <button type="button" class="flex cursor-pointer rounded-full hover:ring-2 hover:ring-primary active:opacity-70" aria-label="User menu" aria-haspopup="true" (click)="menu.toggle($event)">
         @if (profile.picture) {
-          <p-avatar [image]="profile.picture" size="large" shape="circle" />
+          <p-avatar class="[&_img]:object-cover" [image]="profile.picture" size="large" shape="circle" />
         } @else {
           <p-avatar [label]="initials()" size="large" shape="circle" styleClass="bg-blue-100 text-blue-950" />
         }
