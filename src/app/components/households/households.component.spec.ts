@@ -17,6 +17,7 @@ describe('HouseholdsComponent', () => {
     deleteHousehold: vi.fn(),
   };
   const add = vi.fn();
+  const renew = vi.fn();
   const me = { id: 'me', display_name: 'Me' };
   const bob = { id: 'bob', display_name: 'Bob' };
   const mine = { id: 'h1', name: 'The Smiths', owner_id: 'me', members: [me, bob] };
@@ -33,7 +34,7 @@ describe('HouseholdsComponent', () => {
       providers: [
         { provide: UserService, useValue: users },
         { provide: MessageService, useValue: { add } },
-        { provide: AuthService, useValue: { user: signal({ sub: 'me' }) } },
+        { provide: AuthService, useValue: { user: signal({ sub: 'me' }), renew } },
       ],
     });
     const fixture = TestBed.createComponent(HouseholdsComponent);
@@ -75,6 +76,7 @@ describe('HouseholdsComponent', () => {
     expect(users.createHousehold).toHaveBeenCalledWith({ name: 'Work' });
     expect(component['households']()).toEqual([mine, his, created]);
     expect(component['name'].value).toBe('');
+    expect(renew).toHaveBeenCalledOnce();
   });
 
   it('keeps the name when it is taken', () => {

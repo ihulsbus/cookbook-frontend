@@ -1,18 +1,22 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { BffService } from '../../lib/api-client';
+import { AuthService } from '../../lib/auth/auth.service';
 import { RecipeBrowserComponent } from './recipe-browser.component';
 
 describe('RecipeBrowserComponent', () => {
   const browseRecipeCards = vi.fn();
+  const memberships = signal('');
 
   async function open(url: string) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'app/recipes', component: RecipeBrowserComponent }], withComponentInputBinding()),
         { provide: BffService, useValue: { browseRecipeCards } },
+        { provide: AuthService, useValue: { memberships } },
       ],
     });
     TestBed.overrideComponent(RecipeBrowserComponent, { set: { template: '', imports: [] } });
@@ -30,6 +34,13 @@ describe('RecipeBrowserComponent', () => {
   it.each(['', '?page=x', '?page=-2'])('starts at the first page for "%s"', async query => {
     await open(`/app/recipes${query}`);
     expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(1, 24, 'all', undefined, undefined, undefined);
+  });
+
+  it('loads the recipes again after joining a household', async () => {
+    await open('/app/recipes');
+    memberships.set('h1');
+    TestBed.tick();
+    expect(browseRecipeCards).toHaveBeenCalledTimes(2);
   });
 
   it('returns to the first page when the filter changes', async () => {

@@ -72,10 +72,10 @@ function testPassword(): string {
   return process.env['E2E_USER_PASSWORD'] ?? '';
 }
 
-/** Reads the token that angular-auth-oidc-client keeps in the session storage. */
+/** Reads the token that angular-auth-oidc-client keeps in the local storage. */
 async function accessToken(page: Page): Promise<string> {
   const token = await page.evaluate(() => {
-    const entries = Object.values(sessionStorage).map((value: string) => JSON.parse(value) as { authzData?: string });
+    const entries = Object.values(localStorage).map((value: string) => JSON.parse(value) as { authzData?: string });
     return entries.find(({ authzData }) => authzData)?.authzData;
   });
   if (!token) {

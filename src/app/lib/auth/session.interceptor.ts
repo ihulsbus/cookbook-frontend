@@ -1,14 +1,15 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injector } from '@angular/core';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
-import { tap } from 'rxjs';
+import { catchError, of, switchMap, tap, throwError } from 'rxjs';
 import { environment as env } from '../../../environments/environment';
 
 const LAST_LOGIN_KEY = 'last-automatic-login';
 const MIN_LOGIN_INTERVAL_MS = 60_000;
 
 /**
- * Sends the user to the login page when the backend no longer accepts their session.
+ * Renews the session when the backend no longer accepts it, for example because the
+ * device was asleep, and sends the user to the login page when that does not help.
  *
  * Authentik often logs in again without asking anything. If the backend keeps
  * answering 401 that would never end, so this happens at most once a minute.
@@ -16,13 +17,25 @@ const MIN_LOGIN_INTERVAL_MS = 60_000;
 export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
   // The login library makes HTTP calls itself while it starts, so it can only be looked up when needed.
   const injector = inject(Injector);
+  const isRefused = (error: unknown) => error instanceof HttpErrorResponse && error.status === 401 && request.url.startsWith(`${env.backend}/`);
   return next(request).pipe(
-    tap({
-      error: error => {
-        if (error instanceof HttpErrorResponse && error.status === 401 && request.url.startsWith(`${env.backend}/`) && mayLogIn()) {
-          injector.get(OidcSecurityService).authorize();
-        }
-      },
+    catchError(error => {
+      if (!isRefused(error)) {
+        return throwError(() => error);
+      }
+      const oidc = injector.get(OidcSecurityService);
+      return oidc.forceRefreshSession().pipe(
+        catchError(() => of(null)),
+        // The next interceptor adds the new token.
+        switchMap(login => (login?.isAuthenticated ? next(request) : throwError(() => error))),
+        tap({
+          error: stillRefused => {
+            if (isRefused(stillRefused) && mayLogIn()) {
+              oidc.authorize();
+            }
+          },
+        }),
+      );
     }),
   );
 };
