@@ -209,6 +209,31 @@ test('says what is missing instead of saving', async ({ browser }) => {
   }
 });
 
+test('keeps a long description, and says when it is too long', async ({ browser }) => {
+  const { page } = await logIn(browser, 'alice');
+  const description = `${'A classic from the Garden of England. '.repeat(50)}The end.`;
+
+  await page.goto('/app/recipes');
+  await page.getByRole('button', { name: 'New' }).click();
+  await page.getByLabel('Title').fill(unique('Pudding'));
+  await page.getByLabel('Description').fill('x'.repeat(2001));
+  await expect(page.getByText('Use at most 2,000 characters.')).toBeVisible();
+  await page.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByRole('dialog', { name: 'New recipe' })).toBeVisible();
+
+  await page.getByLabel('Description').fill(description);
+  await expect(page.getByText('1,908 / 2,000')).toBeVisible();
+  await page.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByRole('heading', { name: 'Edit recipe' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Description')).toHaveValue(description);
+
+  await page.getByLabel('Description').fill('x'.repeat(2001));
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Use at most 2,000 characters.')).toBeInViewport();
+  await expect(page.getByText('Not saved yet')).toBeVisible();
+});
+
 // The rest of the app shows its own errors, so this makes the backend refuse the session.
 test('logs in again when the session is no longer accepted', async ({ browser }) => {
   const { page } = await logIn(browser, 'alice');

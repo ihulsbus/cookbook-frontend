@@ -21,10 +21,8 @@
         </div>
         <div class="flex min-w-0 flex-col gap-1">
           <label for="description">Description</label>
-          <textarea pTextarea id="description" rows="4" maxlength="280" [formControl]="form.controls.description" [invalid]="invalid(form.controls.description)" [attr.aria-invalid]="invalid(form.controls.description)" aria-describedby="description-error"></textarea>
-          @if (invalid(form.controls.description)) {
-            <small id="description-error" data-error class="text-error">Description is required.</small>
-          }
+          <textarea pTextarea id="description" rows="4" [formControl]="form.controls.description" [invalid]="invalid(form.controls.description)" [attr.aria-invalid]="invalid(form.controls.description)" aria-describedby="description-error"></textarea>
+          <app-description-hint id="description-error" [control]="form.controls.description" />
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

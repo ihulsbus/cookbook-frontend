@@ -1,6 +1,6 @@
 import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -16,6 +16,7 @@ import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TextareaModule } from 'primeng/textarea';
 import { catchError, Observable, of, Subscription, switchMap } from 'rxjs';
+import { DescriptionHintComponent } from '../../components/description-hint/description-hint.component';
 import { IngredientEditorComponent } from '../../components/ingredient-editor/ingredient-editor.component';
 import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
 import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
@@ -36,6 +37,7 @@ import {
   TagService,
 } from '../../lib/api-client';
 import { withName } from '../../lib/difficulty';
+import { showsError } from '../../lib/form-validators';
 import { pageTitle } from '../../lib/page-title';
 import { fetchAllPages } from '../../lib/pagination';
 import { MetadataForm, RecipeForm, stepForm, toForm, toInput } from './recipe-form';
@@ -48,6 +50,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
   imports: [
     ButtonModule,
+    DescriptionHintComponent,
     DialogModule,
     EditorModule,
     FileUploadModule,
@@ -89,6 +92,7 @@ export class RecipeEditComponent {
   protected readonly loadError = signal('');
   protected readonly saving = signal(false);
   protected readonly uploading = signal(false);
+  protected readonly invalid = showsError;
   protected readonly cover = signal<ImageData | undefined>(undefined);
   /** Without knowing the images, an upload could add a second cover instead of replacing it. */
   protected readonly coverKnown = signal(false);
@@ -162,10 +166,6 @@ export class RecipeEditComponent {
   protected forgetChanges(): void {
     const form = this.form();
     this.savedValue = form ? serialize(form) : '';
-  }
-
-  protected invalid({ invalid, touched }: AbstractControl): boolean {
-    return invalid && touched;
   }
 
   protected incomplete(metadata: MetadataForm): boolean {
