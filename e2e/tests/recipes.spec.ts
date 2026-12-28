@@ -283,7 +283,8 @@ async function addNewIngredient(page: Page, name: string, amount: string, unit: 
   const line = page.getByRole('dialog', { name: 'Add ingredient' });
   await line.getByRole('combobox', { name: 'Ingredient' }).fill(name);
   await page.getByRole('option', { name: `Create "${name}"` }).click();
-  await expect(page.getByText('Created ingredient')).toBeVisible();
+  // By name, because the message about the previous ingredient may still be there.
+  await expect(page.getByRole('alert').filter({ hasText: 'Created ingredient' }).filter({ hasText: name })).toBeVisible();
   await line.getByLabel('Amount').fill(amount);
   await line.getByRole('combobox', { name: 'Unit' }).click();
   await page.getByRole('option', { name: unit, exact: true }).click();
