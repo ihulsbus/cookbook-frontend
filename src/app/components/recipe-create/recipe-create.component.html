@@ -11,10 +11,8 @@
     </div>
     <div class="flex flex-col gap-1">
       <label for="recipe-description">Description</label>
-      <textarea pTextarea id="recipe-description" rows="3" maxlength="280" formControlName="description" [attr.aria-invalid]="invalid(form.controls.description)" aria-describedby="recipe-description-error"></textarea>
-      @if (invalid(form.controls.description)) {
-        <small id="recipe-description-error" class="text-error">Description is required.</small>
-      }
+      <textarea pTextarea id="recipe-description" rows="3" formControlName="description" [attr.aria-invalid]="invalid(form.controls.description)" aria-describedby="recipe-description-error"></textarea>
+      <app-description-hint id="recipe-description-error" [control]="form.controls.description" />
     </div>
     <div class="flex flex-col gap-1">
       <label for="recipe-servings">Servings</label>

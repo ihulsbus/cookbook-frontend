@@ -1,7 +1,7 @@
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { Category, CuisineType, FullRecipe, RecipeIngredientLine, RecipeInput, RecipeInstructionStep, Tag } from '../../lib/api-client';
 import { NamedDifficulty, withName } from '../../lib/difficulty';
-import { notBlank } from '../../lib/form-validators';
+import { descriptionValidators, notBlank } from '../../lib/form-validators';
 
 export type StepForm = FormGroup<{
   /** The step as loaded, to keep the fields the editor does not show. */
@@ -31,7 +31,7 @@ export type RecipeForm = FormGroup<{
 export function toForm(recipe: FullRecipe): RecipeForm {
   const form: RecipeForm = new FormGroup({
     name: new FormControl(recipe.name, { nonNullable: true, validators: notBlank }),
-    description: new FormControl(recipe.description, { nonNullable: true, validators: notBlank }),
+    description: new FormControl(recipe.description, { nonNullable: true, validators: descriptionValidators }),
     servings: new FormControl<number | null>(recipe.serving_count, [Validators.required, Validators.min(1)]),
     ingredients: new FormControl(recipe.ingredients, { nonNullable: true }),
     steps: new FormArray(recipe.instructions.map(step => stepForm(step)), Validators.required),

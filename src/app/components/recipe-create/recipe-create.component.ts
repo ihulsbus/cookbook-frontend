@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -7,14 +7,15 @@ import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
+import { DescriptionHintComponent } from '../description-hint/description-hint.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService } from '../../lib/api-client';
-import { notBlank } from '../../lib/form-validators';
+import { descriptionValidators, notBlank, showsError } from '../../lib/form-validators';
 
 @Component({
   selector: 'app-recipe-create',
   templateUrl: './recipe-create.component.html',
-  imports: [ButtonModule, DialogModule, InputNumberModule, InputTextModule, ReactiveFormsModule, TextareaModule],
+  imports: [ButtonModule, DescriptionHintComponent, DialogModule, InputNumberModule, InputTextModule, ReactiveFormsModule, TextareaModule],
 })
 export class RecipeCreateComponent {
   private readonly bff = inject(BffService);
@@ -23,19 +24,16 @@ export class RecipeCreateComponent {
 
   protected visible = false;
   protected readonly saving = signal(false);
+  protected readonly invalid = showsError;
   protected readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: notBlank }),
-    description: new FormControl('', { nonNullable: true, validators: notBlank }),
+    description: new FormControl('', { nonNullable: true, validators: descriptionValidators }),
     servings: new FormControl<number | null>(2, [Validators.required, Validators.min(1)]),
   });
 
   protected open(): void {
     this.form.reset({ servings: 2 });
     this.visible = true;
-  }
-
-  protected invalid({ invalid, touched }: AbstractControl): boolean {
-    return invalid && touched;
   }
 
   protected create(): void {
