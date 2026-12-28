@@ -26,4 +26,6 @@ export * from './tag.service';
 import { TagService } from './tag.service';
 export * from './unit.service';
 import { UnitService } from './unit.service';
-export const APIS = [AmountService, BffService, CategoryService, CuisinetypeService, DifficultylevelService, ImageService, IngredientService, InstructionService, MetadataService, PreparationtimeService, RecipeService, SearchService, TagService, UnitService];
+export * from './user.service';
+import { UserService } from './user.service';
+export const APIS = [AmountService, BffService, CategoryService, CuisinetypeService, DifficultylevelService, ImageService, IngredientService, InstructionService, MetadataService, PreparationtimeService, RecipeService, SearchService, TagService, UnitService, UserService];

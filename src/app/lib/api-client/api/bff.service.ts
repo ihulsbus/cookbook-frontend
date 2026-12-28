@@ -101,7 +101,7 @@ export class BffService {
      * One page of recipe summaries, newest first, with everything a recipe grid shows. Replaces fetching the image, metadata and owner of each recipe separately. Filters combine with each other and with scope.
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
-     * @param scope Recipes the caller owns (\&quot;mine\&quot;), recipes shared with the caller (\&quot;shared\&quot;), every public recipe including the caller\&#39;s own (\&quot;public\&quot;), or owned plus public (\&quot;all\&quot;)
+     * @param scope Recipes the caller owns (\&quot;mine\&quot;), recipes shared with the caller (\&quot;shared\&quot;), every public recipe including the caller\&#39;s own (\&quot;public\&quot;), or every recipe the caller can read (\&quot;all\&quot;)
      * @param q Only recipes whose name contains this text, ignoring case
      * @param category Only recipes in this category
      * @param tag Only recipes with this tag

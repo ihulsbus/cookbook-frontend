@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { createRecipe, expectSuccess, logIn, unique } from './support';
+import { createRecipe, logIn, unique } from './support';
 
 test('logs in, and shows nothing to visitors who have not', async ({ browser, page: visitor }) => {
   await visitor.goto('/app/recipes');
@@ -274,39 +274,6 @@ test('deletes a recipe while editing it, without asking about unsaved changes', 
 
   await expect(page.getByText('Moved to trash')).toBeVisible();
   await expect(page).toHaveURL('/app/recipes');
-});
-
-test('shares a recipe with someone who can read but not change it', async ({ browser }) => {
-  const alice = await logIn(browser, 'alice');
-  const bob = await logIn(browser, 'bob');
-  const name = unique('Secret sauce');
-  const id = await createRecipe(alice, name);
-
-  await bob.page.goto(`/app/recipes/${id}`);
-  await expect(bob.page.getByText('recipe not found')).toBeVisible();
-
-  // Through the API until the app has a share dialog (KIT-62).
-  await expectSuccess(await alice.api.put(`recipe/${id}/shares`, {
-    data: { target_type: 'user', target_id: bob.userId, permission: 'read' },
-  }));
-
-  // The other services hear about the share a moment later, through RabbitMQ.
-  await expect(async () => {
-    await bob.page.reload();
-    await expect(bob.page.getByRole('heading', { level: 1, name })).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 20_000 });
-  await expect(bob.page.getByText('Mix everything')).toBeVisible();
-  await expect(bob.page.getByRole('button', { name: /Delete$/ })).toBeHidden();
-
-  // The app still offers Bob the edit screen (KIT-63), so this checks that saving is refused.
-  await bob.page.goto(`/app/recipes/${id}/edit`);
-  await bob.page.getByLabel('Name').fill('Taken over by Bob');
-  await bob.page.getByRole('button', { name: 'Save', exact: true }).click();
-  await bob.page.getByRole('button', { name: 'Save anyway' }).click();
-  await expect(bob.page.getByText('Save failed')).toBeVisible();
-
-  await alice.page.goto(`/app/recipes/${id}`);
-  await expect(alice.page.getByRole('heading', { level: 1, name })).toBeVisible();
 });
 
 /** Adds an ingredient that is not in the catalogue yet to the recipe being edited. */

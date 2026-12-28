@@ -5,6 +5,8 @@
     <div class="flex flex-wrap items-center gap-4 border-b border-surface pb-4">
       <h1 class="text-3xl font-medium">Recipes</h1>
       <app-recipe-create />
+      <p-selectbutton class="md:ml-auto" ariaLabelledBy="scope-label" [options]="scopes" optionLabel="label" optionValue="value" [allowEmpty]="false" [ngModel]="scope()" (ngModelChange)="applyScope($event)" />
+      <span id="scope-label" class="sr-only">Which recipes to show</span>
     </div>
 
     @if (result().error; as error) {

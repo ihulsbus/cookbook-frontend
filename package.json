@@ -47,6 +47,7 @@
     "@openapitools/openapi-generator-cli": "^2.19.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^22.13.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "angular-eslint": "^21.0.0",
     "eslint": "^9.39.0",
     "jsdom": "^27.0.0",

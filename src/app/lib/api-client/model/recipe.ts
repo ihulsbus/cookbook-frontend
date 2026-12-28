@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { Visibility } from './visibility';
+import { RecipePermissions } from './recipePermissions';
 
 
 /**
@@ -51,6 +52,10 @@ export interface Recipe {
      * When a trashed recipe and everything attached to it will be permanently deleted. Only set in ?scope=trash results. Read-only.
      */
     purge_at?: string;
+    /**
+     * Only set when getting a single recipe. Read-only.
+     */
+    permissions?: RecipePermissions;
 }
 export namespace Recipe {
 }

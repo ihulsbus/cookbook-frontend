@@ -6,14 +6,17 @@
       </div>
       <div class="flex grow flex-col gap-2 p-4">
         <h2 class="text-xl font-semibold">{{ recipe.name }}</h2>
-        <p class="flex flex-wrap gap-x-4 text-sm text-muted-color">
+        <p class="flex flex-wrap gap-x-4 text-sm text-muted-color empty:hidden">
           @if (recipe.prep_time) {
             <span><i class="pi pi-clock mr-1" aria-hidden="true"></i>{{ recipe.prep_time }} minutes</span>
           }
-          @if (recipe.owner_display_name) {
+          @if (recipe.owner_display_name && !recipe.shared) {
             <span><i class="pi pi-user mr-1" aria-hidden="true"></i>{{ recipe.owner_display_name }}</span>
           }
         </p>
+        @if (recipe.shared) {
+          <p-tag class="self-start" icon="pi pi-users" [value]="recipe.owner_display_name ? 'Shared by ' + recipe.owner_display_name : 'Shared with you'" />
+        }
         @if (recipe.tags.length) {
           <div class="mt-auto flex flex-wrap gap-2 pt-2">
             @for (tag of recipe.tags; track tag.id) {

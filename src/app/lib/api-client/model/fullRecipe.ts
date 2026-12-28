@@ -13,6 +13,7 @@ import { RecipeIngredientLine } from './recipeIngredientLine';
 import { RecipeMetadata } from './recipeMetadata';
 import { RecipeWarning } from './recipeWarning';
 import { Visibility } from './visibility';
+import { RecipePermissions } from './recipePermissions';
 
 
 /**
@@ -35,6 +36,7 @@ export interface FullRecipe {
      * In order of sequence
      */
     instructions: Array<RecipeInstructionStep>;
+    permissions: RecipePermissions;
     metadata: RecipeMetadata | null;
     /**
      * Oldest first, with signed URLs

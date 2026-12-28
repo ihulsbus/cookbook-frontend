@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -7,9 +7,8 @@ import { apiErrorMessage } from '../../lib/api-error';
 import { FullRecipe, RecipeService } from '../../lib/api-client';
 import { RecipeRestoreService } from '../../lib/recipe-restore.service';
 import { ToastAction } from '../../lib/toast-action';
-import { AuthService } from '../../lib/auth/auth.service';
 
-/** Moves a recipe to the trash after a confirmation and returns to the list. Shows nothing to people who do not own the recipe. */
+/** Moves a recipe to the trash after a confirmation and returns to the list. Shows nothing to people who may not delete it. */
 @Component({
   selector: 'app-recipe-delete',
   templateUrl: './recipe-delete.component.html',
@@ -22,13 +21,11 @@ export class RecipeDeleteComponent {
   private readonly confirmation = inject(ConfirmationService);
   private readonly messages = inject(MessageService);
   private readonly router = inject(Router);
-  private readonly user = inject(AuthService).user;
 
-  readonly recipe = input.required<Pick<FullRecipe, 'id' | 'name' | 'owner_id'>>();
+  readonly recipe = input.required<Pick<FullRecipe, 'id' | 'name' | 'permissions'>>();
   /** Emits before leaving the page. */
   readonly deleted = output<void>();
 
-  protected readonly isOwner = computed(() => this.user()?.sub === this.recipe().owner_id);
   protected readonly deleting = signal(false);
 
   protected confirm(): void {

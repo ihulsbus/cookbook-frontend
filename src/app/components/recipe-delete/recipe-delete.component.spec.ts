@@ -1,5 +1,4 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
@@ -7,7 +6,6 @@ import { of, throwError } from 'rxjs';
 import { RecipeService } from '../../lib/api-client';
 import { RecipeRestoreService } from '../../lib/recipe-restore.service';
 import { ToastAction } from '../../lib/toast-action';
-import { AuthService } from '../../lib/auth/auth.service';
 import { RecipeDeleteComponent } from './recipe-delete.component';
 
 describe('RecipeDeleteComponent', () => {
@@ -17,19 +15,18 @@ describe('RecipeDeleteComponent', () => {
 
   beforeEach(() => vi.resetAllMocks());
 
-  function create(user: { sub?: string } | null = { sub: 'owner' }) {
+  function create(canDelete = true) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: RecipeService, useValue: recipes },
         { provide: RecipeRestoreService, useValue: trash },
         { provide: MessageService, useValue: messages },
-        { provide: AuthService, useValue: { user: signal(user) } },
       ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(RecipeDeleteComponent);
-    fixture.componentRef.setInput('recipe', { id: 'r1', name: 'Soup', owner_id: 'owner' });
+    fixture.componentRef.setInput('recipe', { id: 'r1', name: 'Soup', permissions: { canEdit: true, canDelete, canShare: canDelete } });
     const deleted = vi.fn();
     fixture.componentInstance.deleted.subscribe(deleted);
     let question: Confirmation | undefined;
@@ -94,7 +91,7 @@ describe('RecipeDeleteComponent', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it.each([[{ sub: 'someone else' }], [{}], [null]])('shows nothing to %o', user => {
-    expect(create(user).button).toBeNull();
+  it('shows nothing to people who may not delete the recipe', () => {
+    expect(create(false).button).toBeNull();
   });
 });
