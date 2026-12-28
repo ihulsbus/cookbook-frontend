@@ -17,6 +17,7 @@ import { apiErrorMessage } from '../../lib/api-error';
 import { Ingredient, IngredientService, PaginatedIngredientResponse } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
 import { notBlank } from '../../lib/form-validators';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
 /** The database keeps 4 decimals and 6 digits before them. */
 const MIN_FACTOR = 0.0001;
@@ -26,7 +27,7 @@ const MAX_FACTOR = 999_999;
 @Component({
   selector: 'app-ingredients',
   templateUrl: './ingredients.component.html',
-  imports: [ButtonModule, CreateIngredientComponent, DialogModule, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, ReactiveFormsModule, RouterLink, SkeletonModule, TableModule],
+  imports: [ButtonModule, CreateIngredientComponent, DialogModule, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SkeletonModule, TableModule],
 })
 export class IngredientsComponent {
   private readonly ingredientService = inject(IngredientService);

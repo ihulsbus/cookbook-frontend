@@ -6,13 +6,14 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { apiErrorMessage } from '../../lib/api-error';
 import { FullRecipe, RecipeService } from '../../lib/api-client';
 import { RecipeRestoreService } from '../../lib/recipe-restore.service';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 import { ToastAction } from '../../lib/toast-action';
 
 /** Moves a recipe to the trash after a confirmation and returns to the list. Shows nothing to people who may not delete it. */
 @Component({
   selector: 'app-recipe-delete',
   templateUrl: './recipe-delete.component.html',
-  imports: [ButtonModule, ConfirmDialogModule],
+  imports: [ButtonModule, ConfirmDialogModule, ReturnFocusDirective],
   providers: [ConfirmationService],
 })
 export class RecipeDeleteComponent {
@@ -44,6 +45,7 @@ export class RecipeDeleteComponent {
     this.deleting.set(true);
     this.recipes.deleteRecipe(id).subscribe({
       next: () => {
+        this.messages.clear();
         const undo: ToastAction = { label: 'Undo', run: () => this.restore(id, name) };
         this.messages.add({ severity: 'success', summary: 'Moved to trash', detail: name, data: undo, life: 10_000 });
         this.deleted.emit();

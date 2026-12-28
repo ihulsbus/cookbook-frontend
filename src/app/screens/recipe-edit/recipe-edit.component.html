@@ -82,15 +82,15 @@
       <section class="min-w-0 rounded-lg border border-surface p-4">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-surface pb-3">
           <h2 class="text-xl font-medium">Method</h2>
-          <p-button size="small" icon="pi pi-plus" label="Add step" [rounded]="true" [outlined]="true" (onClick)="addStep(form)" />
+          <p-button data-add-step size="small" icon="pi pi-plus" label="Add step" [rounded]="true" [outlined]="true" (onClick)="addStep(form)" />
         </div>
         @for (step of form.controls.steps.controls; track step) {
           <div class="mb-6">
             <div class="mb-2 flex items-center justify-between">
               <h3 class="font-semibold">Step {{ $index + 1 }}</h3>
-              <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete step ' + ($index + 1)" [rounded]="true" [outlined]="true" (onClick)="removeStep(form, $index)" />
+              <p-button data-delete-step size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete step ' + ($index + 1)" [rounded]="true" [outlined]="true" (onClick)="removeStep(form, $index)" />
             </div>
-            <p-editor [formControl]="step.controls.description" (onInit)="focusIfAdded(step, $event)">
+            <p-editor [appStepEditor]="'Step ' + ($index + 1)" [formControl]="step.controls.description" (onInit)="focusIfNew(step, $event)">
               <!-- Only what the recipe page shows as well. -->
               <ng-template #header>
                 <span class="ql-formats">

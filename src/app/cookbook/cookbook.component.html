@@ -12,7 +12,8 @@
   </ng-template>
 </p-toast>
 <app-header class="z-10 shrink-0" />
-<main #main class="grow overflow-y-auto">
+<!-- Gets the focus when the page changes, so that the keyboard scrolls it. -->
+<main #main tabindex="-1" class="grow overflow-y-auto outline-none">
   <router-outlet />
 </main>
 <app-tab-bar class="shrink-0" />

@@ -14,6 +14,7 @@ import { Unit, UnitService } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
 import { notBlank } from '../../lib/form-validators';
 import { fetchAllPages } from '../../lib/pagination';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
 /** What a unit can measure, with the unit that the others are converted to. */
 const DIMENSIONS = [
@@ -30,7 +31,7 @@ const MAX_FACTOR = 9_999_999_999;
 @Component({
   selector: 'app-units',
   templateUrl: './units.component.html',
-  imports: [ButtonModule, DialogModule, InputNumberModule, InputTextModule, ReactiveFormsModule, RouterLink, SelectModule, SkeletonModule, TableModule],
+  imports: [ButtonModule, DialogModule, InputNumberModule, InputTextModule, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SelectModule, SkeletonModule, TableModule],
 })
 export class UnitsComponent {
   private readonly unitService = inject(UnitService);

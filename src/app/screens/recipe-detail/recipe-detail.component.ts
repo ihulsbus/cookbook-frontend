@@ -15,6 +15,7 @@ import { RecipeShareComponent } from '../../components/recipe-share/recipe-share
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService, FullRecipe } from '../../lib/api-client';
 import { difficultyName } from '../../lib/difficulty';
+import { PagePositionService, RETURN } from '../../lib/page-position.service';
 import { pageTitle } from '../../lib/page-title';
 
 interface Result {
@@ -31,6 +32,8 @@ export class RecipeDetailComponent {
   private readonly bff = inject(BffService);
   private readonly title = inject(Title);
 
+  protected readonly previousPlace = inject(PagePositionService).placeBeforeRecipe();
+  protected readonly returnState = RETURN;
   protected readonly difficultyName = difficultyName;
 
   /** Route parameter. */

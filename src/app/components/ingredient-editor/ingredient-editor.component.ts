@@ -13,6 +13,7 @@ import { RecipeIngredientLine, Unit, UnitService } from '../../lib/api-client';
 import { notBlank } from '../../lib/form-validators';
 import { amountText, groupBySection, sectionOf } from '../../lib/ingredient-sections';
 import { fetchAllPages } from '../../lib/pagination';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 import { IngredientPickerComponent, PickedIngredient } from '../ingredient-picker/ingredient-picker.component';
 
 /** The database keeps 4 decimals and 8 digits before them. */
@@ -30,7 +31,7 @@ type Row = Heading | RecipeIngredientLine;
 @Component({
   selector: 'app-ingredient-editor',
   templateUrl: './ingredient-editor.component.html',
-  imports: [ButtonModule, CheckboxModule, DialogModule, DragDropModule, IngredientPickerComponent, InputNumberModule, InputTextModule, ReactiveFormsModule, SelectModule, TableModule],
+  imports: [ButtonModule, CheckboxModule, DialogModule, DragDropModule, IngredientPickerComponent, InputNumberModule, InputTextModule, ReactiveFormsModule, ReturnFocusDirective, SelectModule, TableModule],
 })
 export class IngredientEditorComponent {
   private readonly unitService = inject(UnitService);

@@ -1,7 +1,7 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-4 p-4 max-md:pt-1 md:gap-6 md:px-6 lg:px-8">
   <!-- Without icons on a phone, where the buttons would not fit on one line. -->
   <div class="flex flex-wrap gap-2 max-sm:[&_.p-button-icon]:hidden!">
-    <p-button label="Back" icon="pi pi-arrow-left" [rounded]="true" [outlined]="true" routerLink="/app/recipes" />
+    <p-button label="Back" icon="pi pi-arrow-left" [rounded]="true" [outlined]="true" [routerLink]="previousPlace" [state]="returnState" />
     @if (result().recipe; as recipe) {
       @if (recipe.permissions.canEdit) {
         <p-button label="Edit" icon="pi pi-pencil" [rounded]="true" [outlined]="true" [routerLink]="['/app/recipes', id(), 'edit']" />

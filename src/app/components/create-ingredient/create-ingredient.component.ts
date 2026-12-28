@@ -8,11 +8,12 @@ import { apiErrorMessage } from '../../lib/api-error';
 import { Ingredient, IngredientService } from '../../lib/api-client';
 import { notBlank } from '../../lib/form-validators';
 import { SimilarIngredients, similarIngredients } from '../../lib/ingredient-conflict';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
 @Component({
   selector: 'app-create-ingredient',
   templateUrl: './create-ingredient.component.html',
-  imports: [ButtonModule, DialogModule, InputTextModule, ReactiveFormsModule],
+  imports: [ButtonModule, DialogModule, InputTextModule, ReactiveFormsModule, ReturnFocusDirective],
 })
 export class CreateIngredientComponent {
   private readonly ingredientService = inject(IngredientService);

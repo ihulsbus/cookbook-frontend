@@ -11,11 +11,12 @@ import { DescriptionHintComponent } from '../description-hint/description-hint.c
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService } from '../../lib/api-client';
 import { descriptionValidators, notBlank, showsError } from '../../lib/form-validators';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
 @Component({
   selector: 'app-recipe-create',
   templateUrl: './recipe-create.component.html',
-  imports: [ButtonModule, DescriptionHintComponent, DialogModule, InputNumberModule, InputTextModule, ReactiveFormsModule, TextareaModule],
+  imports: [ButtonModule, DescriptionHintComponent, DialogModule, InputNumberModule, InputTextModule, ReactiveFormsModule, ReturnFocusDirective, TextareaModule],
 })
 export class RecipeCreateComponent {
   private readonly bff = inject(BffService);

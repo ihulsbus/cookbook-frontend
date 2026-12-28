@@ -1,12 +1,12 @@
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { afterNextRender, ChangeDetectorRef, Component, ElementRef, inject, viewChild } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { MessageService, ToastMessageOptions } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
-import { filter } from 'rxjs';
 import { HeaderComponent } from '../components/header/header.component';
 import { TabBarComponent } from '../components/tab-bar/tab-bar.component';
+import { PagePositionService } from '../lib/page-position.service';
+import { LastUsedElement } from '../lib/return-focus.directive';
 import { ToastAction } from '../lib/toast-action';
 
 const ICONS: Record<string, string> = {
@@ -19,17 +19,23 @@ const ICONS: Record<string, string> = {
   selector: 'app-cookbook',
   templateUrl: './cookbook.component.html',
   imports: [ButtonModule, HeaderComponent, RouterOutlet, TabBarComponent, ToastModule],
-  host: { class: 'flex h-full flex-col' },
+  // PrimeNG handles Escape outside Angular, so a dialog would only close at the next unrelated update.
+  // Listening here as well makes Angular update the page.
+  host: { class: 'flex h-full flex-col', '(document:keydown.escape)': 'update()' },
 })
 export class CookbookComponent {
   private readonly messages = inject(MessageService);
-  private readonly main = viewChild<ElementRef<HTMLElement>>('main');
+  private readonly changes = inject(ChangeDetectorRef);
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
-    // The header stays put and <main> scrolls, which the router's own scroll handling does not cover.
-    inject(Router).events
-      .pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => this.main()?.nativeElement.scrollTo(0, 0));
+    inject(LastUsedElement); // listens from the start
+    const position = inject(PagePositionService);
+    afterNextRender(() => position.attach(this.main().nativeElement));
+  }
+
+  protected update(): void {
+    setTimeout(() => this.changes.markForCheck()); // after PrimeNG, which gets the key last
   }
 
   protected icon({ severity }: ToastMessageOptions): string {

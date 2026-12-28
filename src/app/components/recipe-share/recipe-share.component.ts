@@ -13,12 +13,13 @@ import { Observable } from 'rxjs';
 import { apiErrorMessage, isNotFound } from '../../lib/api-error';
 import { FullRecipe, Household, RecipeService, RecipeShare, UserService } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
 /** Lets the owner decide who can see and change a recipe. Changes show at once, and are taken back when saving them fails. */
 @Component({
   selector: 'app-recipe-share',
   templateUrl: './recipe-share.component.html',
-  imports: [ButtonModule, DialogModule, FormsModule, InputTextModule, MessageModule, SelectButtonModule, SelectModule, SkeletonModule, ToggleSwitchModule],
+  imports: [ButtonModule, DialogModule, FormsModule, InputTextModule, MessageModule, ReturnFocusDirective, SelectButtonModule, SelectModule, SkeletonModule, ToggleSwitchModule],
 })
 export class RecipeShareComponent {
   private readonly messages = inject(MessageService);

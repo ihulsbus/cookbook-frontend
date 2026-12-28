@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, signal, untracked } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -40,9 +40,17 @@ import { withName } from '../../lib/difficulty';
 import { showsError } from '../../lib/form-validators';
 import { pageTitle } from '../../lib/page-title';
 import { fetchAllPages } from '../../lib/pagination';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
+import { StepEditorDirective } from '../../lib/step-editor.directive';
+import { ToastAction } from '../../lib/toast-action';
 import {MetadataForm, RecipeForm, StepForm, stepForm, toForm, toInput} from './recipe-form';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
+
+interface DeletedStep {
+  step: StepForm;
+  index: number;
+}
 
 @Component({
   selector: 'app-recipe-edit',
@@ -62,9 +70,11 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
     ReactiveFormsModule,
     RecipeDeleteComponent,
     RecipePhotoComponent,
+    ReturnFocusDirective,
     RouterLink,
     SelectModule,
     SkeletonModule,
+    StepEditorDirective,
     TextareaModule,
   ],
 })
@@ -111,13 +121,21 @@ export class RecipeEditComponent {
   private readonly difficultyLevels = this.catalog<DifficultyLevel>('difficulty levels', (page, limit) => this.difficultyService.getAllDificultylevels(page, limit));
   protected readonly difficulties = computed(() => this.difficultyLevels().map(withName).sort((a, b) => a.level - b.level));
 
-  private addedStep: StepForm | null = null;
+  /** A step that was just added or put back, to go to once its editor is there. */
+  private newStep: StepForm | null = null;
+  /** The last one first, to undo them one by one. */
+  private deletedSteps: DeletedStep[] = [];
 
   constructor() {
     effect(onCleanup => {
       const id = this.id();
       const loading = untracked(() => this.load(id));
       onCleanup(() => loading.unsubscribe());
+    });
+    inject(DestroyRef).onDestroy(() => {
+      if (this.deletedSteps.length) {
+        this.messages.clear(); // there is nothing left to undo it in
+      }
     });
   }
 
@@ -168,6 +186,7 @@ export class RecipeEditComponent {
   protected forgetChanges(): void {
     const form = this.form();
     this.savedValue = form ? serialize(form) : '';
+    this.deletedSteps = [];
   }
 
   protected incomplete(metadata: MetadataForm): boolean {
@@ -175,21 +194,57 @@ export class RecipeEditComponent {
   }
 
   protected addStep(form: RecipeForm): void {
-    this.addedStep = stepForm();
-    form.controls.steps.push(this.addedStep);
+    this.newStep = stepForm();
+    form.controls.steps.push(this.newStep);
   }
 
-  protected focusIfAdded(step: StepForm, { editor }: EditorInitEvent): void {
-    if (step !== this.addedStep) {
+  protected focusIfNew(step: StepForm, { editor }: EditorInitEvent): void {
+    if (step !== this.newStep) {
       return;
     }
-    this.addedStep = null;
+    this.newStep = null;
     editor.focus();
     editor.container.scrollIntoView({ block: 'center' });
   }
 
   protected removeStep(form: RecipeForm, index: number): void {
+    const step = form.controls.steps.at(index);
     form.controls.steps.removeAt(index);
+    this.focusNearStep(index);
+    if (step.controls.description.value) {
+      this.deletedSteps.unshift({ step, index });
+      this.offerUndo(form);
+    }
+  }
+
+  private offerUndo(form: RecipeForm): void {
+    this.messages.clear();
+    const last = this.deletedSteps[0];
+    if (last) {
+      const undo: ToastAction = { label: 'Undo', run: () => this.restoreStep(form) };
+      this.messages.add({ severity: 'success', summary: `Step ${last.index + 1} deleted`, data: undo, life: 10_000 });
+    }
+  }
+
+  private restoreStep(form: RecipeForm): void {
+    const last = this.deletedSteps.shift();
+    if (last) {
+      this.newStep = last.step;
+      form.controls.steps.insert(last.index, last.step);
+      this.offerUndo(form);
+    }
+  }
+
+  /** The button that had the focus is gone, so the focus moves to the closest one. */
+  private focusNearStep(index: number): void {
+    afterNextRender(
+      () => {
+        const page = this.host.nativeElement;
+        const buttons = page.querySelectorAll<HTMLElement>('[data-delete-step] button');
+        (buttons[Math.min(index, buttons.length - 1)] ?? page.querySelector<HTMLElement>('[data-add-step] button'))?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected confirmSave(form: RecipeForm): void {
@@ -233,6 +288,7 @@ export class RecipeEditComponent {
       return;
     }
     this.savedValue = sentValue;
+    this.deletedSteps = [];
     this.messages.add({ severity: 'success', summary: 'Recipe saved' });
     this.router.navigate(['/app/recipes', this.id()]);
   }

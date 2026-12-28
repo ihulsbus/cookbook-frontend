@@ -12,12 +12,13 @@ import { Observable } from 'rxjs';
 import { apiErrorMessage, isNotFound } from '../../lib/api-error';
 import { Household, UserService, UserSummary } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
 /** The households of the user. Only the owner of a household can change it. */
 @Component({
   selector: 'app-households',
   templateUrl: './households.component.html',
-  imports: [ButtonModule, CardModule, ConfirmDialogModule, InputTextModule, MessageModule, ReactiveFormsModule, SkeletonModule, TagModule],
+  imports: [ButtonModule, CardModule, ConfirmDialogModule, InputTextModule, MessageModule, ReactiveFormsModule, ReturnFocusDirective, SkeletonModule, TagModule],
   providers: [ConfirmationService],
 })
 export class HouseholdsComponent {

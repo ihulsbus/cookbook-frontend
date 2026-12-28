@@ -121,6 +121,18 @@
     }
   }
 
+  /* The same as other fields. */
+  .p-editor:has(.ql-editor:focus) :is(.ql-toolbar, .ql-container) {
+    border-color: var(--p-inputtext-focus-border-color);
+  }
+
+  /* With large text on a phone, the choices continue on the next line. */
+  .p-selectbutton {
+    max-width: 100%;
+    flex-wrap: wrap;
+    background: var(--p-togglebutton-background);
+  }
+
   /* A touch screen keeps the hover color after a tap, as if the button is still pressed. */
   @media (hover: none) {
     .p-button {

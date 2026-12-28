@@ -12,6 +12,7 @@ import { SelectModule } from 'primeng/select';
 import { catchError, debounceTime, map, Observable, of, Subject } from 'rxjs';
 import { Category, CategoryService, Tag, TagService } from '../../lib/api-client';
 import { fetchAllPages } from '../../lib/pagination';
+import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 import { sortByName } from '../../lib/sort-by-name';
 
 /** What to browse for. The category and tag are IDs. */
@@ -24,7 +25,7 @@ export interface RecipeFilter {
 @Component({
   selector: 'app-filtering-sidebar',
   templateUrl: './filtering-sidebar.component.html',
-  imports: [ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, NgTemplateOutlet, SelectModule],
+  imports: [ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, NgTemplateOutlet, ReturnFocusDirective, SelectModule],
 })
 export class FilteringSidebarComponent {
   private readonly categoryService = inject(CategoryService);

@@ -49,7 +49,7 @@ describe('RecipeEditComponent', () => {
     const fixture = TestBed.createComponent(RecipeEditComponent);
     fixture.componentRef.setInput('id', 'r1');
     fixture.detectChanges();
-    return { component: fixture.componentInstance, navigate };
+    return { component: fixture.componentInstance, fixture, navigate };
   }
 
   it('saves the recipe and shows it', () => {
@@ -95,6 +95,51 @@ describe('RecipeEditComponent', () => {
     expect(component['invalid'](form.controls.steps)).toBe(true);
     expect(bff.updateFullRecipe).not.toHaveBeenCalled();
     expect(messages.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'warn' }));
+  });
+
+  describe('deleting steps', () => {
+    const three = { ...recipe, instructions: ['Chop', 'Fry', 'Serve'].map((description, index) => ({ sequence: index + 1, description })) } as FullRecipe;
+    const steps = (component: RecipeEditComponent) => component['form']()!.controls.steps.controls.map(step => step.value.description);
+    const undo = () => messages.add.mock.lastCall![0].data.run();
+
+    it('puts them back one by one, where they were', () => {
+      const { component } = edit(three);
+      component['removeStep'](component['form']()!, 0);
+      component['removeStep'](component['form']()!, 1);
+      expect(steps(component)).toEqual(['Fry']);
+      expect(messages.add).toHaveBeenLastCalledWith(expect.objectContaining({ summary: 'Step 2 deleted' }));
+
+      undo();
+      expect(steps(component)).toEqual(['Fry', 'Serve']);
+      undo();
+      expect(steps(component)).toEqual(['Chop', 'Fry', 'Serve']);
+      expect(messages.add).toHaveBeenCalledTimes(3);
+      expect(component.canLeave()).toBe(true);
+    });
+
+    it('does not offer to undo an empty step', () => {
+      const { component } = edit();
+      component['addStep'](component['form']()!);
+      component['removeStep'](component['form']()!, 1);
+      expect(messages.add).not.toHaveBeenCalled();
+    });
+
+    it('takes the offer away with the page, but not after saving', () => {
+      const left = edit(three);
+      left.component['removeStep'](left.component['form']()!, 0);
+      messages.clear.mockClear();
+      left.fixture.destroy();
+      expect(messages.clear).toHaveBeenCalled();
+
+      TestBed.resetTestingModule();
+      const saved = edit(three);
+      bff.updateFullRecipe.mockReturnValue(of({ parts: [] }));
+      saved.component['removeStep'](saved.component['form']()!, 0);
+      saved.component['confirmSave'](saved.component['form']()!);
+      messages.clear.mockClear();
+      saved.fixture.destroy();
+      expect(messages.clear).not.toHaveBeenCalled();
+    });
   });
 
   it('shows which parts could not be loaded', () => {
