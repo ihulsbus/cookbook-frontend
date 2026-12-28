@@ -6,7 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { EditorModule } from 'primeng/editor';
+import { EditorInitEvent, EditorModule } from 'primeng/editor';
 import { FileSelectEvent, FileUploadModule } from 'primeng/fileupload';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
@@ -40,7 +40,7 @@ import { withName } from '../../lib/difficulty';
 import { showsError } from '../../lib/form-validators';
 import { pageTitle } from '../../lib/page-title';
 import { fetchAllPages } from '../../lib/pagination';
-import { MetadataForm, RecipeForm, stepForm, toForm, toInput } from './recipe-form';
+import {MetadataForm, RecipeForm, StepForm, stepForm, toForm, toInput} from './recipe-form';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
 
@@ -111,6 +111,8 @@ export class RecipeEditComponent {
   private readonly difficultyLevels = this.catalog<DifficultyLevel>('difficulty levels', (page, limit) => this.difficultyService.getAllDificultylevels(page, limit));
   protected readonly difficulties = computed(() => this.difficultyLevels().map(withName).sort((a, b) => a.level - b.level));
 
+  private addedStep: StepForm | null = null;
+
   constructor() {
     effect(onCleanup => {
       const id = this.id();
@@ -173,7 +175,17 @@ export class RecipeEditComponent {
   }
 
   protected addStep(form: RecipeForm): void {
-    form.controls.steps.push(stepForm());
+    this.addedStep = stepForm();
+    form.controls.steps.push(this.addedStep);
+  }
+
+  protected focusIfAdded(step: StepForm, { editor }: EditorInitEvent): void {
+    if (step !== this.addedStep) {
+      return;
+    }
+    this.addedStep = null;
+    editor.focus();
+    editor.container.scrollIntoView({ block: 'center' });
   }
 
   protected removeStep(form: RecipeForm, index: number): void {

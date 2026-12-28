@@ -54,6 +54,12 @@
   }
 }
 
+.p-editor .ql-editor {
+  height: auto;
+  min-height: 8rem;
+  resize: vertical;
+}
+
 /* Tailwind resets lists and links. Text from the instruction editor needs them. */
 @layer components {
   .rich-text ol {
