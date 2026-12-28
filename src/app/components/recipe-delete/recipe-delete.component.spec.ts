@@ -5,12 +5,15 @@ import { provideRouter, Router } from '@angular/router';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
 import { RecipeService } from '../../lib/api-client';
+import { RecipeRestoreService } from '../../lib/recipe-restore.service';
+import { ToastAction } from '../../lib/toast-action';
 import { AuthService } from '../../lib/auth/auth.service';
 import { RecipeDeleteComponent } from './recipe-delete.component';
 
 describe('RecipeDeleteComponent', () => {
   const recipes = { deleteRecipe: vi.fn() };
-  const messages = { add: vi.fn() };
+  const trash = { restore: vi.fn() };
+  const messages = { add: vi.fn(), clear: vi.fn() };
 
   beforeEach(() => vi.resetAllMocks());
 
@@ -19,6 +22,7 @@ describe('RecipeDeleteComponent', () => {
       providers: [
         provideRouter([]),
         { provide: RecipeService, useValue: recipes },
+        { provide: RecipeRestoreService, useValue: trash },
         { provide: MessageService, useValue: messages },
         { provide: AuthService, useValue: { user: signal(user) } },
       ],
@@ -50,6 +54,32 @@ describe('RecipeDeleteComponent', () => {
     expect(messages.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', detail: 'Soup' }));
     expect(deleted).toHaveBeenCalledBefore(navigate);
     expect(navigate).toHaveBeenCalledWith(['/app/recipes']);
+  });
+
+  it('can be undone', () => {
+    recipes.deleteRecipe.mockReturnValue(of(null));
+    trash.restore.mockReturnValue(of(undefined));
+    const { button, navigate, accept } = create();
+    button?.click();
+    accept();
+
+    const { data } = messages.add.mock.calls[0][0] as { data: ToastAction };
+    expect(data.label).toBe('Undo');
+    data.run();
+
+    expect(trash.restore).toHaveBeenCalledWith('r1');
+    expect(navigate).toHaveBeenLastCalledWith(['/app/recipes', 'r1']);
+  });
+
+  it('says so when it cannot be undone', () => {
+    recipes.deleteRecipe.mockReturnValue(of(null));
+    trash.restore.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+    const { button, accept } = create();
+    button?.click();
+    accept();
+    (messages.add.mock.calls[0][0] as { data: ToastAction }).data.run();
+
+    expect(messages.add).toHaveBeenLastCalledWith(expect.objectContaining({ severity: 'error', summary: 'Not restored' }));
   });
 
   it('stays on the page when the deletion fails', () => {

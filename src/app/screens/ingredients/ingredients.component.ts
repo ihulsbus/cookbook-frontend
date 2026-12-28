@@ -1,52 +1,144 @@
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
+import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SkeletonModule } from 'primeng/skeleton';
-import { TableModule } from 'primeng/table';
-import { catchError, forkJoin, map, of } from 'rxjs';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
+import { catchError, debounceTime, forkJoin, map, of, Subject, switchMap } from 'rxjs';
 import { CreateIngredientComponent } from '../../components/create-ingredient/create-ingredient.component';
 import { apiErrorMessage } from '../../lib/api-error';
-import { Ingredient, IngredientService } from '../../lib/api-client';
-import { fetchAllPages } from '../../lib/pagination';
-import { sortByName } from '../../lib/sort-by-name';
+import { Ingredient, IngredientService, PaginatedIngredientResponse } from '../../lib/api-client';
+import { AuthService } from '../../lib/auth/auth.service';
+import { notBlank } from '../../lib/form-validators';
 
+/** The database keeps 4 decimals and 6 digits before them. */
+const MIN_FACTOR = 0.0001;
+const MAX_FACTOR = 999_999;
+
+/** The shared catalog. Everyone can add to it, only admins can change or delete. */
 @Component({
   selector: 'app-ingredients',
   templateUrl: './ingredients.component.html',
-  imports: [ButtonModule, CreateIngredientComponent, DialogModule, IconFieldModule, InputIconModule, InputTextModule, SkeletonModule, TableModule],
+  imports: [ButtonModule, CreateIngredientComponent, DialogModule, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, ReactiveFormsModule, RouterLink, SkeletonModule, TableModule],
 })
 export class IngredientsComponent {
   private readonly ingredientService = inject(IngredientService);
   private readonly messages = inject(MessageService);
 
+  protected readonly isAdmin = inject(AuthService).isAdmin;
+
+  /** The current page. */
   protected readonly ingredients = signal<Ingredient[] | undefined>(undefined);
+  protected readonly total = signal(0);
   protected readonly loading = signal(true);
   protected readonly loadFailed = signal(false);
+  protected readonly first = signal(0);
+  protected readonly rows = signal(25);
+  protected readonly searchText = new Subject<string>();
+  private query = '';
+  private readonly requests = new Subject<void>();
 
   protected selected: Ingredient[] = [];
   /** Ingredients waiting for the user to confirm their deletion. */
   protected deleting: Ingredient[] = [];
 
+  protected editing: Ingredient | null = null;
+  protected readonly saving = signal(false);
+  protected readonly maxFactor = MAX_FACTOR;
+  protected readonly form = new FormGroup({
+    name: new FormControl('', { nonNullable: true, validators: notBlank }),
+    density: new FormControl<number | null>(null, Validators.min(MIN_FACTOR)),
+    gramsPerPiece: new FormControl<number | null>(null, Validators.min(MIN_FACTOR)),
+  });
+
   constructor() {
+    this.searchText.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(text => {
+      this.query = text.trim();
+      this.first.set(0);
+      this.load();
+    });
+    this.requests
+      .pipe(
+        switchMap(() =>
+          this.ingredientService.getAllIngredient(this.first() / this.rows() + 1, this.rows(), undefined, this.query || undefined).pipe(
+            catchError(error => {
+              this.messages.add({ severity: 'error', summary: 'Error', detail: apiErrorMessage(error, 'The ingredients could not be loaded') });
+              return of(null);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe(page => this.show(page));
     this.load();
   }
 
   protected load(): void {
     this.loading.set(true);
-    this.loadFailed.set(false);
-    fetchAllPages<Ingredient>((page, limit) => this.ingredientService.getAllIngredient(page, limit)).subscribe({
-      next: ingredients => {
-        this.ingredients.set(sortByName(ingredients));
-        this.loading.set(false);
+    this.requests.next();
+  }
+
+  private show(page: PaginatedIngredientResponse | null): void {
+    const ingredients = page?.data ?? [];
+    if (page && !ingredients.length && this.first() > 0) {
+      // The last ingredient of the last page was deleted.
+      this.first.set(this.first() - this.rows());
+      this.load();
+      return;
+    }
+    this.loading.set(false);
+    this.loadFailed.set(!page);
+    this.ingredients.set(ingredients);
+    this.total.set(page?.pagination?.total ?? 0);
+  }
+
+  protected goTo({ first, rows }: TableLazyLoadEvent): void {
+    this.first.set(first ?? 0);
+    this.rows.set(rows ?? this.rows());
+    this.load();
+  }
+
+  protected deletingNames(): string {
+    return this.deleting.map(({ name }) => name).join(', ');
+  }
+
+  protected edit(ingredient: Ingredient): void {
+    this.form.reset({
+      name: ingredient.name,
+      density: toNumber(ingredient.density_g_per_ml),
+      gramsPerPiece: toNumber(ingredient.grams_per_piece),
+    });
+    this.editing = ingredient;
+  }
+
+  protected invalid({ invalid, touched }: AbstractControl): boolean {
+    return invalid && touched;
+  }
+
+  protected save({ id }: Ingredient): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const { name, density, gramsPerPiece } = this.form.getRawValue();
+    this.saving.set(true);
+    this.ingredientService.updateIngredient(id, { id, name: name.trim(), density_g_per_ml: toText(density), grams_per_piece: toText(gramsPerPiece) }).subscribe({
+      next: ingredient => {
+        this.saving.set(false);
+        this.editing = null;
+        this.messages.add({ severity: 'success', summary: 'Ingredient saved', detail: ingredient.name });
+        this.load();
       },
       error: error => {
-        this.loading.set(false);
-        this.loadFailed.set(true);
-        this.messages.add({ severity: 'error', summary: 'Error', detail: apiErrorMessage(error, 'The ingredients could not be loaded') });
+        this.saving.set(false);
+        this.messages.add({ severity: 'error', summary: 'Not saved', detail: apiErrorMessage(error, 'The ingredient could not be saved.'), life: 8000 });
       },
     });
   }
@@ -73,4 +165,13 @@ export class IngredientsComponent {
       this.load();
     });
   }
+}
+
+/** The API sends decimals as text, to keep them exact. */
+function toNumber(value: string | null | undefined): number | null {
+  return value ? Number(value) : null;
+}
+
+function toText(value: number | null): string | null {
+  return value === null ? null : String(value);
 }

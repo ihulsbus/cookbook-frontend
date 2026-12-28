@@ -1,0 +1,72 @@
+<div class="mx-auto max-w-4xl p-4 md:px-6">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-3xl font-medium">Units</h1>
+    <a routerLink="/app/ingredients" class="inline-flex min-h-11 items-center underline">Ingredients</a>
+  </div>
+
+  @if (units(); as units) {
+    <p-table [value]="units" dataKey="id">
+      <ng-template #header>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Measures</th>
+          <th scope="col">Equals</th>
+          @if (isAdmin()) {
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template #body let-unit>
+        <tr>
+          <td>{{ unit.full_name }} <span class="text-muted-color">({{ unit.short_name }})</span></td>
+          <td>{{ dimension(unit.dimension)?.label }}</td>
+          <td>{{ unit.to_base }} {{ dimension(unit.dimension)?.base }}</td>
+          @if (isAdmin()) {
+            <td class="text-right">
+              <p-button size="small" icon="pi pi-pencil" [ariaLabel]="'Edit ' + unit.full_name" [rounded]="true" [outlined]="true" (onClick)="edit(unit)" />
+            </td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="4" class="text-muted-color">{{ loadFailed() ? 'The units could not be loaded.' : 'No units found.' }}</td></tr>
+      </ng-template>
+    </p-table>
+  } @else {
+    <p-skeleton height="30rem" />
+  }
+</div>
+
+<p-dialog [visible]="editing !== null" (visibleChange)="editing = null" header="Edit unit" [modal]="true" styleClass="w-full max-w-md m-4">
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-1">
+      <label for="unit-name">Name</label>
+      <input pInputText id="unit-name" type="text" [formControl]="form.controls.name">
+      @if (invalid(form.controls.name)) {
+        <small class="text-red-600">Name is required.</small>
+      }
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="unit-short-name">Abbreviation</label>
+      <input pInputText id="unit-short-name" type="text" [formControl]="form.controls.shortName">
+      @if (invalid(form.controls.shortName)) {
+        <small class="text-red-600">Abbreviation is required.</small>
+      }
+    </div>
+    <div class="flex flex-col gap-1">
+      <label id="unit-dimension-label" for="unit-dimension">Measures</label>
+      <p-select inputId="unit-dimension" ariaLabelledBy="unit-dimension-label" appendTo="body" [options]="dimensions" optionLabel="label" optionValue="value" [formControl]="form.controls.dimension" />
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="unit-factor">One of these equals ({{ dimension(form.controls.dimension.value)?.base }})</label>
+      <p-inputnumber inputId="unit-factor" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="6" [formControl]="form.controls.factor" />
+      @if (invalid(form.controls.factor)) {
+        <small class="text-red-600">Enter a number above 0.</small>
+      }
+    </div>
+  </div>
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="editing = null" />
+    <p-button label="Save" [rounded]="true" [loading]="saving()" (onClick)="editing && save(editing)" />
+  </ng-template>
+</p-dialog>

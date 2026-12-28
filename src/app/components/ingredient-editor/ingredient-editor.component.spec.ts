@@ -1,7 +1,7 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { IngredientService, RecipeIngredientLine, UnitService } from '../../lib/api-client';
+import { RecipeIngredientLine, UnitService } from '../../lib/api-client';
 import { IngredientEditorComponent } from './ingredient-editor.component';
 
 describe('IngredientEditorComponent', () => {
@@ -11,7 +11,6 @@ describe('IngredientEditorComponent', () => {
   function create() {
     TestBed.configureTestingModule({
       providers: [
-        { provide: IngredientService, useValue: { getAllIngredient: () => of({ data: [{ id: 'i1', name: 'Tomato' }, { id: 'i2', name: 'Basil' }, { id: 'i3', name: 'Garlic' }] }) } },
         { provide: UnitService, useValue: { getAllUnits: () => of({ data: [{ id: 'u1', full_name: 'gram', short_name: 'g' }] }) } },
       ],
     });
@@ -33,7 +32,7 @@ describe('IngredientEditorComponent', () => {
   it('adds a line with the names to show', () => {
     const editor = create();
     editor['openForm'](null);
-    editor['form'].patchValue({ ingredientId: 'i3', unitId: 'u1', quantity: 3 });
+    editor['form'].patchValue({ ingredient: { id: 'i3', name: 'Garlic' }, unitId: 'u1', quantity: 3 });
     editor['saveLine']();
 
     expect(editor.ingredients()[2]).toEqual({ ingredient_id: 'i3', name: 'Garlic', quantity: '3', unit_id: 'u1', unit_name: 'gram', unit_short_name: 'g', note: '', optional: false });
@@ -42,13 +41,13 @@ describe('IngredientEditorComponent', () => {
   it('refuses an ingredient that is already in the recipe', () => {
     const editor = create();
     editor['openForm'](null);
-    editor['form'].patchValue({ ingredientId: 'i2', unitId: 'u1', quantity: 3 });
+    editor['form'].patchValue({ ingredient: { id: 'i2', name: 'Basil' }, unitId: 'u1', quantity: 3 });
     editor['saveLine']();
 
     expect(editor.ingredients()).toHaveLength(2);
   });
 
-  it.each([{ quantity: 0 }, { quantity: null }, { unitId: null }, { ingredientId: null }])('refuses a line with %o', change => {
+  it.each([{ quantity: 0 }, { quantity: null }, { unitId: null }, { ingredient: null }])('refuses a line with %o', change => {
     const editor = create();
     editor['openForm'](tomato);
     editor['form'].patchValue(change);

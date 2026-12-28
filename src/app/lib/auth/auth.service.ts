@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { map } from 'rxjs';
@@ -13,6 +13,9 @@ export class AuthService {
     this.oidc.userData$.pipe(map(({ userData }) => (userData ?? null) as User | null)),
     { initialValue: null },
   );
+
+  /** Whether the user may manage the shared catalog. The backend checks this too. */
+  readonly isAdmin = computed(() => this.hasGroup('cookbook-admin'));
 
   /** Whether the user is in an Authentik group, such as "cookbook-admin". */
   hasGroup(group: string): boolean {

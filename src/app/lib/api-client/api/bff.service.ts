@@ -101,17 +101,17 @@ export class BffService {
      * One page of recipe summaries, newest first, with everything a recipe grid shows. Replaces fetching the image, metadata and owner of each recipe separately. Filters combine with each other and with scope.
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
-     * @param scope Recipes the caller owns (\&quot;mine\&quot;), recipes shared with the caller (\&quot;shared\&quot;), or owned plus public (\&quot;all\&quot;)
+     * @param scope Recipes the caller owns (\&quot;mine\&quot;), recipes shared with the caller (\&quot;shared\&quot;), every public recipe including the caller\&#39;s own (\&quot;public\&quot;), or owned plus public (\&quot;all\&quot;)
      * @param q Only recipes whose name contains this text, ignoring case
      * @param category Only recipes in this category
      * @param tag Only recipes with this tag
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all', q?: string, category?: string, tag?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<RecipeCardPage>;
-    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all', q?: string, category?: string, tag?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<RecipeCardPage>>;
-    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all', q?: string, category?: string, tag?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<RecipeCardPage>>;
-    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'all', q?: string, category?: string, tag?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<RecipeCardPage>;
+    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<RecipeCardPage>>;
+    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<RecipeCardPage>>;
+    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {

@@ -414,7 +414,7 @@ export class UnitService {
 
     /**
      * Update unit
-     * Update a unit
+     * Update a unit. Every field is replaced.
      * @param unitID UUID of the unit
      * @param unit Updates an unit. ID field must be omitted. If presented, field will be ignored
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

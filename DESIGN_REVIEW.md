@@ -7,15 +7,13 @@ default size for touch targets is 44×44 px, with a minimum of 28×28.
 
 ## Medium
 
-- [ ] **Screen readers miss some names.** Dropdowns (cuisine, difficulty, unit) announce their value instead of their
-  label, and the close button of every dialog has no name. Found by the e2e tests, after the review.
+- [ ] **Screen readers miss some names.** The close button of every dialog has no name. Found by the e2e tests, after the
+  review.
 - [ ] **No dark mode.** The app stays white when the system is dark. `themePreset.ts` already has a dark colour scheme,
   but `app.config.ts` turns it off (`darkModeSelector: 'none'`). The status colours added in #26 cover light mode only,
   and the black logo needs a light version.
 - [ ] **Small touch targets on phones.** Row buttons in tables are 32×32 px, checkboxes 20×20 and the text editor's
   buttons 28×24.
-- [ ] **Two of the five tabs lead nowhere.** Shopping Lists and Mealplanner only say "coming later". Hide them until they
-  work (KIT-59).
 - [ ] **Navigation is hidden on phones** behind a menu button. With three working sections, a tab bar at the bottom fits.
 - [ ] **Difficulty is a bare number** from 1 to 5, in `recipe-edit`. Use words, such as "Easy".
 - [ ] **Missing photos dominate the recipe grid.** The dark grey placeholder is the heaviest thing on the page. Use a light
@@ -28,7 +26,6 @@ default size for touch targets is 44×44 px, with a minimum of 28×28.
 ## Low
 
 - [ ] Every page has the browser title "Gourmedy". Use for example "Pancakes – Gourmedy".
-- [ ] Capitalisation is mixed: "Shopping Lists" next to "Add step".
 - [ ] The start page has a Register button that never works. Remove it.
 - [ ] With text at 200% on a phone, tables scroll sideways inside their box, which hides the row buttons at first.
 

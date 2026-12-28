@@ -1,0 +1,28 @@
+<p-autocomplete [inputId]="inputId()" [ariaLabelledBy]="labelId()" appendTo="body" [suggestions]="options()" optionLabel="name" [forceSelection]="true" [delay]="250" [showEmptyMessage]="false" [fluid]="true" placeholder="Type to find or create" [formControl]="control()" (input)="typing()" (completeMethod)="searches.next($event.query)" (onSelect)="select($event.value)">
+  <ng-template #item let-option>
+    <span>
+      @if (!option.id) {
+        <i class="pi pi-plus mr-2" aria-hidden="true"></i>
+      }
+      {{ option.name }}
+    </span>
+  </ng-template>
+</p-autocomplete>
+<div aria-live="polite">
+  @if (searchFailed()) {
+    <small class="text-red-600">The ingredients could not be searched.</small>
+  }
+  @if (similar(); as similar) {
+    <div class="mt-2 flex flex-col gap-2 rounded-md border border-surface p-3">
+      <p>Did you mean one of these?</p>
+      <div class="flex flex-wrap gap-2">
+        @for (candidate of similar.candidates; track candidate.id) {
+          <p-button size="small" [label]="candidate.name" [rounded]="true" [outlined]="true" (onClick)="pick(candidate)" />
+        }
+      </div>
+      @if (!similar.exact) {
+        <p-button size="small" severity="secondary" [label]="'No, create ' + newName()" [rounded]="true" [text]="true" (onClick)="create(newName(), true)" />
+      }
+    </div>
+  }
+</div>
