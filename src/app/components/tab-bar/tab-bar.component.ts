@@ -14,7 +14,7 @@ import { PAGES } from '../../lib/pages';
         @for (page of pages; track page.path) {
           <li class="min-w-0 flex-1">
             <a [routerLink]="page.path" routerLinkActive="border-primary! font-semibold text-color!" ariaCurrentWhenActive="page" class="-mt-px flex min-h-[56px] flex-col items-center justify-center gap-[4px] border-t-2 border-transparent text-[12px] text-muted-color active:text-color focus-visible:-outline-offset-2">
-              <i [class]="page.icon" class="text-[20px]" aria-hidden="true"></i>
+              <svg viewBox="0 0 24 24" class="size-[24px] fill-current" fill-rule="evenodd" aria-hidden="true"><path [attr.d]="page.icon" /></svg>
               <span class="max-w-full truncate">{{ page.label }}</span>
             </a>
           </li>

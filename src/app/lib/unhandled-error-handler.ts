@@ -16,7 +16,7 @@ export class UnhandledErrorHandler extends ErrorHandler {
     super.handleError(error);
     const cause = (error as { rejection?: unknown } | null)?.rejection ?? error; // from a promise
     if (cause instanceof HttpErrorResponse) {
-      this.injector.get(MessageService).add({ severity: 'error', summary: 'Error', detail: apiErrorMessage(cause, 'Something went wrong. Try again later.') });
+      this.injector.get(MessageService).add({ severity: 'error', summary: 'Something went wrong', detail: apiErrorMessage(cause, 'Try again later.') });
     }
   }
 }

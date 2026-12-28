@@ -3,6 +3,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, EMPTY, map, switchMap, tap } from 'rxjs';
 import { LoadErrorComponent } from '../../components/load-error/load-error.component';
+import { RecipeCreateComponent } from '../../components/recipe-create/recipe-create.component';
 import { RecipesGridComponent } from '../../components/recipe-grid/recipe-grid.component';
 import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
 import { apiErrorMessage } from '../../lib/api-error';
@@ -14,7 +15,7 @@ const LATEST_COUNT = 6;
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  imports: [LoadErrorComponent, RecipePhotoComponent, RecipesGridComponent, RouterLink],
+  imports: [LoadErrorComponent, RecipeCreateComponent, RecipePhotoComponent, RecipesGridComponent, RouterLink],
 })
 export class HomeComponent {
   private readonly auth = inject(AuthService);

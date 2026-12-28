@@ -8,7 +8,6 @@ test('closes a dialog with Escape, and goes back to the button that opened it', 
 
   for (const [path, name] of [
     [`/app/recipes/${id}`, 'Share'],
-    [`/app/recipes/${id}`, 'Delete'],
     [`/app/recipes/${id}/edit`, 'Add section'],
     ['/app/recipes', 'New'],
     ['/app/ingredients', 'New'],

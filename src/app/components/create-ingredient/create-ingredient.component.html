@@ -1,6 +1,6 @@
 <p-button size="small" label="New" icon="pi pi-plus" [rounded]="true" [outlined]="true" (onClick)="open()" />
 
-<p-dialog closeAriaLabel="Close" header="New ingredient" [modal]="true" appendTo="body" [(visible)]="visible" styleClass="w-full max-w-md m-4">
+<p-dialog closeAriaLabel="Close" header="New ingredient" [modal]="true" appendTo="body" [(visible)]="visible" styleClass="form-dialog w-full max-w-md m-4">
   <form class="flex flex-col gap-1" (submit)="$event.preventDefault(); create()">
     <label for="ingredient-name">Name</label>
     <input pInputText id="ingredient-name" type="text" [formControl]="name" [appFieldError]="name.invalid && name.touched ? 'ingredient-name-error' : null" (input)="similar.set(null)">

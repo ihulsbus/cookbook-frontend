@@ -86,7 +86,7 @@ export class IngredientPickerComponent {
     this.ingredientService.createIngredient(force, { name } as Ingredient).subscribe({
       next: ingredient => {
         this.pick(ingredient);
-        this.messages.add({ severity: 'success', summary: 'Created ingredient', detail: ingredient.name });
+        this.messages.add({ severity: 'success', summary: 'Ingredient created', detail: ingredient.name });
       },
       error: error => {
         const similar = similarIngredients(error);
@@ -94,7 +94,7 @@ export class IngredientPickerComponent {
         this.control().markAsUntouched(); // the question below the field says enough
         this.similar.set(similar);
         if (!similar) {
-          this.messages.add({ severity: 'error', summary: 'Create failed', detail: apiErrorMessage(error, 'The ingredient could not be created') });
+          this.messages.add({ severity: 'error', summary: 'Not created', detail: apiErrorMessage(error, 'The ingredient could not be created.') });
         }
       },
     });

@@ -67,7 +67,7 @@
   }
 </div>
 
-<p-dialog closeAriaLabel="Close" [visible]="editing !== null" (visibleChange)="editing = null" header="Edit ingredient" [modal]="true" styleClass="w-full max-w-md m-4">
+<p-dialog closeAriaLabel="Close" [visible]="editing !== null" (visibleChange)="editing = null" header="Edit ingredient" [modal]="true" styleClass="form-dialog w-full max-w-md m-4">
   <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="editing && save(editing)">
     <div class="flex flex-col gap-1">
       <label for="edit-name">Name</label>

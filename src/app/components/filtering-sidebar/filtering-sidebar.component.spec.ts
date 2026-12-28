@@ -24,4 +24,22 @@ describe('FilteringSidebarComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('app-load-error')).toBeNull();
     expect(fixture.componentInstance['tags']().map(({ name }) => name)).toEqual(['Quick', 'Vegan']);
   });
+
+  it('says on the button how many filters are on', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CategoryService, useValue: { getAllCategory: () => of({ data: [] }) } },
+        { provide: TagService, useValue: { getAllTags: () => of({ data: [] }) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(FilteringSidebarComponent);
+    fixture.componentRef.setInput('filter', { q: 'soup' });
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button');
+    expect(button?.textContent.trim()).toBe('Filters');
+
+    fixture.componentRef.setInput('filter', { q: 'soup', category: 'c1', tag: 't1' });
+    fixture.detectChanges();
+    expect(button?.textContent.trim()).toBe('Filters (2)');
+  });
 });

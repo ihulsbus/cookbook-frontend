@@ -1,7 +1,7 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-8">
   <div class="grid grid-cols-1 items-center gap-6" [class.md:grid-cols-2]="featured()">
     <div>
-      <h1 class="text-4xl font-medium md:text-5xl">{{ greeting() }}</h1>
+      <h1 class="text-4xl font-medium md:text-5xl md:tracking-[-0.02em]">{{ greeting() }}</h1>
       <p class="mt-2 text-xl text-muted-color md:text-2xl">What would you like to cook today?</p>
     </div>
     @if (featured(); as recipe) {
@@ -15,7 +15,11 @@
   } @else {
     <section aria-labelledby="latest">
       <h2 id="latest" class="mb-4 text-2xl font-semibold">Latest recipes</h2>
-      <app-recipe-grid [recipes]="recipes()" [placeholderCount]="latestCount" />
+      <app-recipe-grid [recipes]="recipes()" [placeholderCount]="latestCount" emptyText="No recipes yet. Add your first one.">
+        @if (recipes()?.length === 0) {
+          <app-recipe-create label="New recipe" />
+        }
+      </app-recipe-grid>
     </section>
   }
 </div>

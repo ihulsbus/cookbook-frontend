@@ -1,4 +1,4 @@
 @if (recipe().permissions.canDelete) {
-  <p-button label="Delete" icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" [loading]="deleting()" (onClick)="confirm()" />
+  <p-button label="Delete" icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" [loading]="deleting()" (onClick)="request()" />
   <p-confirmdialog closeAriaLabel="Close" styleClass="w-full max-w-md m-4" />
 }

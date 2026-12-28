@@ -26,7 +26,10 @@ export class LoadErrorComponent {
   protected tryAgain(): void {
     // The button goes away while loading, so the focus has to go somewhere else.
     const { nativeElement } = this.host;
-    (nativeElement.closest('.p-dialog, .p-drawer')?.querySelector('button') ?? nativeElement.closest('main'))?.focus({ preventScroll: true });
+    const dialog = nativeElement.closest('.p-dialog, .p-drawer');
+    // On phones, the Close button of a form is hidden.
+    const button = dialog?.querySelector<HTMLElement>('.p-dialog-footer button') ?? dialog?.querySelector('button');
+    (button ?? nativeElement.closest('main'))?.focus({ preventScroll: true });
     this.retry.emit();
   }
 }

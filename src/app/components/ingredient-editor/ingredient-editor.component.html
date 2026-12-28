@@ -68,7 +68,7 @@
   </ng-template>
 </p-table>
 
-<p-dialog closeAriaLabel="Close" [(visible)]="formVisible" [header]="original ? 'Edit ingredient' : 'Add ingredient'" [modal]="true" styleClass="w-full max-w-md m-4">
+<p-dialog closeAriaLabel="Close" [(visible)]="formVisible" [header]="original ? 'Edit ingredient' : 'Add ingredient'" [modal]="true" styleClass="form-dialog w-full max-w-md m-4">
   <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="saveLine()">
     @if (unitsError(); as error) {
       <app-load-error [message]="error" (retry)="loadUnits()" />
@@ -119,11 +119,11 @@
   </form>
   <ng-template #footer>
     <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="formVisible = false" />
-    <p-button size="small" [label]="original ? 'Update' : 'Add'" [rounded]="true" (onClick)="saveLine()" />
+    <p-button size="small" [label]="original ? 'Save' : 'Add'" [rounded]="true" (onClick)="saveLine()" />
   </ng-template>
 </p-dialog>
 
-<p-dialog closeAriaLabel="Close" [(visible)]="sectionVisible" [header]="originalSection === null ? 'Add section' : 'Rename section'" [modal]="true" styleClass="w-full max-w-md m-4">
+<p-dialog closeAriaLabel="Close" [(visible)]="sectionVisible" [header]="originalSection === null ? 'Add section' : 'Rename section'" [modal]="true" styleClass="form-dialog w-full max-w-md m-4">
   <form class="flex flex-col gap-1" (submit)="$event.preventDefault(); saveSection()">
     <label for="section-name">Name</label>
     <input pInputText id="section-name" type="text" autocomplete="off" placeholder="For example: For the topping" [attr.maxlength]="maxSectionLength" [formControl]="sectionName" [attr.aria-invalid]="invalid(sectionName)" aria-describedby="section-name-error">

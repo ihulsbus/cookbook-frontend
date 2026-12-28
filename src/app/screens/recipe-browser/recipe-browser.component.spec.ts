@@ -120,4 +120,25 @@ describe('RecipeBrowserComponent', () => {
     expect(component['result']().error).toBeUndefined();
     expect(component['found']()).toBe('No recipes found');
   });
+
+  it.each([
+    ['', 'No recipes yet. Add your first one.'],
+    ['?scope=mine', 'You have no recipes yet.'],
+    ['?scope=shared', 'Nobody has shared a recipe with you yet.'],
+    ['?scope=mine&q=soup', 'No recipes found.'],
+    ['?page=9', 'No recipes found.'],
+  ])('says why there are no recipes for "%s"', async (query, text) => {
+    const { component } = await open(`/app/recipes${query}`);
+    expect(component['emptyText']()).toBe(text);
+  });
+
+  it('clears the filters, but not the scope', async () => {
+    const { component, harness } = await open('/app/recipes?q=soup&tag=t1&scope=mine');
+    expect(component['filtered']()).toBe(true);
+
+    component['clearFilters']({ target: document.createElement('button') } as unknown as MouseEvent);
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/app/recipes?scope=mine');
+    expect(component['filtered']()).toBe(false);
+  });
 });

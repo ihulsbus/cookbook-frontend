@@ -1,48 +1,19 @@
 # Design review
 
-What still has to be fixed comes first, most severe at the top. Earlier reviews are below it.
+What still has to be fixed comes first. Earlier reviews are below it.
 
-## To fix
+## Third review
 
 _Third review, 2026-12-28, of the `feature/theme-setting` branch. Checked twice against Apple's design talks and Human Interface
 Guidelines; the names in italics are the pages there. Unless it says "from the code", every point was seen in the running app (Chromium,
 desktop and a simulated phone). The second check confirmed all 22 points, corrected some details, and added 6: 2, 7, 14, 15, 24 and 25._
 
-### Medium
-
-- [ ] **16. Search is hidden on phones** behind the Filters button on the recipes page. From the second review, left as it is for now.
-  _Searching._
-
-### Low
-
-- [ ] **17. Some motion ignores the "reduce motion" setting:** the pulsing grey blocks while loading, the ripple in buttons and, from the
-  code, table rows that make room while dragging. Dialogs, menus and the drawer do follow it. _Motion._
-- [ ] **18. A dialog blocks the page while it fades out**, for about 0.3 seconds. A click right after closing is lost. _Motion._
-- [ ] **19. A dragged ingredient jumps into place** when it is dropped, instead of moving there. Fix: a transition on
-  `.cdk-drag-animating`. _Motion._
-- [ ] **20. The filter drawer cannot be swiped away on a phone** (from the code). _Sheets._
-- [ ] **21. On a phone on its side, the header and the Save bar take a third of the height** (126 of 390 px). Fix: let the header scroll
-  away on the edit page. _Layout._
-- [ ] **22. The font is only on Apple devices.** Avenir is not sent along, so Windows and Android show another font, with other
-  widths. Fix: use `system-ui` or host a font. Large titles (60 px) could also have slightly tighter letters, about -0.02em. _Typography._
-- [ ] **23. Some words are vague or change along the way** (from the code). Messages have titles such as "Error" and "Success". A
-  recipe has a "Title" when it is new and a "Name" when editing. An ingredient line is saved with "Update", other things with "Save". The
-  profile page shows technical details such as "cookbook-admin". _Writing, Alerts._
-- [ ] **24. Deleting a recipe asks first, although it can be undone.** There is an Undo and the trash, so the question is one step too many.
-  Apple keeps such questions for what cannot be undone. A matter of taste: asking is also the safe choice. _Alerts._
-- [ ] **25. Empty pages do not say what to do next.** Without recipes, the recipes page and, from the code, Home only say "No recipes
-  found." Fix: offer New recipe when there are none yet, and Clear filters when a search finds nothing. _Writing._
-- [ ] **26. Some controls are slightly small on phones:** page numbers are 40×40 px, fields and select buttons 42 px high. Apple's default
-  is 44×44 and its minimum 28×28, so this is only polish. _Accessibility._
-- [ ] **27. Cancel and Save are at the bottom of dialogs on phones.** On iPhone, Apple puts Cancel at the top left and Done at the top
-  right of a sheet. From the second review. _Sheets._
-- [ ] **28. Icons in the tab bar are outlined.** Apple prefers filled ones. PrimeIcons does not have these. From the second review. _Tab
-  bars._
+Nothing is left: all 28 points are fixed.
 
 ### Fixed
 
-The points of high and medium severity, except 16, fixed on 2026-12-28. `e2e/tests/keyboard.spec.ts` checks 1 to 7, and
-`e2e/tests/forms.spec.ts` the others.
+Fixed on 2026-12-28. `e2e/tests/keyboard.spec.ts` checks 1 to 7, `e2e/tests/forms.spec.ts` 8 to 15, and `e2e/tests/phone.spec.ts`
+16, 17, 18, 20, 21 and 27.
 
 - [x] **1. Escape could take up to 4 seconds to close a dialog.** `CookbookComponent` now listens for the key as well, so Angular updates
   the page at once.
@@ -71,6 +42,25 @@ The points of high and medium severity, except 16, fixed on 2026-12-28. `e2e/tes
   linked to their fields. `field-error.directive.ts`, `first-error.service.ts`.
 - [x] **15. Screen readers got too little guidance.** The profile and start page have headings, and the number of recipes or ingredients
   found is announced. Still not tried with a real screen reader.
+- [x] **16. Search was hidden on phones.** The field is always there, next to Filters. That button shows how many filters are on.
+- [x] **17. Some motion ignored the "reduce motion" setting.** The grey blocks, the ripple in buttons and dragged rows now keep still as well.
+- [x] **18. A dialog blocked the page while it faded out.** Clicks now reach the page at once.
+- [x] **19. A dragged ingredient jumped into place.** It now moves there in 0.2 seconds.
+- [x] **20. The filter drawer could not be swiped away.** It follows the finger, and closes after half its width or a quick swipe.
+  `swipe-to-close.directive.ts`.
+- [x] **21. On a phone on its side, the bars took a third of the height.** While editing a recipe there, only a lower bar with Cancel and
+  Save is left: 51 of 390 px instead of 126.
+- [x] **22. The font is only on Apple devices.** Avenir stays there. Other devices use their own system font, which is what Apple advises,
+  instead of Arial. Large titles have tighter letters.
+- [x] **23. Some words were vague or changed along the way.** Messages say what happened, a recipe has a "Name" everywhere, changes are
+  saved with "Save", and the profile page shows a role instead of technical groups.
+- [x] **24. Deleting a recipe asked first, although it can be undone.** It now goes to the trash at once, with Undo in the message. The
+  question is only asked when there are unsaved changes, because the trash does not keep those.
+- [x] **25. Empty pages did not say what to do next.** They offer New recipe, or Clear filters when a search finds nothing.
+- [x] **26. Some controls were slightly small on phones.** Fields, select buttons and page numbers are now 44 px high.
+- [x] **27. Cancel and Save were at the bottom of dialogs on phones.** Forms have them at the top left and right. Questions keep them at the
+  bottom, like alerts on iPhone. So do forms with very large text, for lack of room.
+- [x] **28. Icons in the tab bar were outlined.** They are now filled. PrimeIcons has none, so they are drawn in `pages.ts`.
 
 ### What already works well
 
@@ -124,7 +114,7 @@ icons the goal was 3:1, from WCAG.
 - [x] **Fields, checkboxes and switches are faint** as well: 1.5:1 in light mode and 2.3:1 in dark mode.
 - [x] **The selected option of a select button is hard to tell apart:** 1.1:1 in light mode and 1.3:1 in dark mode.
 
-The three points that were still open are now 16, 27 and 28 at the top.
+The three points that were still open became 16, 27 and 28 of the third review.
 
 Kept on purpose:
 

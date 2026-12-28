@@ -1,6 +1,6 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-6 p-4 md:px-6 lg:px-8">
   @if (form(); as form) {
-    <div class="sticky top-0 z-10 -mx-4 -mt-4 flex flex-wrap items-center gap-2 border-b border-surface bg-page px-4 py-3 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
+    <div class="edit-bar sticky top-0 z-10 -mx-4 -mt-4 flex flex-wrap items-center gap-2 border-b border-surface bg-page px-4 py-3 [@media(height<480px)]:py-1 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
       <h1 class="mr-auto text-xl font-medium">Edit recipe</h1>
       <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" [routerLink]="['/app/recipes', id()]" />
       <p-button label="Save" [rounded]="true" [loading]="saving()" (onClick)="confirmSave(form)" />
@@ -125,7 +125,7 @@
     </div>
 
     @if (recipe(); as recipe) {
-      <app-recipe-delete [recipe]="recipe" (deleted)="forgetChanges()" />
+      <app-recipe-delete [recipe]="recipe" [hasUnsavedChanges]="unsavedChanges" (deleted)="forgetChanges()" />
     }
 
     <p-dialog closeAriaLabel="Close" [(visible)]="uploadDialog" header="Upload image" [modal]="true" styleClass="w-full max-w-md m-4">

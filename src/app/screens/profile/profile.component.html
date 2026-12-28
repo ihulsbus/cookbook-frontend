@@ -9,8 +9,8 @@
         <dd class="break-all">{{ profile.email }}</dd>
         <dt class="text-muted-color">Email verified</dt>
         <dd>{{ profile.email_verified ? 'Yes' : 'No' }}</dd>
-        <dt class="text-muted-color">Groups</dt>
-        <dd class="break-all">{{ groups() || 'None' }}</dd>
+        <dt class="text-muted-color">Role</dt>
+        <dd class="wrap-anywhere">{{ isAdmin() ? 'Administrator: can also change ingredients and units' : 'Member' }}</dd>
       </dl>
     }
   </p-card>

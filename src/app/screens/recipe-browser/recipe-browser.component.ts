@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { SelectButtonModule } from 'primeng/selectbutton';
@@ -18,9 +19,9 @@ import { countText } from '../../lib/count-text';
 const PAGE_SIZE = 24;
 
 const SCOPES = [
-  { value: 'mine', label: 'Mine' },
-  { value: 'shared', label: 'Shared with me' },
-  { value: 'all', label: 'All I can see' },
+  { value: 'mine', label: 'Mine', empty: 'You have no recipes yet.' },
+  { value: 'shared', label: 'Shared with me', empty: 'Nobody has shared a recipe with you yet.' },
+  { value: 'all', label: 'All I can see', empty: 'No recipes yet. Add your first one.' },
 ] as const;
 type Scope = (typeof SCOPES)[number]['value'];
 
@@ -34,7 +35,7 @@ interface Result {
 @Component({
   selector: 'app-recipe-browser',
   templateUrl: './recipe-browser.component.html',
-  imports: [FilteringSidebarComponent, FormsModule, LoadErrorComponent, MessageModule, PaginatorModule, RecipeCreateComponent, RecipesGridComponent, SelectButtonModule],
+  imports: [ButtonModule, FilteringSidebarComponent, FormsModule, LoadErrorComponent, MessageModule, PaginatorModule, RecipeCreateComponent, RecipesGridComponent, SelectButtonModule],
 })
 export class RecipeBrowserComponent {
   private readonly bff = inject(BffService);
@@ -51,6 +52,10 @@ export class RecipeBrowserComponent {
   protected readonly scopes = [...SCOPES];
   protected readonly pageSize = PAGE_SIZE;
   protected readonly filter = computed<RecipeFilter>(() => ({ q: this.q(), category: this.category(), tag: this.tag() }));
+
+  protected readonly filtered = computed(() => Object.values(this.filter()).some(Boolean));
+  protected readonly emptyText = computed(() =>
+    (!this.filtered() && this.page() === 1 && SCOPES.find(({ value }) => value === this.scope())?.empty) || 'No recipes found.');
 
   protected readonly attempt = signal(0);
 
@@ -86,6 +91,11 @@ export class RecipeBrowserComponent {
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
+  }
+
+  protected clearFilters({ target }: MouseEvent): void {
+    (target as Element).closest('main')?.focus({ preventScroll: true }); // the button goes away
+    this.applyFilter({});
   }
 
   protected goToPage({ page = 0 }: PaginatorState): void {

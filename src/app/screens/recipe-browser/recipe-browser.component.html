@@ -16,7 +16,13 @@
       @for (warning of result().page?.warnings; track warning.part) {
         <p-message severity="warn" styleClass="mt-4">{{ warning.message }}</p-message>
       }
-      <app-recipe-grid class="mt-6 block transition-opacity" [class.opacity-50]="result().loading && result().page" [attr.aria-busy]="!!result().loading" [recipes]="result().page?.data" />
+      <app-recipe-grid class="mt-6 block transition-opacity" [class.opacity-50]="result().loading && result().page" [attr.aria-busy]="!!result().loading" [recipes]="result().page?.data" [emptyText]="emptyText()">
+        @if (filtered()) {
+          <p-button label="Clear filters" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="clearFilters($event)" />
+        } @else if (scope() !== 'shared' && result().page?.data?.length === 0) {
+          <app-recipe-create label="New recipe" />
+        }
+      </app-recipe-grid>
       @if ((result().page?.pagination?.total ?? 0) > pageSize) {
         <p-paginator [first]="(page() - 1) * pageSize" [rows]="pageSize" [totalRecords]="result().page?.pagination?.total ?? 0" (onPageChange)="goToPage($event)" />
       }

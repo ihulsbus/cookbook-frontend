@@ -190,6 +190,8 @@ export class RecipeEditComponent {
     }
   }
 
+  protected readonly unsavedChanges = () => this.hasChanges();
+
   private hasChanges(): boolean {
     const form = this.form();
     return form !== undefined && serialize(form) !== this.savedValue;
@@ -303,7 +305,7 @@ export class RecipeEditComponent {
   }
 
   private saveFailed(detail: string): void {
-    this.messages.add({ severity: 'error', summary: 'Save failed', detail });
+    this.messages.add({ severity: 'error', summary: 'Not saved', detail });
   }
 
   protected uploadCover({ currentFiles }: FileSelectEvent): void {
@@ -328,7 +330,7 @@ export class RecipeEditComponent {
       },
       error: error => {
         this.uploading.set(false);
-        this.messages.add({ severity: 'error', summary: 'Upload failed', detail: apiErrorMessage(error, 'The cover image could not be uploaded.') });
+        this.messages.add({ severity: 'error', summary: 'Not uploaded', detail: apiErrorMessage(error, 'The cover image could not be uploaded.') });
       },
     });
   }

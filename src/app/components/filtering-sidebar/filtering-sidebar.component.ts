@@ -14,6 +14,7 @@ import { Category, CategoryService, Tag, TagService } from '../../lib/api-client
 import { Catalog } from '../../lib/catalog';
 import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 import { sortByName } from '../../lib/sort-by-name';
+import { SwipeToCloseDirective } from '../../lib/swipe-to-close.directive';
 
 /** What to browse for. The category and tag are IDs. */
 export interface RecipeFilter {
@@ -25,7 +26,7 @@ export interface RecipeFilter {
 @Component({
   selector: 'app-filtering-sidebar',
   templateUrl: './filtering-sidebar.component.html',
-  imports: [ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, LoadErrorComponent, NgTemplateOutlet, ReturnFocusDirective, SelectModule],
+  imports: [ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, LoadErrorComponent, NgTemplateOutlet, ReturnFocusDirective, SelectModule, SwipeToCloseDirective],
 })
 export class FilteringSidebarComponent {
   private readonly categoryService = inject(CategoryService);
@@ -35,6 +36,8 @@ export class FilteringSidebarComponent {
   readonly filterChange = output<RecipeFilter>();
 
   protected readonly drawerVisible = signal(false);
+  /** How many filters are on, because phones do not show which. */
+  protected readonly chosen = computed(() => [this.filter().category, this.filter().tag].filter(Boolean).length);
 
   private readonly categoryCatalog = new Catalog<Category>('categories', (page, limit) => this.categoryService.getAllCategory(page, limit), inject(DestroyRef));
   private readonly tagCatalog = new Catalog<Tag>('tags', (page, limit) => this.tagService.getAllTags(page, limit), inject(DestroyRef));

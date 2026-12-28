@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -28,6 +28,8 @@ export class RecipeCreateComponent {
   private readonly draft = inject(RecipeDraftService);
   private readonly firstError = inject(FirstErrorService);
 
+  readonly label = input('New');
+
   protected visible = false;
   protected readonly saving = signal(false);
   protected readonly invalid = showsError;
@@ -53,12 +55,12 @@ export class RecipeCreateComponent {
     this.bff.createFullRecipe({ name: name.trim(), description: description.trim(), serving_count: servings ?? undefined }).subscribe({
       next: ({ recipe_id }) => {
         this.draft.clear();
-        this.messages.add({ severity: 'success', summary: 'Success', detail: 'Recipe created' });
+        this.messages.add({ severity: 'success', summary: 'Recipe created', detail: name.trim() });
         this.router.navigate(['/app/recipes', recipe_id, 'edit']);
       },
       error: error => {
         this.saving.set(false);
-        this.messages.add({ severity: 'error', summary: 'Error', detail: apiErrorMessage(error, 'The recipe could not be created') });
+        this.messages.add({ severity: 'error', summary: 'Not created', detail: apiErrorMessage(error, 'The recipe could not be created.') });
       },
     });
   }

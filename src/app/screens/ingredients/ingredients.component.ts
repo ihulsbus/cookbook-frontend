@@ -171,7 +171,7 @@ export class IngredientsComponent {
     forkJoin(deletions).subscribe(results => {
       const failures = results.filter(failure => failure !== null);
       if (failures.length < results.length) {
-        this.messages.add({ severity: 'success', summary: 'Deleted', detail: `${results.length - failures.length} ingredient(s)` });
+        this.messages.add({ severity: 'success', summary: countText(results.length - failures.length, 'ingredient', 'deleted') });
       }
       for (const detail of failures) {
         this.messages.add({ severity: 'error', summary: 'Not deleted', detail });

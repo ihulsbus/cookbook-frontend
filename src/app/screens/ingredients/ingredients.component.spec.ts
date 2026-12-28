@@ -32,7 +32,7 @@ describe('IngredientsComponent', () => {
     slow.next();
     slow.complete();
     expect(getAllIngredient).toHaveBeenCalledTimes(2);
-    expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', detail: '1 ingredient(s)' }));
+    expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', summary: '1 ingredient deleted' }));
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'Basil: in use' }));
   });
 

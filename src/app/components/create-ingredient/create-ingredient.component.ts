@@ -45,7 +45,7 @@ export class CreateIngredientComponent {
       next: ingredient => {
         this.saving.set(false);
         this.visible = false;
-        this.messages.add({ severity: 'success', summary: 'Created ingredient', detail: ingredient.name });
+        this.messages.add({ severity: 'success', summary: 'Ingredient created', detail: ingredient.name });
         this.createdIngredient.emit(ingredient);
       },
       error: error => {
@@ -53,7 +53,7 @@ export class CreateIngredientComponent {
         const similar = similarIngredients(error);
         this.similar.set(similar);
         if (!similar) {
-          this.messages.add({ severity: 'error', summary: 'Create failed', detail: apiErrorMessage(error, 'The ingredient could not be created') });
+          this.messages.add({ severity: 'error', summary: 'Not created', detail: apiErrorMessage(error, 'The ingredient could not be created.') });
         }
       },
     });

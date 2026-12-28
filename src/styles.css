@@ -9,7 +9,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: Avenir, "Helvetica Neue", sans-serif;
+  /* Avenir is only on Apple devices. Others use their own system font. */
+  --font-sans: Avenir, system-ui, sans-serif;
 }
 
 /* Colors that differ between light and dark mode. PrimeNG's own colors, such as
@@ -99,7 +100,9 @@
     opacity: 0.3;
   }
 
-  .cdk-drop-list-dragging tr.cdk-drag:not(.cdk-drag-placeholder) {
+  /* The rows that make room, and the dropped row on its way to its place. */
+  .cdk-drop-list-dragging tr.cdk-drag:not(.cdk-drag-placeholder),
+  tr.cdk-drag-animating {
     transition: transform 200ms ease;
   }
 
@@ -187,6 +190,18 @@
       height: 44px;
     }
 
+    .p-inputtext,
+    .p-select,
+    .p-multiselect,
+    .p-togglebutton {
+      min-height: 44px;
+    }
+
+    .p-paginator :is(.p-paginator-page, .p-paginator-first, .p-paginator-prev, .p-paginator-next, .p-paginator-last) {
+      min-width: 44px;
+      height: 44px;
+    }
+
     .p-editor .ql-toolbar.ql-snow button {
       width: 44px;
       height: 44px;
@@ -195,6 +210,83 @@
 
     .p-editor .ql-toolbar.ql-snow .ql-formats {
       margin-right: 0;
+    }
+  }
+  /* Whatever is closing no longer blocks the page behind it. */
+  .p-overlay-mask-leave-active,
+  .p-dialog-mask:has(> .p-dialog-leave-active),
+  .p-dialog-leave-active,
+  .p-drawer-leave-active {
+    pointer-events: none !important;
+  }
+
+  /* SwipeToCloseDirective handles the other direction. */
+  .p-drawer,
+  .p-drawer * {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* On phones, a form has Cancel at the top left and Save at the top right, like a sheet on iOS. With large
+     text there is no room for that. The Close button would do the same as Cancel. */
+  @media (22em <= width < 40em) {
+    .form-dialog {
+      display: grid !important;
+      grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+      align-items: center;
+
+      .p-dialog-header,
+      .p-dialog-footer {
+        display: contents;
+      }
+
+      .p-dialog-title {
+        grid-area: 1 / 2;
+        padding: 0.75rem 0.5rem;
+        font-size: 1.0625rem;
+        text-align: center;
+      }
+
+      .p-dialog-header-actions {
+        display: none;
+      }
+
+      .p-dialog-content {
+        grid-area: 2 / 1 / 3 / 4;
+        padding-top: 0.25rem;
+      }
+
+      .p-dialog-footer > :first-child {
+        grid-area: 1 / 1;
+        margin: 0.75rem 0 0.75rem 0.75rem;
+      }
+
+      .p-dialog-footer > :last-child {
+        grid-area: 1 / 3;
+        margin: 0.75rem 0.75rem 0.75rem 0;
+      }
+    }
+  }
+
+  /* On a phone on its side, editing a recipe needs the height more than the menu. Cancel goes back to it. */
+  @media (height < 480px) {
+    app-cookbook:has(.edit-bar) > :is(app-header, app-tab-bar) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .p-skeleton::after {
+      animation: none;
+    }
+
+    .p-ink {
+      display: none;
+    }
+
+    .p-drawer,
+    .cdk-drop-list-dragging tr.cdk-drag:not(.cdk-drag-placeholder),
+    tr.cdk-drag-animating {
+      transition: none;
     }
   }
 }

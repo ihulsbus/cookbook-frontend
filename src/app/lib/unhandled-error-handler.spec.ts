@@ -17,7 +17,7 @@ describe('UnhandledErrorHandler', () => {
 
   it.each([
     ['a refused request', new HttpErrorResponse({ status: 409, error: { error: 'in use' } }), 'in use'],
-    ['a server error', new HttpErrorResponse({ status: 502 }), 'Something went wrong. Try again later.'],
+    ['a server error', new HttpErrorResponse({ status: 502 }), 'Try again later.'],
     ['a request in a promise', { rejection: new HttpErrorResponse({ status: 409, error: { error: 'in use' } }) }, 'in use'],
   ])('shows %s', (_, error, detail) => {
     handle(error);

@@ -14,6 +14,9 @@ export class RecipesGridComponent {
   /** Undefined while loading. */
   readonly recipes = input<RecipeCard[]>();
 
+  /** Shown when there are none, above the content of this component: what to do next. */
+  readonly emptyText = input('No recipes found.');
+
   /** How many cards to suggest while loading. */
   readonly placeholderCount = input(8);
 

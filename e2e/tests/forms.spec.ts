@@ -17,8 +17,8 @@ test('keeps a new recipe that was not created yet', async ({ browser }) => {
 
   // Enter in a field creates it, but goes to the title first when that is missing.
   await page.getByLabel('Servings').press('Enter');
-  await expect(page.getByLabel('Title')).toBeFocused();
-  await page.getByLabel('Title').fill(unique('Pie'));
+  await expect(page.getByLabel('Name')).toBeFocused();
+  await page.getByLabel('Name').fill(unique('Pie'));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Edit recipe' })).toBeVisible();
 });
@@ -67,7 +67,7 @@ test('adds an ingredient with Enter, once', async ({ browser }) => {
   });
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Created ingredient')).toBeVisible();
+  await expect(page.getByText('Ingredient created')).toBeVisible();
   expect(requests).toBe(1);
 
   await page.getByRole('searchbox', { name: 'Search ingredients' }).fill(name);

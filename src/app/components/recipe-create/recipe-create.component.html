@@ -1,12 +1,12 @@
-<p-button label="New" icon="pi pi-plus" [rounded]="true" [outlined]="true" (onClick)="open()" />
+<p-button [label]="label()" icon="pi pi-plus" [rounded]="true" [outlined]="true" (onClick)="open()" />
 
-<p-dialog closeAriaLabel="Close" header="New recipe" [modal]="true" [(visible)]="visible" styleClass="w-full max-w-lg m-4">
+<p-dialog closeAriaLabel="Close" header="New recipe" [modal]="true" [(visible)]="visible" styleClass="form-dialog w-full max-w-lg m-4">
   <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="create()">
     <div class="flex flex-col gap-1">
-      <label for="recipe-name">Title</label>
+      <label for="recipe-name">Name</label>
       <input pInputText id="recipe-name" type="text" formControlName="name" [attr.aria-invalid]="invalid(form.controls.name)" aria-describedby="recipe-name-error">
       @if (invalid(form.controls.name)) {
-        <small id="recipe-name-error" class="text-error">Title is required.</small>
+        <small id="recipe-name-error" class="text-error">Name is required.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
