@@ -127,7 +127,9 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "tsconfig.spec.json",
-            "buildTarget": "cookbook-frontend:build:development"
+            "buildTarget": "cookbook-frontend:build:development",
+            "coverageReporters": ["text-summary", "lcovonly"],
+            "coverageExclude": ["src/app/lib/api-client/**"]
           }
         },
         "lint": {
