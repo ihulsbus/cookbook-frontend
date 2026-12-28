@@ -183,6 +183,48 @@ test('reorders ingredients by dragging and with the keyboard', async ({ browser 
   await expect(lines).toContainText([third, first, second]);
 });
 
+test('groups ingredients in sections', async ({ browser }) => {
+  const alice = await logIn(browser, 'alice');
+  const { page } = alice;
+  const id = await createRecipe(alice, unique('Pudding'));
+  const [butter, sugar] = [unique('Butter'), unique('Icing sugar')];
+  await page.goto(`/app/recipes/${id}/edit`);
+  await addNewIngredient(page, butter, '50', 'Gram');
+  for (const name of ['For the sauce', 'For the topping']) {
+    await page.getByRole('button', { name: 'Add section' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add section' });
+    await expect(dialog.getByLabel('Name')).toBeFocused();
+    await dialog.getByLabel('Name').fill(name);
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+  }
+
+  // The same ingredient again, now in the last section, and one without an amount.
+  await addNewIngredient(page, sugar);
+  await page.getByRole('button', { name: /Add$/ }).click();
+  const line = page.getByRole('dialog', { name: 'Add ingredient' });
+  await line.getByRole('combobox', { name: 'Ingredient' }).fill(butter);
+  await page.getByRole('option', { name: butter, exact: true }).click();
+  await line.getByLabel('Amount').fill('100');
+  await line.getByRole('combobox', { name: 'Unit' }).click();
+  await page.getByRole('option', { name: 'Gram', exact: true }).click();
+  await line.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(line).toBeHidden();
+
+  const handle = page.getByRole('button', { name: new RegExp(`^Move ${sugar}`) });
+  await expect(handle).toHaveAccessibleName(/1 of 2 in For the topping/);
+  await handle.press('ArrowUp');
+  await expect(handle).toHaveAccessibleName(/1 of 1 in For the sauce/);
+  await expect(handle).toBeFocused();
+  await page.getByRole('button', { name: 'Move section For the topping up' }).click();
+  await save(page);
+
+  await page.reload();
+  const list = page.locator('app-ingredient-list');
+  await expect(list.locator('h3, li')).toContainText([`${butter}  50 g`, 'For the topping', `${butter}  100 g`, 'For the sauce', sugar]);
+  await expect(list.getByRole('listitem').filter({ hasText: sugar })).toHaveText(new RegExp(`^\\s*${sugar}\\s*$`));
+});
+
 test('says what is missing instead of saving', async ({ browser }) => {
   const alice = await logIn(browser, 'alice');
   const { page } = alice;
@@ -204,7 +246,7 @@ test('says what is missing instead of saving', async ({ browser }) => {
   const line = page.getByRole('dialog', { name: 'Add ingredient' });
   await line.getByLabel('Amount').fill('0');
   await line.getByRole('button', { name: 'Add', exact: true }).click();
-  for (const text of ['Choose an ingredient.', 'Enter an amount above 0.', 'Choose a unit.']) {
+  for (const text of ['Choose an ingredient.', 'Enter an amount above 0, or leave it empty.', 'Choose a unit.']) {
     await expect(line.getByText(text)).toBeVisible();
   }
 });
@@ -314,7 +356,7 @@ test('deletes a recipe while editing it, without asking about unsaved changes', 
 });
 
 /** Adds an ingredient that is not in the catalogue yet to the recipe being edited. */
-async function addNewIngredient(page: Page, name: string, amount: string, unit: string): Promise<void> {
+async function addNewIngredient(page: Page, name: string, amount?: string, unit?: string): Promise<void> {
   // Not exact, because the name starts with the character of the icon.
   await page.getByRole('button', { name: /Add$/ }).click();
   const line = page.getByRole('dialog', { name: 'Add ingredient' });
@@ -322,9 +364,11 @@ async function addNewIngredient(page: Page, name: string, amount: string, unit: 
   await page.getByRole('option', { name: `Create "${name}"` }).click();
   // By name, because the message about the previous ingredient may still be there.
   await expect(page.getByRole('alert').filter({ hasText: 'Created ingredient' }).filter({ hasText: name })).toBeVisible();
-  await line.getByLabel('Amount').fill(amount);
-  await line.getByRole('combobox', { name: 'Unit' }).click();
-  await page.getByRole('option', { name: unit, exact: true }).click();
+  if (amount && unit) {
+    await line.getByLabel('Amount').fill(amount);
+    await line.getByRole('combobox', { name: 'Unit' }).click();
+    await page.getByRole('option', { name: unit, exact: true }).click();
+  }
   await line.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(line).toBeHidden();
 }

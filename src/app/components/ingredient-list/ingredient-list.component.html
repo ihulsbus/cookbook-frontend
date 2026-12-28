@@ -1,21 +1,26 @@
 <section class="h-full rounded-lg border border-surface p-4">
   <h2 class="mb-4 border-b border-surface pb-3 text-xl font-medium">Ingredients</h2>
-  <ul class="flex flex-col gap-2 text-lg">
-    @for (line of ingredients(); track line.ingredient_id) {
-      <li class="flex justify-between gap-4">
-        <span>
-          {{ line.name || 'Unknown ingredient' }}
-          @if (line.optional) {
-            <span class="text-sm text-muted-color">(optional)</span>
-          }
-          @if (line.note) {
-            <span class="block text-sm text-muted-color">{{ line.note }}</span>
-          }
-        </span>
-        <span class="shrink-0">{{ line.quantity }} {{ line.unit_short_name }}</span>
-      </li>
-    } @empty {
-      <li class="text-muted-color">No ingredients yet.</li>
+  @for (section of sections(); track section.name) {
+    @if (section.name) {
+      <h3 class="mb-2 text-lg font-semibold break-words [ul+&]:mt-6">{{ section.name }}</h3>
     }
-  </ul>
+    <ul class="flex flex-col gap-2 text-lg">
+      @for (line of section.lines; track line) {
+        <li class="flex justify-between gap-4">
+          <span>
+            {{ line.name || 'Unknown ingredient' }}
+            @if (line.optional) {
+              <span class="text-sm text-muted-color">(optional)</span>
+            }
+            @if (line.note) {
+              <span class="block text-sm text-muted-color">{{ line.note }}</span>
+            }
+          </span>
+          <span class="shrink-0">{{ amountText(line, line.unit_short_name) }}</span>
+        </li>
+      }
+    </ul>
+  } @empty {
+    <p class="text-lg text-muted-color">No ingredients yet.</p>
+  }
 </section>
