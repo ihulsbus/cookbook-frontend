@@ -19,10 +19,17 @@ export interface RecipeIngredientLine {
      */
     name?: string;
     /**
-     * An exact decimal such as \"0.0025\". Parse with a decimal library, never Number().
+     * The heading this ingredient is listed under, such as \"For the topping\". Absent for none. An ingredient can be used once in every section.
+     */
+    section?: string;
+    /**
+     * An exact decimal such as \"0.0025\". Parse with a decimal library, never Number(). \"0\" means that no amount is given.
      */
     quantity: string;
-    unit_id: string;
+    /**
+     * Required unless the quantity is 0
+     */
+    unit_id?: string;
     /**
      * Read-only
      */

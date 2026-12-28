@@ -10,10 +10,17 @@
 
 
 export interface IngredientAmounts { 
-    ingredientID: string;
-    unitID: string;
     /**
-     * An exact decimal (KIT-36), e.g. \"0.0025\" - never a JSON number, to avoid float rounding. Parse with a decimal library (decimal.js, big.js), never Number().
+     * The heading this ingredient is listed under. Absent for none. An ingredient can be used once in every section.
+     */
+    section?: string;
+    ingredientID: string;
+    /**
+     * The unit of the quantity. Null when no amount is given.
+     */
+    unitID?: string | null;
+    /**
+     * An exact decimal (KIT-36), e.g. \"0.0025\" - never a JSON number, to avoid float rounding. Parse with a decimal library (decimal.js, big.js), never Number(). \"0\" means that no amount is given.
      */
     quantity: string;
     /**
