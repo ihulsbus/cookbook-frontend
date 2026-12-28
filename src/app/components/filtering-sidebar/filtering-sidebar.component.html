@@ -27,5 +27,8 @@
       <label [id]="prefix + '-tag-label'" [attr.for]="prefix + '-tag'">Tag</label>
       <p-select [inputId]="prefix + '-tag'" [ariaLabelledBy]="prefix + '-tag-label'" [options]="tags()" optionLabel="name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Any tag" [ngModel]="filter().tag" (ngModelChange)="change({ tag: $event })" />
     </div>
+    @if (loadError(); as error) {
+      <app-load-error severity="warn" [message]="error" (retry)="load()" />
+    }
   </div>
 </ng-template>

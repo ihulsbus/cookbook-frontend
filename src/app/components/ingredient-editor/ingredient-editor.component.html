@@ -69,35 +69,35 @@
 </p-table>
 
 <p-dialog closeAriaLabel="Close" [(visible)]="formVisible" [header]="original ? 'Edit ingredient' : 'Add ingredient'" [modal]="true" styleClass="w-full max-w-md m-4">
-  <div class="flex flex-col gap-4">
-    @if (unitsFailed()) {
-      <small class="text-error">The units could not be loaded.</small>
+  <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="saveLine()">
+    @if (unitsError(); as error) {
+      <app-load-error [message]="error" (retry)="loadUnits()" />
     }
     <div class="flex flex-col gap-1">
       <label id="line-ingredient-label" for="line-ingredient">Ingredient</label>
-      <app-ingredient-picker inputId="line-ingredient" labelId="line-ingredient-label" [control]="form.controls.ingredient" />
+      <app-ingredient-picker inputId="line-ingredient" labelId="line-ingredient-label" [control]="form.controls.ingredient" [appFieldError]="form.hasError('duplicate') || invalid(form.controls.ingredient) ? 'line-ingredient-error' : null" />
       @if (form.hasError('duplicate')) {
-        <small class="text-error">This ingredient is already in {{ sections().length > 1 ? 'this section' : 'the recipe' }}.</small>
+        <small id="line-ingredient-error" class="text-error">This ingredient is already in {{ sections().length > 1 ? 'this section' : 'the recipe' }}.</small>
       } @else if (invalid(form.controls.ingredient)) {
-        <small class="text-error">Choose an ingredient.</small>
+        <small id="line-ingredient-error" class="text-error">Choose an ingredient.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="line-quantity">Amount</label>
-      <p-inputnumber inputId="line-quantity" [fluid]="true" [min]="0" [max]="maxQuantity" [maxFractionDigits]="decimals" [formControl]="form.controls.quantity" />
+      <p-inputnumber inputId="line-quantity" [fluid]="true" [min]="0" [max]="maxQuantity" [maxFractionDigits]="decimals" [formControl]="form.controls.quantity" [appFieldError]="invalid(form.controls.quantity) || (form.touched && form.hasError('amountMissing')) ? 'line-quantity-error' : null" />
       @if (invalid(form.controls.quantity)) {
-        <small class="text-error">Enter an amount above 0, or leave it empty.</small>
+        <small id="line-quantity-error" class="text-error">Enter an amount above 0, or leave it empty.</small>
       } @else if (form.touched && form.hasError('amountMissing')) {
-        <small class="text-error">Enter an amount, or clear the unit.</small>
+        <small id="line-quantity-error" class="text-error">Enter an amount, or clear the unit.</small>
       } @else {
         <small class="text-muted-color">Leave empty if there is no exact amount.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label id="line-unit-label" for="line-unit">Unit</label>
-      <p-select inputId="line-unit" ariaLabelledBy="line-unit-label" appendTo="body" [options]="units()" optionLabel="full_name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Select a unit" [formControl]="form.controls.unitId" />
+      <p-select inputId="line-unit" ariaLabelledBy="line-unit-label" appendTo="body" [options]="units()" optionLabel="full_name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Select a unit" [formControl]="form.controls.unitId" [appFieldError]="form.touched && form.hasError('unitMissing') ? 'line-unit-error' : null" />
       @if (form.touched && form.hasError('unitMissing')) {
-        <small class="text-error">Choose a unit.</small>
+        <small id="line-unit-error" class="text-error">Choose a unit.</small>
       }
     </div>
     @if (sections().length > 1) {
@@ -114,7 +114,9 @@
       <p-checkbox inputId="line-optional" [binary]="true" [formControl]="form.controls.optional" />
       <label for="line-optional">Optional</label>
     </div>
-  </div>
+    <!-- Makes Enter work, because the button is outside the form. -->
+    <input type="submit" hidden>
+  </form>
   <ng-template #footer>
     <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="formVisible = false" />
     <p-button size="small" [label]="original ? 'Update' : 'Add'" [rounded]="true" (onClick)="saveLine()" />

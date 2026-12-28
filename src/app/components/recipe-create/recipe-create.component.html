@@ -16,11 +16,13 @@
     </div>
     <div class="flex flex-col gap-1">
       <label for="recipe-servings">Servings</label>
-      <p-inputnumber inputId="recipe-servings" [fluid]="true" [min]="1" [showButtons]="true" formControlName="servings" />
+      <p-inputnumber inputId="recipe-servings" [fluid]="true" [min]="1" [showButtons]="true" formControlName="servings" [appFieldError]="invalid(form.controls.servings) ? 'recipe-servings-error' : null" />
       @if (invalid(form.controls.servings)) {
-        <small class="text-error">Enter at least 1 serving.</small>
+        <small id="recipe-servings-error" class="text-error">Enter at least 1 serving.</small>
       }
     </div>
+    <!-- Makes Enter work, because the button is outside the form. -->
+    <input type="submit" hidden>
   </form>
 
   <ng-template #footer>

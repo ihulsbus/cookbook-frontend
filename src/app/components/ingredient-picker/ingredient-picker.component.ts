@@ -82,6 +82,7 @@ export class IngredientPickerComponent {
 
   protected create(name: string, force: boolean): void {
     this.similar.set(null);
+    this.messages.clear();
     this.ingredientService.createIngredient(force, { name } as Ingredient).subscribe({
       next: ingredient => {
         this.pick(ingredient);

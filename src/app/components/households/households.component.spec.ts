@@ -33,7 +33,7 @@ describe('HouseholdsComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: UserService, useValue: users },
-        { provide: MessageService, useValue: { add } },
+        { provide: MessageService, useValue: { add, clear: vi.fn() } },
         { provide: AuthService, useValue: { user: signal({ sub: 'me' }), renew } },
       ],
     });

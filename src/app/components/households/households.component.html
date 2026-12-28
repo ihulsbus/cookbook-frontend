@@ -1,13 +1,14 @@
-<p-card header="Households">
+<p-card>
+  <ng-template #title><h2>Households</h2></ng-template>
   <p class="mb-4 text-muted-color">Share recipes with everyone in a household at once. Someone who joins or leaves gets or loses access after their next login, or when their session renews in the background.</p>
 
   @if (loadError(); as error) {
-    <p-message severity="error">{{ error }}</p-message>
+    <app-load-error [message]="error" (retry)="load()" />
   } @else if (households(); as households) {
     @for (household of households; track household.id) {
       <section class="border-t border-surface py-4" [attr.aria-label]="household.name">
         <div class="flex items-center justify-between gap-4">
-          <h2 class="min-w-0 text-lg font-semibold break-words">{{ household.name }}</h2>
+          <h3 class="min-w-0 text-lg font-semibold break-words">{{ household.name }}</h3>
           @if (household.owner_id === myId()) {
             <p-button class="shrink-0" size="small" label="Delete" severity="danger" [ariaLabel]="'Delete ' + household.name" [rounded]="true" [outlined]="true" [disabled]="busy()" (onClick)="delete(household)" />
           } @else {

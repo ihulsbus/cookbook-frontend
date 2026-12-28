@@ -1,4 +1,4 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
@@ -9,6 +9,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { IngredientListComponent } from '../../components/ingredient-list/ingredient-list.component';
+import { LoadErrorComponent } from '../../components/load-error/load-error.component';
 import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
 import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
 import { RecipeShareComponent } from '../../components/recipe-share/recipe-share.component';
@@ -26,7 +27,7 @@ interface Result {
 @Component({
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.component.html',
-  imports: [ButtonModule, ChipModule, IngredientListComponent, MessageModule, RecipeDeleteComponent, RecipePhotoComponent, RecipeShareComponent, RouterLink, SkeletonModule, TagModule],
+  imports: [ButtonModule, ChipModule, IngredientListComponent, LoadErrorComponent, MessageModule, RecipeDeleteComponent, RecipePhotoComponent, RecipeShareComponent, RouterLink, SkeletonModule, TagModule],
 })
 export class RecipeDetailComponent {
   private readonly bff = inject(BffService);
@@ -39,9 +40,11 @@ export class RecipeDetailComponent {
   /** Route parameter. */
   readonly id = input.required<string>();
 
+  protected readonly attempt = signal(0);
+  private readonly request = computed(() => ({ id: this.id(), attempt: this.attempt() }));
   protected readonly result = toSignal(
-    toObservable(this.id).pipe(
-      switchMap((id): Observable<Result> =>
+    toObservable(this.request).pipe(
+      switchMap(({ id }): Observable<Result> =>
         this.bff.getFullRecipe(id).pipe(
           map(recipe => ({ recipe })),
           catchError(error => of({ error: apiErrorMessage(error, 'The recipe could not be loaded.') })),

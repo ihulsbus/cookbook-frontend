@@ -8,7 +8,7 @@ import { IngredientPickerComponent, PickedIngredient } from './ingredient-picker
 
 describe('IngredientPickerComponent', () => {
   const service = { suggestIngredient: vi.fn(), createIngredient: vi.fn() };
-  const messages = { add: vi.fn() };
+  const messages = { add: vi.fn(), clear: vi.fn() };
   const tomato = { id: 'i1', name: 'Tomato' };
   const creating = (newName: string) => ({ id: null, name: `Create "${newName}"`, newName });
   const refuse = (error: string) => throwError(() => new HttpErrorResponse({ status: 409, error: { error, candidates: [tomato] } }));

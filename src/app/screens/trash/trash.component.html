@@ -3,7 +3,7 @@
   <p class="mt-1 mb-4 text-muted-color">Deleted recipes stay here for 30 days. After that they are gone for good.</p>
 
   @if (loadError(); as error) {
-    <p-message severity="error">{{ error }}</p-message>
+    <app-load-error [message]="error" (retry)="load()" />
   } @else if (recipes(); as recipes) {
     <ul>
       @for (recipe of recipes; track recipe.id) {

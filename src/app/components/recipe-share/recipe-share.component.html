@@ -11,7 +11,7 @@
 
   <h2 class="mt-4 mb-2 font-semibold">Shared with</h2>
   @if (loadError(); as error) {
-    <p-message severity="error">{{ error }}</p-message>
+    <app-load-error [message]="error" (retry)="load()" />
   } @else if (shares(); as shares) {
     <ul>
       @for (share of shares; track key(share)) {
@@ -39,7 +39,7 @@
           <label id="share-household-label" for="share-household">Household</label>
           <p-select inputId="share-household" name="household" ariaLabelledBy="share-household-label" [options]="households" optionLabel="name" optionValue="id" appendTo="body" placeholder="Select a household" emptyMessage="You have no households. Create one in your profile." [(ngModel)]="householdId" (ngModelChange)="addError.set('')" />
         } @else {
-          <p-message severity="error">Your households could not be loaded.</p-message>
+          <app-load-error message="Your households could not be loaded." (retry)="loadHouseholds()" />
         }
         <small id="share-error" class="text-error" aria-live="polite">{{ addError() }}</small>
       </div>

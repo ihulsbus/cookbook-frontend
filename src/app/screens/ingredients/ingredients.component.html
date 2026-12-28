@@ -4,6 +4,7 @@
     <a routerLink="/app/ingredients/units" class="inline-flex min-h-11 items-center underline">Units</a>
   </div>
 
+  <p role="status" class="sr-only">{{ found() }}</p>
   @if (ingredients(); as page) {
     <p-table [value]="page" dataKey="id" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="goTo($event)" [paginator]="true" [first]="first()" [rows]="rows()" [totalRecords]="total()" [rowsPerPageOptions]="[10, 25, 50]" [(selection)]="selected" [loading]="loading()">
       <ng-template #caption>
@@ -52,7 +53,13 @@
         </tr>
       </ng-template>
       <ng-template #emptymessage>
-        <tr><td colspan="5" class="text-muted-color">{{ loadFailed() ? 'The ingredients could not be loaded.' : 'No ingredients found.' }}</td></tr>
+        <tr><td colspan="5" class="text-muted-color">
+          @if (loadError(); as error) {
+            <app-load-error [message]="error" (retry)="load()" />
+          } @else {
+            No ingredients found.
+          }
+        </td></tr>
       </ng-template>
     </p-table>
   } @else {
@@ -61,10 +68,10 @@
 </div>
 
 <p-dialog closeAriaLabel="Close" [visible]="editing !== null" (visibleChange)="editing = null" header="Edit ingredient" [modal]="true" styleClass="w-full max-w-md m-4">
-  <div class="flex flex-col gap-4">
+  <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="editing && save(editing)">
     <div class="flex flex-col gap-1">
       <label for="edit-name">Name</label>
-      <input pInputText id="edit-name" type="text" [formControl]="form.controls.name" aria-describedby="edit-name-error">
+      <input pInputText id="edit-name" type="text" [formControl]="form.controls.name" [appFieldError]="invalid(form.controls.name) ? 'edit-name-error' : null">
       @if (invalid(form.controls.name)) {
         <small id="edit-name-error" class="text-error">Name is required.</small>
       }
@@ -72,19 +79,21 @@
     <p class="text-sm text-muted-color">The values below are used to convert between weight, volume and pieces. Leave them empty when unknown.</p>
     <div class="flex flex-col gap-1">
       <label for="edit-density">Density (grams per milliliter)</label>
-      <p-inputnumber inputId="edit-density" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="4" [formControl]="form.controls.density" />
+      <p-inputnumber inputId="edit-density" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="4" [formControl]="form.controls.density" [appFieldError]="invalid(form.controls.density) ? 'edit-density-error' : null" />
       @if (invalid(form.controls.density)) {
-        <small class="text-error">Enter a number above 0, or leave it empty.</small>
+        <small id="edit-density-error" class="text-error">Enter a number above 0, or leave it empty.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="edit-piece">Weight per piece (grams)</label>
-      <p-inputnumber inputId="edit-piece" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="4" [formControl]="form.controls.gramsPerPiece" />
+      <p-inputnumber inputId="edit-piece" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="4" [formControl]="form.controls.gramsPerPiece" [appFieldError]="invalid(form.controls.gramsPerPiece) ? 'edit-piece-error' : null" />
       @if (invalid(form.controls.gramsPerPiece)) {
-        <small class="text-error">Enter a number above 0, or leave it empty.</small>
+        <small id="edit-piece-error" class="text-error">Enter a number above 0, or leave it empty.</small>
       }
     </div>
-  </div>
+    <!-- Makes Enter work, because the button is outside the form. -->
+    <input type="submit" hidden>
+  </form>
   <ng-template #footer>
     <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="editing = null" />
     <p-button label="Save" [rounded]="true" [loading]="saving()" (onClick)="editing && save(editing)" />

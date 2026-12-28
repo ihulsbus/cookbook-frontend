@@ -10,7 +10,7 @@ import { TrashComponent } from './trash.component';
 describe('TrashComponent', () => {
   const recipeService = { getAllRecipes: vi.fn() };
   const trash = { restore: vi.fn() };
-  const messages = { add: vi.fn() };
+  const messages = { add: vi.fn(), clear: vi.fn() };
   const inHours = (hours: number) => new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
 
   beforeEach(() => {

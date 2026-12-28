@@ -53,7 +53,7 @@ export class RecipeDeleteComponent {
       },
       error: error => {
         this.deleting.set(false);
-        this.messages.add({ severity: 'error', summary: 'Not deleted', detail: apiErrorMessage(error, 'The recipe could not be deleted.'), life: 8000 });
+        this.messages.add({ severity: 'error', summary: 'Not deleted', detail: apiErrorMessage(error, 'The recipe could not be deleted.') });
       },
     });
   }
@@ -69,7 +69,7 @@ export class RecipeDeleteComponent {
       },
       error: error => {
         this.messages.clear();
-        this.messages.add({ severity: 'error', summary: 'Not restored', detail: apiErrorMessage(error, 'The recipe could not be restored. Try again from the trash.'), life: 8000 });
+        this.messages.add({ severity: 'error', summary: 'Not restored', detail: apiErrorMessage(error, 'The recipe could not be restored. Try again from the trash.') });
       },
     });
   }

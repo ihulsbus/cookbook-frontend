@@ -11,7 +11,7 @@
     }
   </div>
   @if (error()) {
-    <p-message severity="error">{{ error() }}</p-message>
+    <app-load-error [message]="error()" (retry)="attempt.set(attempt() + 1)" />
   } @else {
     <section aria-labelledby="latest">
       <h2 id="latest" class="mb-4 text-2xl font-semibold">Latest recipes</h2>

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -13,9 +13,13 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { catchError, debounceTime, forkJoin, map, of, Subject, switchMap } from 'rxjs';
 import { CreateIngredientComponent } from '../../components/create-ingredient/create-ingredient.component';
+import { LoadErrorComponent } from '../../components/load-error/load-error.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { Ingredient, IngredientService, PaginatedIngredientResponse } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
+import { countText } from '../../lib/count-text';
+import { FieldErrorDirective } from '../../lib/field-error.directive';
+import { FirstErrorService } from '../../lib/first-error.service';
 import { notBlank } from '../../lib/form-validators';
 import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
@@ -27,11 +31,12 @@ const MAX_FACTOR = 999_999;
 @Component({
   selector: 'app-ingredients',
   templateUrl: './ingredients.component.html',
-  imports: [ButtonModule, CreateIngredientComponent, DialogModule, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SkeletonModule, TableModule],
+  imports: [ButtonModule, CreateIngredientComponent, DialogModule, FieldErrorDirective, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SkeletonModule, TableModule],
 })
 export class IngredientsComponent {
   private readonly ingredientService = inject(IngredientService);
   private readonly messages = inject(MessageService);
+  private readonly firstError = inject(FirstErrorService);
 
   protected readonly isAdmin = inject(AuthService).isAdmin;
 
@@ -39,7 +44,9 @@ export class IngredientsComponent {
   protected readonly ingredients = signal<Ingredient[] | undefined>(undefined);
   protected readonly total = signal(0);
   protected readonly loading = signal(true);
-  protected readonly loadFailed = signal(false);
+  protected readonly loadError = signal('');
+  /** Read out after a search. */
+  protected readonly found = computed(() => (this.loading() || this.loadError() ? '' : countText(this.total(), 'ingredient')));
   protected readonly first = signal(0);
   protected readonly rows = signal(25);
   protected readonly searchText = new Subject<string>();
@@ -70,7 +77,7 @@ export class IngredientsComponent {
         switchMap(() =>
           this.ingredientService.getAllIngredient(this.first() / this.rows() + 1, this.rows(), undefined, this.query || undefined).pipe(
             catchError(error => {
-              this.messages.add({ severity: 'error', summary: 'Error', detail: apiErrorMessage(error, 'The ingredients could not be loaded') });
+              this.loadError.set(apiErrorMessage(error, 'The ingredients could not be loaded.'));
               return of(null);
             }),
           ),
@@ -83,6 +90,7 @@ export class IngredientsComponent {
 
   protected load(): void {
     this.loading.set(true);
+    this.loadError.set('');
     this.requests.next();
   }
 
@@ -95,7 +103,6 @@ export class IngredientsComponent {
       return;
     }
     this.loading.set(false);
-    this.loadFailed.set(!page);
     this.ingredients.set(ingredients);
     this.total.set(page?.pagination?.total ?? 0);
   }
@@ -124,12 +131,17 @@ export class IngredientsComponent {
   }
 
   protected save({ id }: Ingredient): void {
+    if (this.saving()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.firstError.focus();
       return;
     }
     const { name, density, gramsPerPiece } = this.form.getRawValue();
     this.saving.set(true);
+    this.messages.clear();
     this.ingredientService.updateIngredient(id, { id, name: name.trim(), density_g_per_ml: toText(density), grams_per_piece: toText(gramsPerPiece) }).subscribe({
       next: ingredient => {
         this.saving.set(false);
@@ -139,7 +151,7 @@ export class IngredientsComponent {
       },
       error: error => {
         this.saving.set(false);
-        this.messages.add({ severity: 'error', summary: 'Not saved', detail: apiErrorMessage(error, 'The ingredient could not be saved.'), life: 8000 });
+        this.messages.add({ severity: 'error', summary: 'Not saved', detail: apiErrorMessage(error, 'The ingredient could not be saved.') });
       },
     });
   }
@@ -153,6 +165,7 @@ export class IngredientsComponent {
     );
     this.deleting = [];
     this.selected = [];
+    this.messages.clear();
 
     // Reload only once every deletion is done.
     forkJoin(deletions).subscribe(results => {
@@ -161,7 +174,7 @@ export class IngredientsComponent {
         this.messages.add({ severity: 'success', summary: 'Deleted', detail: `${results.length - failures.length} ingredient(s)` });
       }
       for (const detail of failures) {
-        this.messages.add({ severity: 'error', summary: 'Not deleted', detail, life: 8000 });
+        this.messages.add({ severity: 'error', summary: 'Not deleted', detail });
       }
       this.load();
     });

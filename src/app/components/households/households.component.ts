@@ -5,10 +5,10 @@ import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { InputTextModule } from 'primeng/inputtext';
-import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { Observable } from 'rxjs';
+import { LoadErrorComponent } from '../load-error/load-error.component';
 import { apiErrorMessage, isNotFound } from '../../lib/api-error';
 import { Household, UserService, UserSummary } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
@@ -18,7 +18,7 @@ import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 @Component({
   selector: 'app-households',
   templateUrl: './households.component.html',
-  imports: [ButtonModule, CardModule, ConfirmDialogModule, InputTextModule, MessageModule, ReactiveFormsModule, ReturnFocusDirective, SkeletonModule, TagModule],
+  imports: [ButtonModule, CardModule, ConfirmDialogModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, SkeletonModule, TagModule],
   providers: [ConfirmationService],
 })
 export class HouseholdsComponent {
@@ -35,6 +35,11 @@ export class HouseholdsComponent {
   protected readonly name = new FormControl('', { nonNullable: true });
 
   constructor() {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loadError.set('');
     this.users.getMyHouseholds().subscribe({
       next: households => this.households.set(households),
       error: error => this.loadError.set(apiErrorMessage(error, 'Your households could not be loaded.')),
@@ -102,6 +107,7 @@ export class HouseholdsComponent {
 
   private send<T>(request: Observable<T>, failure: string, done: (result: T) => void, notFound?: string): void {
     this.busy.set(true);
+    this.messages.clear();
     request.subscribe({
       next: result => {
         this.busy.set(false);
@@ -110,7 +116,7 @@ export class HouseholdsComponent {
       error: error => {
         this.busy.set(false);
         const detail = notFound && isNotFound(error) ? notFound : apiErrorMessage(error, failure);
-        this.messages.add({ severity: 'error', summary: 'Not saved', detail, life: 8000 });
+        this.messages.add({ severity: 'error', summary: 'Not saved', detail });
       },
     });
   }

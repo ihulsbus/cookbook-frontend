@@ -1,17 +1,19 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MessageModule } from 'primeng/message';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs';
+import { catchError, map, Observable, of, scan, startWith, switchMap } from 'rxjs';
 import { FilteringSidebarComponent, RecipeFilter } from '../../components/filtering-sidebar/filtering-sidebar.component';
+import { LoadErrorComponent } from '../../components/load-error/load-error.component';
 import { RecipeCreateComponent } from '../../components/recipe-create/recipe-create.component';
 import { RecipesGridComponent } from '../../components/recipe-grid/recipe-grid.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService, RecipeCardPage } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
+import { countText } from '../../lib/count-text';
 
 const PAGE_SIZE = 24;
 
@@ -25,13 +27,14 @@ type Scope = (typeof SCOPES)[number]['value'];
 interface Result {
   page?: RecipeCardPage;
   error?: string;
+  loading?: boolean;
 }
 
 /** Browses recipes. The scope, filter and page live in the URL, so a reload or the back button keeps them. */
 @Component({
   selector: 'app-recipe-browser',
   templateUrl: './recipe-browser.component.html',
-  imports: [FilteringSidebarComponent, FormsModule, MessageModule, PaginatorModule, RecipeCreateComponent, RecipesGridComponent, SelectButtonModule],
+  imports: [FilteringSidebarComponent, FormsModule, LoadErrorComponent, MessageModule, PaginatorModule, RecipeCreateComponent, RecipesGridComponent, SelectButtonModule],
 })
 export class RecipeBrowserComponent {
   private readonly bff = inject(BffService);
@@ -49,19 +52,28 @@ export class RecipeBrowserComponent {
   protected readonly pageSize = PAGE_SIZE;
   protected readonly filter = computed<RecipeFilter>(() => ({ q: this.q(), category: this.category(), tag: this.tag() }));
 
-  private readonly query = computed(() => ({ ...this.filter(), scope: this.scope(), page: this.page(), memberships: this.memberships() }));
+  protected readonly attempt = signal(0);
+
+  private readonly query = computed(() => ({ ...this.filter(), scope: this.scope(), page: this.page(), memberships: this.memberships(), attempt: this.attempt() }));
   protected readonly result = toSignal(
     toObservable(this.query).pipe(
       switchMap(({ scope, page, q, category, tag }): Observable<Result> =>
         this.bff.browseRecipeCards(page, PAGE_SIZE, scope, q, category, tag).pipe(
           map(page => ({ page })),
           catchError(error => of({ error: apiErrorMessage(error, 'The recipes could not be loaded.') })),
-          startWith({}),
+          startWith({ loading: true }),
         ),
       ),
+      // The old recipes stay while loading, so that the page does not flicker.
+      scan((shown, next) => (next.loading ? { page: shown.page, loading: true } : next)),
     ),
     { initialValue: {} as Result },
   );
+  /** Read out after a search. */
+  protected readonly found = computed(() => {
+    const { page, loading } = this.result();
+    return page && !loading ? countText(page.pagination?.total ?? 0, 'recipe') : '';
+  });
 
   protected applyScope(scope: Scope): void {
     this.router.navigate(['/app/recipes'], { queryParams: { scope: scope === 'all' ? null : scope, page: null }, queryParamsHandling: 'merge' });

@@ -10,26 +10,6 @@ desktop and a simulated phone). The second check confirmed all 22 points, correc
 
 ### Medium
 
-- [ ] **8. Closing New recipe throws away what was typed**, without a question. This matters most for a description, which can be
-  2,000 characters. Fix: keep the text until the next time, or ask as the edit page does. _Modality._
-- [ ] **9. Messages cover the buttons on phones, and errors are gone too soon.** On the edit page a message lies over Cancel and Save.
-  Errors without a time of their own, such as "Create failed", disappear after 3 seconds. Fix: show messages above the tab bar, and
-  keep errors until they are closed. _Feedback._
-- [ ] **10. There is no way to try again when loading fails.** Home and the edit page only show an error, and the edit page has no way back
-  to the recipe either. A recipe only has Back. From the code, the other pages have the same problem. Fix: add Try again. _Writing:
-  say how to fix an error._
-- [ ] **11. Searching recipes makes the page flicker.** At every pause in typing, all recipes are replaced by grey blocks until the
-  answer arrives. Fix: keep the old results, slightly dimmed, as the ingredients table does. `recipe-browser.component.ts`,
-  `startWith({})`. _Loading._
-- [ ] **12. Creating an ingredient shows no progress, and a second click sends it again.** The button stays active while waiting. Fix:
-  the loading state that other buttons have. `create-ingredient.component.html`. _Feedback._
-- [ ] **13. Enter does not save** in New ingredient, Edit ingredient, Add ingredient and Edit unit. It does work for a new section. Fix:
-  use a form, as in `recipe-create`. _Keyboards._
-- [ ] **14. After a failed save, the keyboard stays on Save.** The page scrolls to the first error, but the focus does not move there. The
-  errors of Servings, Cuisine and Difficulty are also not linked to their fields, so a screen reader does not read them there. Fix: focus
-  the first wrong field, and add `aria-invalid` and `aria-describedby` as for Name. _Entering data, VoiceOver._
-- [ ] **15. Screen readers get too little guidance.** The profile and start page have no headings, and nothing announces new
-  search results. Not tried with a real screen reader. _VoiceOver._
 - [ ] **16. Search is hidden on phones** behind the Filters button on the recipes page. From the second review, left as it is for now.
   _Searching._
 
@@ -61,7 +41,8 @@ desktop and a simulated phone). The second check confirmed all 22 points, correc
 
 ### Fixed
 
-The seven most severe points, fixed on 2026-12-28. `e2e/tests/keyboard.spec.ts` checks all of them.
+The points of high and medium severity, except 16, fixed on 2026-12-28. `e2e/tests/keyboard.spec.ts` checks 1 to 7, and
+`e2e/tests/forms.spec.ts` the others.
 
 - [x] **1. Escape could take up to 4 seconds to close a dialog.** `CookbookComponent` now listens for the key as well, so Angular updates
   the page at once.
@@ -75,6 +56,21 @@ The seven most severe points, fixed on 2026-12-28. `e2e/tests/keyboard.spec.ts` 
 - [x] **6. Text at 200% ran off the screen on phones.** Select buttons and the rows in the Share dialog now wrap. Checked at 320 and
   390 px on the start, recipes, recipe, edit, ingredients and profile pages. A wide ingredients table still scrolls inside its own box.
 - [x] **7. Page Down and the space bar did not scroll a page that was just opened.** `main` gets the focus when the page changes.
+
+- [x] **8. Closing New recipe threw away what was typed.** The text stays until the recipe is created or the app is reloaded, also after
+  Cancel.
+- [x] **9. Messages covered the buttons, and errors were gone too soon.** All messages are now at the bottom of the page, above the tab bar
+  on a phone. On a computer they covered Save as well. Errors stay until they are closed or the user tries again.
+  `app-message.service.ts`.
+- [x] **10. There was no way to try again when loading failed.** Every page and list now has Try again, and the edit page a way back to the
+  recipe. `load-error.component.ts`, `catalog.ts`.
+- [x] **11. Searching recipes made the page flicker.** The old recipes stay, dimmed, until the answer arrives.
+- [x] **12. Creating an ingredient showed no progress, and a second click sent it again.** The button shows it, and it is sent only once.
+- [x] **13. Enter did not save** in New ingredient, Edit ingredient, Add ingredient and Edit unit. It does now, and in New recipe too.
+- [x] **14. After a failed save, the keyboard stayed on Save.** The focus goes to the first wrong field, in dialogs as well, and errors are
+  linked to their fields. `field-error.directive.ts`, `first-error.service.ts`.
+- [x] **15. Screen readers got too little guidance.** The profile and start page have headings, and the number of recipes or ingredients
+  found is announced. Still not tried with a real screen reader.
 
 ### What already works well
 

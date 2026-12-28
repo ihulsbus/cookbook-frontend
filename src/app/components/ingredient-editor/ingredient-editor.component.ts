@@ -1,5 +1,5 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { afterNextRender, Component, computed, ElementRef, inject, Injector, linkedSignal, model, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, linkedSignal, model } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -9,10 +9,13 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
+import { LoadErrorComponent } from '../load-error/load-error.component';
 import { RecipeIngredientLine, Unit, UnitService } from '../../lib/api-client';
+import { Catalog } from '../../lib/catalog';
+import { FieldErrorDirective } from '../../lib/field-error.directive';
+import { FirstErrorService } from '../../lib/first-error.service';
 import { notBlank } from '../../lib/form-validators';
 import { amountText, groupBySection, sectionOf } from '../../lib/ingredient-sections';
-import { fetchAllPages } from '../../lib/pagination';
 import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 import { IngredientPickerComponent, PickedIngredient } from '../ingredient-picker/ingredient-picker.component';
 
@@ -31,11 +34,12 @@ type Row = Heading | RecipeIngredientLine;
 @Component({
   selector: 'app-ingredient-editor',
   templateUrl: './ingredient-editor.component.html',
-  imports: [ButtonModule, CheckboxModule, DialogModule, DragDropModule, IngredientPickerComponent, InputNumberModule, InputTextModule, ReactiveFormsModule, ReturnFocusDirective, SelectModule, TableModule],
+  imports: [ButtonModule, CheckboxModule, DialogModule, DragDropModule, FieldErrorDirective, IngredientPickerComponent, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, SelectModule, TableModule],
 })
 export class IngredientEditorComponent {
   private readonly unitService = inject(UnitService);
   private readonly messages = inject(MessageService);
+  private readonly firstError = inject(FirstErrorService);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -51,8 +55,9 @@ export class IngredientEditorComponent {
     groupBySection(this.ingredients(), this.sections()).flatMap<Row>(({ name, lines }) => (name ? [{ heading: name }, ...lines] : lines)),
   );
 
-  protected readonly units = signal<Unit[]>([]);
-  protected readonly unitsFailed = signal(false);
+  protected readonly unitCatalog = new Catalog<Unit>('units', (page, limit) => this.unitService.getAllUnits(page, limit), inject(DestroyRef));
+  protected readonly units = this.unitCatalog.items;
+  protected readonly unitsError = computed(() => Catalog.error([this.unitCatalog]));
 
   /** The line being edited, or null for a new one. */
   protected original: RecipeIngredientLine | null = null;
@@ -78,11 +83,8 @@ export class IngredientEditorComponent {
   /** Lines waiting for the user to confirm their removal. */
   protected removing: RecipeIngredientLine[] = [];
 
-  constructor() {
-    fetchAllPages<Unit>((page, limit) => this.unitService.getAllUnits(page, limit)).subscribe({
-      next: units => this.units.set(units),
-      error: () => this.unitsFailed.set(true),
-    });
+  protected loadUnits(): void {
+    Catalog.retry([this.unitCatalog]);
   }
 
   protected openForm(line: RecipeIngredientLine | null): void {
@@ -124,6 +126,7 @@ export class IngredientEditorComponent {
     const { ingredient, quantity, unitId, section, note, optional } = this.form.getRawValue();
     if (this.form.invalid || !ingredient) {
       this.form.markAllAsTouched();
+      this.firstError.focus();
       return;
     }
     const original = this.original;
@@ -219,6 +222,7 @@ export class IngredientEditorComponent {
   protected saveSection(): void {
     if (this.sectionName.invalid) {
       this.sectionName.markAsTouched();
+      this.firstError.focus();
       return;
     }
     const original = this.originalSection;

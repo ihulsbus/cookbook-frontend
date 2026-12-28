@@ -7,6 +7,7 @@ import { providePrimeNG } from 'primeng/config';
 import { environment as env } from '../environments/environment';
 import { routes } from './app.routes';
 import { BASE_PATH } from './lib/api-client';
+import { AppMessageService } from './lib/app-message.service';
 import { AuthService } from './lib/auth/auth.service';
 import { LoginStorage } from './lib/auth/login-storage';
 import { sessionInterceptor } from './lib/auth/session.interceptor';
@@ -27,7 +28,7 @@ export const appConfig: ApplicationConfig = {
     // Adds the access token, but only to requests that match secureRoutes.
     provideHttpClient(withInterceptors([sessionInterceptor, authInterceptor()])),
     // Shown by the toast in CookbookComponent.
-    MessageService,
+    { provide: MessageService, useClass: AppMessageService },
     { provide: ErrorHandler, useClass: UnhandledErrorHandler },
     providePrimeNG({
       ripple: true,

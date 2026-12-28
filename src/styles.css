@@ -133,6 +133,11 @@
     background: var(--p-togglebutton-background);
   }
 
+  /* Above the tab bar, whatever its height. The top of the page has buttons such as Save. */
+  .p-toast {
+    position: absolute !important;
+  }
+
   /* A touch screen keeps the hover color after a tap, as if the button is still pressed. */
   @media (hover: none) {
     .p-button {
