@@ -25,13 +25,13 @@ describe('appConfig', () => {
     const http = TestBed.inject(HttpClient);
     const server = TestBed.inject(HttpTestingController);
     const config = TestBed.inject(ConfigurationService).getAllConfigurations()[0];
-    sessionStorage.setItem(config.configId!, JSON.stringify({ authzData: 'token', authnResult: { id_token: 'id' }, access_token_expires_at: Date.now() + 60_000 }));
+    localStorage.setItem(config.configId!, JSON.stringify({ authzData: 'token', authnResult: { id_token: 'id' }, access_token_expires_at: Date.now() + 60_000 }));
 
     http.get(`${env.backend}/api/v2/bff/recipes`).subscribe();
     http.get('https://elsewhere.example/').subscribe();
 
     expect(server.expectOne(`${env.backend}/api/v2/bff/recipes`).request.headers.get('Authorization')).toBe('Bearer token');
     expect(server.expectOne('https://elsewhere.example/').request.headers.has('Authorization')).toBe(false);
-    sessionStorage.clear();
+    localStorage.clear();
   });
 });

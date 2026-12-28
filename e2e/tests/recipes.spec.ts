@@ -9,6 +9,18 @@ test('logs in, and shows nothing to visitors who have not', async ({ browser, pa
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Alice');
 });
 
+test('shares the login between tabs, and so does logging out', async ({ browser }) => {
+  const { page } = await logIn(browser, 'alice');
+  const other = await page.context().newPage();
+  await other.goto('/app/recipes');
+  await expect(other.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(other).toHaveURL('/app/recipes');
+
+  await page.getByRole('button', { name: 'User menu' }).click();
+  await page.getByRole('menuitem', { name: 'Logout' }).click();
+  await expect(other.getByRole('button', { name: 'Login' })).toBeVisible();
+});
+
 test('creates a recipe with ingredients and instructions', async ({ browser }) => {
   const { page } = await logIn(browser, 'alice');
   const recipe = unique('Tomato soup');

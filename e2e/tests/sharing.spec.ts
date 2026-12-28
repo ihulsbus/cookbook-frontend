@@ -69,6 +69,7 @@ test('lets everyone view a recipe', async ({ browser }) => {
 
 test('shares a recipe with a household', async ({ browser }) => {
   const alice = await logIn(browser, 'alice');
+  const bob = await logIn(browser, 'bob');
   const { page } = alice;
   const household = unique('The Smiths');
   const name = unique('Family pie');
@@ -93,8 +94,11 @@ test('shares a recipe with a household', async ({ browser }) => {
   await dialog.getByRole('button', { name: /Add$/ }).click();
   await expect(dialog.getByRole('listitem').filter({ hasText: household })).toBeVisible();
 
-  // Bob joined before this login, so his token has the household.
-  const bob = await logIn(browser, 'bob');
+  // Bob was logged in all along, and sees the recipe once he comes back to the app.
+  await expect(async () => {
+    await bob.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(bob.page.getByRole('link', { name })).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 25_000 });
   await openOnceShared(bob.page, id, name);
   await bob.page.goto('/app/profile');
   await bob.page.getByRole('button', { name: `Leave ${household}` }).click();

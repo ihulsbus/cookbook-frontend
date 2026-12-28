@@ -1,12 +1,14 @@
-import { ApplicationConfig, ErrorHandler, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, TitleStrategy, withComponentInputBinding, withRouterConfig } from '@angular/router';
-import { authInterceptor, LogLevel, provideAuth, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
+import { AbstractSecurityStorage, authInterceptor, LogLevel, provideAuth } from 'angular-auth-oidc-client';
 import { MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
 import { environment as env } from '../environments/environment';
 import { routes } from './app.routes';
 import { BASE_PATH } from './lib/api-client';
+import { AuthService } from './lib/auth/auth.service';
+import { LoginStorage } from './lib/auth/login-storage';
 import { sessionInterceptor } from './lib/auth/session.interceptor';
 import { PageTitleStrategy } from './lib/page-title';
 import { UnhandledErrorHandler } from './lib/unhandled-error-handler';
@@ -42,8 +44,6 @@ export const appConfig: ApplicationConfig = {
         },
       },
     }),
-    // The check runs before the first navigation, so the guard has an answer
-    // and the login callback is handled before the router rewrites its URL.
     provideAuth({
       config: {
         authority: env.oidc.domain,
@@ -60,10 +60,23 @@ export const appConfig: ApplicationConfig = {
         silentRenew: true,
         useRefreshToken: true,
         renewTimeBeforeTokenExpiresInSeconds: 60,
+        // Tabs share the login, so only one may renew it at a time.
+        // Also, without the lock, a renewal that takes over 4 seconds is cancelled and repeated with
+        // a refresh token that Authentik has already replaced, which logs the user out.
+        useRefreshTokenLock: true,
+        // How long a renewal may wait for the network to come back before the user is logged out.
+        silentRenewTimeoutInSeconds: 3600,
+        // The ID token has the same claims as the user info, and renewing keeps the groups current.
+        autoUserInfo: false,
+        renewUserInfoAfterTokenRenew: true,
         ignoreNonceAfterRefresh: true,
         logLevel: LogLevel.Warn,
       },
-    }, withAppInitializerAuthCheck()),
+    }),
+    { provide: AbstractSecurityStorage, useExisting: LoginStorage },
+    // Runs before the first navigation, so the guard has an answer
+    // and the login callback is handled before the router rewrites its URL.
+    provideAppInitializer(() => inject(AuthService).start()),
     { provide: BASE_PATH, useValue: `${env.backend}/api/v2` },
   ],
 };

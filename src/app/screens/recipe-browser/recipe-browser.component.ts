@@ -11,6 +11,7 @@ import { RecipeCreateComponent } from '../../components/recipe-create/recipe-cre
 import { RecipesGridComponent } from '../../components/recipe-grid/recipe-grid.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService, RecipeCardPage } from '../../lib/api-client';
+import { AuthService } from '../../lib/auth/auth.service';
 
 const PAGE_SIZE = 24;
 
@@ -34,6 +35,7 @@ interface Result {
 })
 export class RecipeBrowserComponent {
   private readonly bff = inject(BffService);
+  private readonly memberships = inject(AuthService).memberships;
   private readonly router = inject(Router);
 
   // Query parameters
@@ -47,7 +49,7 @@ export class RecipeBrowserComponent {
   protected readonly pageSize = PAGE_SIZE;
   protected readonly filter = computed<RecipeFilter>(() => ({ q: this.q(), category: this.category(), tag: this.tag() }));
 
-  private readonly query = computed(() => ({ ...this.filter(), scope: this.scope(), page: this.page() }));
+  private readonly query = computed(() => ({ ...this.filter(), scope: this.scope(), page: this.page(), memberships: this.memberships() }));
   protected readonly result = toSignal(
     toObservable(this.query).pipe(
       switchMap(({ scope, page, q, category, tag }): Observable<Result> =>

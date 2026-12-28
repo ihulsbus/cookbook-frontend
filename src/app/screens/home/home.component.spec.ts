@@ -12,11 +12,12 @@ describe('HomeComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: AuthService, useValue: { user: signal(null) } },
+        { provide: AuthService, useValue: { user: signal(null), memberships: signal('') } },
         { provide: BffService, useValue: { browseRecipeCards: () => of({ data }) } },
       ],
     });
     const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
     fixture.detectChanges();
     return [...(fixture.nativeElement as HTMLElement).querySelectorAll('a[aria-label]')].map(link => link.getAttribute('href') ?? '');
   }

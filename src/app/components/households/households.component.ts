@@ -23,10 +23,10 @@ import { AuthService } from '../../lib/auth/auth.service';
 export class HouseholdsComponent {
   private readonly confirmation = inject(ConfirmationService);
   private readonly messages = inject(MessageService);
-  private readonly user = inject(AuthService).user;
+  private readonly auth = inject(AuthService);
   private readonly users = inject(UserService);
 
-  protected readonly myId = computed(() => this.user()?.sub);
+  protected readonly myId = computed(() => this.auth.user()?.sub);
   /** Undefined while loading. */
   protected readonly households = signal<Household[] | undefined>(undefined);
   protected readonly loadError = signal('');
@@ -48,6 +48,7 @@ export class HouseholdsComponent {
     this.send(this.users.createHousehold({ name }), 'The household could not be created.', household => {
       this.households.update((households = []) => [...households, household]);
       this.name.reset();
+      this.auth.renew();
     });
   }
 
@@ -118,6 +119,7 @@ export class HouseholdsComponent {
   }
 
   private drop(id: string): void {
+    this.auth.renew();
     this.households.update(households => households?.filter(household => household.id !== id));
   }
 }
