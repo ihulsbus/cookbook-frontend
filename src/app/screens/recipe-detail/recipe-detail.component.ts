@@ -1,5 +1,6 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, effect, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ChipModule } from 'primeng/chip';
@@ -9,10 +10,12 @@ import { TagModule } from 'primeng/tag';
 import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { IngredientListComponent } from '../../components/ingredient-list/ingredient-list.component';
 import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
+import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
 import { RecipeShareComponent } from '../../components/recipe-share/recipe-share.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService, FullRecipe } from '../../lib/api-client';
-import { ImageFallbackDirective } from '../../lib/image-fallback.directive';
+import { difficultyName } from '../../lib/difficulty';
+import { pageTitle } from '../../lib/page-title';
 
 interface Result {
   recipe?: FullRecipe;
@@ -22,10 +25,13 @@ interface Result {
 @Component({
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.component.html',
-  imports: [ButtonModule, ChipModule, ImageFallbackDirective, IngredientListComponent, MessageModule, RecipeDeleteComponent, RecipeShareComponent, RouterLink, SkeletonModule, TagModule],
+  imports: [ButtonModule, ChipModule, IngredientListComponent, MessageModule, RecipeDeleteComponent, RecipePhotoComponent, RecipeShareComponent, RouterLink, SkeletonModule, TagModule],
 })
 export class RecipeDetailComponent {
   private readonly bff = inject(BffService);
+  private readonly title = inject(Title);
+
+  protected readonly difficultyName = difficultyName;
 
   /** Route parameter. */
   readonly id = input.required<string>();
@@ -42,4 +48,13 @@ export class RecipeDetailComponent {
     ),
     { initialValue: {} as Result },
   );
+
+  constructor() {
+    effect(() => {
+      const recipe = this.result().recipe;
+      if (recipe) {
+        this.title.setTitle(pageTitle(recipe.name));
+      }
+    });
+  }
 }

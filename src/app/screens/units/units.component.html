@@ -22,7 +22,7 @@
           <td>{{ dimension(unit.dimension)?.label }}</td>
           <td>{{ unit.to_base }} {{ dimension(unit.dimension)?.base }}</td>
           @if (isAdmin()) {
-            <td class="text-right">
+            <td class="row-actions text-right">
               <p-button size="small" icon="pi pi-pencil" [ariaLabel]="'Edit ' + unit.full_name" [rounded]="true" [outlined]="true" (onClick)="edit(unit)" />
             </td>
           }
@@ -37,20 +37,20 @@
   }
 </div>
 
-<p-dialog [visible]="editing !== null" (visibleChange)="editing = null" header="Edit unit" [modal]="true" styleClass="w-full max-w-md m-4">
+<p-dialog closeAriaLabel="Close" [visible]="editing !== null" (visibleChange)="editing = null" header="Edit unit" [modal]="true" styleClass="w-full max-w-md m-4">
   <div class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
       <label for="unit-name">Name</label>
       <input pInputText id="unit-name" type="text" [formControl]="form.controls.name">
       @if (invalid(form.controls.name)) {
-        <small class="text-red-600">Name is required.</small>
+        <small class="text-error">Name is required.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
       <label for="unit-short-name">Abbreviation</label>
       <input pInputText id="unit-short-name" type="text" [formControl]="form.controls.shortName">
       @if (invalid(form.controls.shortName)) {
-        <small class="text-red-600">Abbreviation is required.</small>
+        <small class="text-error">Abbreviation is required.</small>
       }
     </div>
     <div class="flex flex-col gap-1">
@@ -61,7 +61,7 @@
       <label for="unit-factor">One of these equals ({{ dimension(form.controls.dimension.value)?.base }})</label>
       <p-inputnumber inputId="unit-factor" [fluid]="true" [min]="0" [max]="maxFactor" [maxFractionDigits]="6" [formControl]="form.controls.factor" />
       @if (invalid(form.controls.factor)) {
-        <small class="text-red-600">Enter a number above 0.</small>
+        <small class="text-error">Enter a number above 0.</small>
       }
     </div>
   </div>

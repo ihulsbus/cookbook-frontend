@@ -1,0 +1,29 @@
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { PAGES } from '../../lib/pages';
+
+/**
+ * The main navigation on phones. Larger screens have it in the header.
+ * Its text does not grow with the browser's text size, so that the labels keep fitting.
+ */
+@Component({
+  selector: 'app-tab-bar',
+  template: `
+    <nav class="border-t border-surface md:hidden" aria-label="Main">
+      <ul class="flex">
+        @for (page of pages; track page.path) {
+          <li class="min-w-0 flex-1">
+            <a [routerLink]="page.path" routerLinkActive="border-primary! font-semibold text-color!" ariaCurrentWhenActive="page" class="-mt-px flex min-h-[56px] flex-col items-center justify-center gap-[4px] border-t-2 border-transparent text-[12px] text-muted-color focus-visible:-outline-offset-2">
+              <i [class]="page.icon" class="text-[20px]" aria-hidden="true"></i>
+              <span class="max-w-full truncate">{{ page.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  `,
+  imports: [RouterLink, RouterLinkActive],
+})
+export class TabBarComponent {
+  protected readonly pages = PAGES;
+}

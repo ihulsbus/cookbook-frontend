@@ -1,6 +1,7 @@
 import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -17,6 +18,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { catchError, Observable, of, Subscription, switchMap } from 'rxjs';
 import { IngredientEditorComponent } from '../../components/ingredient-editor/ingredient-editor.component';
 import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
+import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import {
   BffService,
@@ -33,7 +35,8 @@ import {
   Tag,
   TagService,
 } from '../../lib/api-client';
-import { ImageFallbackDirective } from '../../lib/image-fallback.directive';
+import { withName } from '../../lib/difficulty';
+import { pageTitle } from '../../lib/page-title';
 import { fetchAllPages } from '../../lib/pagination';
 import { MetadataForm, RecipeForm, stepForm, toForm, toInput } from './recipe-form';
 
@@ -48,7 +51,6 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
     DialogModule,
     EditorModule,
     FileUploadModule,
-    ImageFallbackDirective,
     IngredientEditorComponent,
     InputNumberModule,
     InputTextModule,
@@ -56,6 +58,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the limit of image-service
     MultiSelectModule,
     ReactiveFormsModule,
     RecipeDeleteComponent,
+    RecipePhotoComponent,
     RouterLink,
     SelectModule,
     SkeletonModule,
@@ -67,6 +70,7 @@ export class RecipeEditComponent {
   private readonly images = inject(ImageService);
   private readonly messages = inject(MessageService);
   private readonly router = inject(Router);
+  private readonly title = inject(Title);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly categoryService = inject(CategoryService);
@@ -100,7 +104,8 @@ export class RecipeEditComponent {
   protected readonly categories = this.catalog<Category>('categories', (page, limit) => this.categoryService.getAllCategory(page, limit));
   protected readonly tags = this.catalog<Tag>('tags', (page, limit) => this.tagService.getAllTags(page, limit));
   protected readonly cuisines = this.catalog<CuisineType>('cuisines', (page, limit) => this.cuisineService.getAllCuisinetype(page, limit));
-  protected readonly difficulties = this.catalog<DifficultyLevel>('difficulty levels', (page, limit) => this.difficultyService.getAllDificultylevels(page, limit));
+  private readonly difficultyLevels = this.catalog<DifficultyLevel>('difficulty levels', (page, limit) => this.difficultyService.getAllDificultylevels(page, limit));
+  protected readonly difficulties = computed(() => this.difficultyLevels().map(withName).sort((a, b) => a.level - b.level));
 
   constructor() {
     effect(onCleanup => {
@@ -117,6 +122,7 @@ export class RecipeEditComponent {
       next: recipe => {
         const form = toForm(recipe);
         this.recipe.set(recipe);
+        this.title.setTitle(pageTitle(`Edit ${recipe.name}`));
         this.savedValue = serialize(form);
         this.form.set(form);
         this.cover.set(recipe.images[0]);

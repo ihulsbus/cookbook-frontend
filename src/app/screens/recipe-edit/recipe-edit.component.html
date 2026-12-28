@@ -1,6 +1,6 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-6 p-4 md:px-6 lg:px-8">
   @if (form(); as form) {
-    <div class="sticky top-0 z-10 -mx-4 -mt-4 flex flex-wrap items-center gap-2 border-b border-surface bg-surface-0 px-4 py-3 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
+    <div class="sticky top-0 z-10 -mx-4 -mt-4 flex flex-wrap items-center gap-2 border-b border-surface bg-page px-4 py-3 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
       <h1 class="mr-auto text-xl font-medium">Edit recipe</h1>
       <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" [routerLink]="['/app/recipes', id()]" />
       <p-button label="Save" [rounded]="true" [loading]="saving()" (onClick)="confirmSave(form)" />
@@ -16,14 +16,14 @@
           <label for="name">Name</label>
           <input pInputText pSize="large" id="name" type="text" [formControl]="form.controls.name" [invalid]="invalid(form.controls.name)" [attr.aria-invalid]="invalid(form.controls.name)" aria-describedby="name-error">
           @if (invalid(form.controls.name)) {
-            <small id="name-error" data-error class="text-red-600">Name is required.</small>
+            <small id="name-error" data-error class="text-error">Name is required.</small>
           }
         </div>
         <div class="flex min-w-0 flex-col gap-1">
           <label for="description">Description</label>
           <textarea pTextarea id="description" rows="4" maxlength="280" [formControl]="form.controls.description" [invalid]="invalid(form.controls.description)" [attr.aria-invalid]="invalid(form.controls.description)" aria-describedby="description-error"></textarea>
           @if (invalid(form.controls.description)) {
-            <small id="description-error" data-error class="text-red-600">Description is required.</small>
+            <small id="description-error" data-error class="text-error">Description is required.</small>
           }
         </div>
 
@@ -32,7 +32,7 @@
             <label for="servings">Servings</label>
             <p-inputnumber inputId="servings" [fluid]="true" [min]="1" [showButtons]="true" [formControl]="form.controls.servings" [invalid]="invalid(form.controls.servings)" />
             @if (invalid(form.controls.servings)) {
-              <small data-error class="text-red-600">Enter at least 1 serving.</small>
+              <small data-error class="text-error">Enter at least 1 serving.</small>
             }
           </div>
           @if (form.controls.metadata; as metadata) {
@@ -44,14 +44,14 @@
               <label id="cuisine-label" for="cuisine">Cuisine</label>
               <p-select inputId="cuisine" ariaLabelledBy="cuisine-label" [options]="cuisines()" optionLabel="name" dataKey="id" placeholder="Select a cuisine" [formControl]="metadata.controls.cuisine" [invalid]="incomplete(metadata) && !metadata.controls.cuisine.value" />
               @if (incomplete(metadata) && !metadata.controls.cuisine.value) {
-                <small data-error class="text-red-600">Needed to save the cooking time, categories and tags.</small>
+                <small data-error class="text-error">Needed to save the cooking time, categories and tags.</small>
               }
             </div>
             <div class="flex min-w-0 flex-col gap-1">
               <label id="difficulty-label" for="difficulty">Difficulty</label>
-              <p-select inputId="difficulty" ariaLabelledBy="difficulty-label" [options]="difficulties()" optionLabel="level" dataKey="id" placeholder="Select a level" [formControl]="metadata.controls.difficulty" [invalid]="incomplete(metadata) && !metadata.controls.difficulty.value" />
+              <p-select inputId="difficulty" ariaLabelledBy="difficulty-label" [options]="difficulties()" optionLabel="name" dataKey="id" placeholder="Select a level" [formControl]="metadata.controls.difficulty" [invalid]="incomplete(metadata) && !metadata.controls.difficulty.value" />
               @if (incomplete(metadata) && !metadata.controls.difficulty.value) {
-                <small data-error class="text-red-600">Needed to save the cooking time, categories and tags.</small>
+                <small data-error class="text-error">Needed to save the cooking time, categories and tags.</small>
               }
             </div>
             <div class="flex min-w-0 flex-col gap-1">
@@ -70,18 +70,18 @@
       </div>
 
       <div class="relative h-64 md:h-auto md:min-h-[28rem]">
-        <img [appImage]="cover()?.url" alt="Cover" class="absolute inset-0 size-full object-cover md:[clip-path:polygon(8%_0,100%_0,100%_100%,0_100%)]">
+        <app-recipe-photo class="absolute inset-0 slant-bottom md:slant-left" [url]="cover()?.url" [name]="form.controls.name.value" alt="Cover" />
         <p-button class="absolute right-4 bottom-4" icon="pi pi-upload" label="Upload image" severity="secondary" [rounded]="true" [raised]="true" [disabled]="!coverKnown()" (onClick)="uploadDialog = true" />
       </div>
     </div>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <section class="min-w-0 rounded-lg border border-surface p-4 shadow-sm">
+      <section class="min-w-0 rounded-lg border border-surface p-4 max-[18em]:p-2">
         <h2 class="mb-4 border-b border-surface pb-3 text-xl font-medium">Ingredients</h2>
         <app-ingredient-editor [ingredients]="form.controls.ingredients.value" (ingredientsChange)="form.controls.ingredients.setValue($event)" />
       </section>
 
-      <section class="min-w-0 rounded-lg border border-surface p-4 shadow-sm">
+      <section class="min-w-0 rounded-lg border border-surface p-4">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-surface pb-3">
           <h2 class="text-xl font-medium">Method</h2>
           <p-button size="small" icon="pi pi-plus" label="Add step" [rounded]="true" [outlined]="true" (onClick)="addStep(form)" />
@@ -90,17 +90,34 @@
           <div class="mb-6">
             <div class="mb-2 flex items-center justify-between">
               <h3 class="font-semibold">Step {{ $index + 1 }}</h3>
-              <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete step ' + ($index + 1)" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="removeStep(form, $index)" />
+              <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete step ' + ($index + 1)" [rounded]="true" [outlined]="true" (onClick)="removeStep(form, $index)" />
             </div>
-            <p-editor [formControl]="step.controls.description" [style]="{ height: '8rem' }" />
+            <p-editor [formControl]="step.controls.description" [style]="{ height: '8rem' }">
+              <!-- Only what the recipe page shows as well. -->
+              <ng-template #header>
+                <span class="ql-formats">
+                  <button type="button" class="ql-bold" aria-label="Bold"></button>
+                  <button type="button" class="ql-italic" aria-label="Italic"></button>
+                  <button type="button" class="ql-underline" aria-label="Underline"></button>
+                </span>
+                <span class="ql-formats">
+                  <button type="button" class="ql-list" value="ordered" aria-label="Numbered list"></button>
+                  <button type="button" class="ql-list" value="bullet" aria-label="Bulleted list"></button>
+                </span>
+                <span class="ql-formats">
+                  <button type="button" class="ql-link" aria-label="Link"></button>
+                  <button type="button" class="ql-clean" aria-label="Remove formatting"></button>
+                </span>
+              </ng-template>
+            </p-editor>
             @if (invalid(step.controls.description)) {
-              <small data-error class="text-red-600">Describe this step, or delete it.</small>
+              <small data-error class="text-error">Describe this step, or delete it.</small>
             }
           </div>
         } @empty {
           <p class="text-muted-color">No steps yet.</p>
           @if (invalid(form.controls.steps)) {
-            <small data-error class="text-red-600">Add at least one step.</small>
+            <small data-error class="text-error">Add at least one step.</small>
           }
         }
       </section>
@@ -110,12 +127,12 @@
       <app-recipe-delete [recipe]="recipe" (deleted)="forgetChanges()" />
     }
 
-    <p-dialog [(visible)]="uploadDialog" header="Upload image" [modal]="true" styleClass="w-full max-w-md m-4">
+    <p-dialog closeAriaLabel="Close" [(visible)]="uploadDialog" header="Upload image" [modal]="true" styleClass="w-full max-w-md m-4">
       <p class="mb-4">A new cover image is applied immediately, also when you cancel your other changes.</p>
       <p-fileupload mode="basic" accept="image/jpeg,image/png" chooseLabel="Choose image" chooseIcon="pi pi-upload" [maxFileSize]="maxImageBytes" [disabled]="uploading()" [customUpload]="true" (onSelect)="uploadCover($event)" />
     </p-dialog>
 
-    <p-dialog [visible]="leaveRequest() !== null" (visibleChange)="answerLeave(false)" header="Discard changes?" [modal]="true" styleClass="w-full max-w-md m-4">
+    <p-dialog closeAriaLabel="Close" [visible]="leaveRequest() !== null" (visibleChange)="answerLeave(false)" header="Discard changes?" [modal]="true" styleClass="w-full max-w-md m-4">
       <p>Your changes to this recipe have not been saved.</p>
       <ng-template #footer>
         <p-button label="Keep editing" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="answerLeave(false)" />
@@ -123,7 +140,7 @@
       </ng-template>
     </p-dialog>
 
-    <p-dialog [(visible)]="noIngredientsDialog" header="Save without ingredients?" [modal]="true" styleClass="w-full max-w-md m-4">
+    <p-dialog closeAriaLabel="Close" [(visible)]="noIngredientsDialog" header="Save without ingredients?" [modal]="true" styleClass="w-full max-w-md m-4">
       <p>This recipe has no ingredients yet. You can add them later.</p>
       <ng-template #footer>
         <p-button label="Keep editing" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="noIngredientsDialog = false" />

@@ -16,6 +16,9 @@ export const Noir = definePreset(Aura, {
         light: {
           outlined: {
             danger: { color: '{red.700}', borderColor: '{red.300}' }
+          },
+          text: {
+            danger: { color: '{red.700}' }
           }
         }
       }

@@ -1,6 +1,6 @@
 import { ApplicationConfig, ErrorHandler, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
+import { provideRouter, TitleStrategy, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { authInterceptor, LogLevel, provideAuth, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
 import { MessageService } from 'primeng/api';
 import { providePrimeNG } from 'primeng/config';
@@ -8,6 +8,7 @@ import { environment as env } from '../environments/environment';
 import { routes } from './app.routes';
 import { BASE_PATH } from './lib/api-client';
 import { sessionInterceptor } from './lib/auth/session.interceptor';
+import { PageTitleStrategy } from './lib/page-title';
 import { UnhandledErrorHandler } from './lib/unhandled-error-handler';
 import { Noir } from './themePreset';
 
@@ -20,6 +21,7 @@ export const appConfig: ApplicationConfig = {
       // Keeps the browser history intact when someone stays on a page with unsaved changes.
       withRouterConfig({ canceledNavigationResolution: 'computed' }),
     ),
+    { provide: TitleStrategy, useClass: PageTitleStrategy },
     // Adds the access token, but only to requests that match secureRoutes.
     provideHttpClient(withInterceptors([sessionInterceptor, authInterceptor()])),
     // Shown by the toast in CookbookComponent.
@@ -31,7 +33,7 @@ export const appConfig: ApplicationConfig = {
         preset: Noir,
         options: {
           prefix: 'p',
-          darkModeSelector: 'none',
+          darkModeSelector: 'system',
           // Keep in step with the layer order in styles.css.
           cssLayer: {
             name: 'primeng',

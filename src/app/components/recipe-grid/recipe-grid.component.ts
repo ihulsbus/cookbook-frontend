@@ -3,12 +3,12 @@ import { RouterLink } from '@angular/router';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { RecipeCard } from '../../lib/api-client';
-import { ImageFallbackDirective } from '../../lib/image-fallback.directive';
+import { RecipePhotoComponent } from '../recipe-photo/recipe-photo.component';
 
 @Component({
   selector: 'app-recipe-grid',
   templateUrl: './recipe-grid.component.html',
-  imports: [ImageFallbackDirective, RouterLink, SkeletonModule, TagModule],
+  imports: [RecipePhotoComponent, RouterLink, SkeletonModule, TagModule],
 })
 export class RecipesGridComponent {
   /** Undefined while loading. */

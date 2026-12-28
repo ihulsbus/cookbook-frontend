@@ -4,8 +4,8 @@
 </div>
 
 <div class="md:hidden">
-  <p-button icon="pi pi-filter" label="Filters" [outlined]="true" [raised]="true" (onClick)="drawerVisible.set(true)" />
-  <p-drawer [(visible)]="drawerVisible" header="Filters">
+  <p-button icon="pi pi-filter" label="Filters" [outlined]="true" (onClick)="drawerVisible.set(true)" />
+  <p-drawer ariaCloseLabel="Close" [(visible)]="drawerVisible" header="Filters">
     <ng-container [ngTemplateOutlet]="fields" [ngTemplateOutletContext]="{ prefix: 'drawer' }" />
   </p-drawer>
 </div>

@@ -1,7 +1,14 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-8">
-  <div>
-    <h1 class="text-4xl font-medium md:text-5xl">{{ greeting() }}</h1>
-    <p class="mt-2 text-xl text-muted-color md:text-2xl">What would you like to cook today?</p>
+  <div class="grid grid-cols-1 items-center gap-6" [class.md:grid-cols-2]="featured()">
+    <div>
+      <h1 class="text-4xl font-medium md:text-5xl">{{ greeting() }}</h1>
+      <p class="mt-2 text-xl text-muted-color md:text-2xl">What would you like to cook today?</p>
+    </div>
+    @if (featured(); as recipe) {
+      <a [routerLink]="['/app/recipes', recipe.id]" [attr.aria-label]="recipe.name">
+        <app-recipe-photo class="slant-bottom h-48 md:slant-left md:h-80" [url]="recipe.cover_image_url" [name]="recipe.name" />
+      </a>
+    }
   </div>
   @if (error()) {
     <p-message severity="error">{{ error() }}</p-message>

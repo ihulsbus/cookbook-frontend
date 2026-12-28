@@ -1,8 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { MessageModule } from 'primeng/message';
 import { catchError, EMPTY, map } from 'rxjs';
 import { RecipesGridComponent } from '../../components/recipe-grid/recipe-grid.component';
+import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
@@ -12,7 +14,7 @@ const LATEST_COUNT = 6;
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  imports: [MessageModule, RecipesGridComponent],
+  imports: [MessageModule, RecipePhotoComponent, RecipesGridComponent, RouterLink],
 })
 export class HomeComponent {
   private readonly user = inject(AuthService).user;
@@ -35,4 +37,7 @@ export class HomeComponent {
       }),
     ),
   );
+
+  /** The newest recipe with a photo, to show at the top. */
+  protected readonly featured = computed(() => this.recipes()?.find(recipe => recipe.cover_image_url));
 }

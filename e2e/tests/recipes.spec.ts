@@ -78,14 +78,14 @@ test('keeps changed amounts and details after a reload', async ({ browser }) => 
   await page.getByLabel('Description').fill('Hot and red');
   await page.getByLabel('Cooking time').fill('45');
   await choose(page, 'Cuisine', 'Chinese');
-  await choose(page, 'Difficulty', '2');
+  await choose(page, 'Difficulty', 'Easy');
   await choose(page, 'Categories', 'Vegetarian');
   await page.keyboard.press('Escape');
   await save(page);
 
   await page.reload();
   await expect(page.getByRole('listitem').filter({ hasText: ingredient })).toContainText(/optional.*rinsed.*0\.0025 g/);
-  for (const text of ['Hot and red', '45 minutes', 'Chinese', 'Vegetarian']) {
+  for (const text of ['Hot and red', '45 minutes', 'Chinese', 'Easy', 'Vegetarian']) {
     await expect(page.getByText(text)).toBeVisible();
   }
 });

@@ -1,6 +1,6 @@
-<p-button label="Share" icon="pi pi-users" severity="secondary" [rounded]="true" [raised]="true" [outlined]="true" (onClick)="open()" />
+<p-button label="Share" icon="pi pi-users" [rounded]="true" [text]="true" (onClick)="open()" />
 
-<p-dialog [header]="'Share ' + recipe().name" [modal]="true" [(visible)]="visible" styleClass="w-full max-w-lg m-4">
+<p-dialog closeAriaLabel="Close" [header]="'Share ' + recipe().name" [modal]="true" [(visible)]="visible" styleClass="w-full max-w-lg m-4">
   <div class="flex items-center justify-between gap-4 border-b border-surface pb-4">
     <label for="share-public">
       Everyone can view
@@ -39,7 +39,7 @@
         } @else {
           <p-message severity="error">Your households could not be loaded.</p-message>
         }
-        <small id="share-error" class="text-red-600" aria-live="polite">{{ addError() }}</small>
+        <small id="share-error" class="text-error" aria-live="polite">{{ addError() }}</small>
       </div>
       <div class="flex items-center justify-between gap-2">
         <p-select name="permission" [options]="permissions" optionLabel="label" optionValue="value" appendTo="body" ariaLabel="Permission" [(ngModel)]="permission" />

@@ -9,7 +9,34 @@
   --font-sans: Avenir, "Helvetica Neue", sans-serif;
 }
 
+/* Colors that differ between light and dark mode. PrimeNG's own colors, such as
+   text-color and border-surface, already do. */
+@theme inline {
+  --color-page: var(--page-color);
+  --color-error: var(--error-color);
+}
+
+/* The slanted cut that all food photos share. */
+@utility slant-left {
+  clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+@utility slant-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+}
+
 @layer base {
+  :root {
+    color-scheme: light dark;
+    --page-color: var(--p-surface-0);
+    --error-color: var(--color-red-600);
+
+    @media (prefers-color-scheme: dark) {
+      --page-color: var(--p-surface-950);
+      --error-color: var(--color-red-400);
+    }
+  }
+
   html,
   body {
     height: 100%;
@@ -66,5 +93,59 @@
 
   .cdk-drop-list-dragging tr.cdk-drag:not(.cdk-drag-placeholder) {
     transition: transform 200ms ease;
+  }
+
+  /* Steps look the same while editing as on the recipe page. */
+  .p-editor .ql-container {
+    font-family: inherit;
+    font-size: 1rem;
+  }
+
+  /* Keeps the buttons of a row in view when its table scrolls sideways. */
+  td.row-actions {
+    position: sticky;
+    right: 0;
+    background: inherit;
+  }
+
+  /* With large text on a phone, the names need the room of the checkboxes. Rows have their own buttons too. */
+  @media (max-width: 18em) {
+    .p-datatable :is(th, td) {
+      padding-inline: 0.25rem;
+    }
+
+    .p-datatable :is(th, td):has(.p-checkbox) {
+      display: none;
+    }
+  }
+
+  /* Room for a finger. In pixels: with larger text there is no need for larger buttons. */
+  @media (pointer: coarse) {
+    .p-button {
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    /* Too small to press. Typing a number is easy enough. */
+    .p-inputnumber-stacked .p-inputnumber-button-group {
+      display: none;
+    }
+
+    /* The box keeps its size, only the area that reacts grows. */
+    .p-checkbox-input {
+      inset: calc(50% - 22px);
+      width: 44px;
+      height: 44px;
+    }
+
+    .p-editor .ql-toolbar.ql-snow button {
+      width: 44px;
+      height: 44px;
+      padding: 12px;
+    }
+
+    .p-editor .ql-toolbar.ql-snow .ql-formats {
+      margin-right: 0;
+    }
   }
 }

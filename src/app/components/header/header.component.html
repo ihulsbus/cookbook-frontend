@@ -1,6 +1,6 @@
-<header class="flex min-h-14 items-center justify-between gap-4 border-b border-surface px-2 shadow-sm">
+<header class="flex min-h-14 items-center justify-between gap-4 border-b border-surface px-2">
   <a routerLink="/app/home" class="min-w-0">
-    <img [src]="logo" alt="Gourmedy home" class="h-14 max-w-full p-2">
+    <img [src]="logo" alt="Gourmedy home" class="h-14 max-w-full p-2 dark:invert">
   </a>
 
   <nav class="hidden grow self-stretch md:block" aria-label="Main">
@@ -15,7 +15,7 @@
 
   <div class="shrink-0">
     @if (user(); as profile) {
-      <button type="button" class="hidden cursor-pointer rounded-full md:block" aria-label="User menu" aria-haspopup="true" (click)="menu.toggle($event)">
+      <button type="button" class="block cursor-pointer rounded-full" aria-label="User menu" aria-haspopup="true" (click)="menu.toggle($event)">
         @if (profile.picture) {
           <p-avatar [image]="profile.picture" size="large" shape="circle" />
         } @else {
@@ -24,8 +24,5 @@
       </button>
     }
     <p-menu #menu [model]="userMenu" [popup]="true" />
-
-    <p-button class="md:hidden" icon="pi pi-bars" ariaLabel="Menu" (onClick)="mobile.toggle($event)" />
-    <p-menu #mobile [model]="mobileMenu" [popup]="true" />
   </div>
 </header>
