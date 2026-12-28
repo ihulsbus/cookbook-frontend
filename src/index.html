@@ -6,6 +6,15 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <script>
+    // Before the first paint, so that the page does not flash in the other theme. ThemeService takes over from here.
+    {
+      const theme = localStorage.getItem('theme');
+      const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    }
+  </script>
   <link rel="icon" type="image/png" href="assets/favicon.png">
 </head>
 <body class="bg-page text-color">

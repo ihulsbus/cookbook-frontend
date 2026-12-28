@@ -1,6 +1,6 @@
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
   @for (recipe of recipes(); track recipe.id) {
-    <a [routerLink]="['/app/recipes', recipe.id]" class="group flex flex-col overflow-hidden rounded-lg border border-surface">
+    <a [routerLink]="['/app/recipes', recipe.id]" class="group flex flex-col overflow-hidden rounded-lg border border-surface active:opacity-70">
       <div class="slant-bottom h-56 overflow-hidden">
         <app-recipe-photo class="size-full transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" [url]="recipe.cover_image_url" [name]="recipe.name" />
       </div>

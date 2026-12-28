@@ -35,7 +35,7 @@ export const appConfig: ApplicationConfig = {
         preset: Noir,
         options: {
           prefix: 'p',
-          darkModeSelector: 'system',
+          darkModeSelector: '.dark',
           // Keep in step with the layer order in styles.css.
           cssLayer: {
             name: 'primeng',

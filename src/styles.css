@@ -5,6 +5,9 @@
 @import "tailwindcss";
 @import "tailwindcss-primeui";
 
+/* ThemeService sets this class, for the system's theme too. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: Avenir, "Helvetica Neue", sans-serif;
 }
@@ -27,11 +30,10 @@
 
 @layer base {
   :root {
-    color-scheme: light dark;
     --page-color: var(--p-surface-0);
     --error-color: var(--color-red-600);
 
-    @media (prefers-color-scheme: dark) {
+    &.dark {
       --page-color: var(--p-surface-950);
       --error-color: var(--color-red-400);
     }
@@ -105,6 +107,30 @@
   .p-editor .ql-container {
     font-family: inherit;
     font-size: 1rem;
+  }
+
+  .p-editor .ql-toolbar.ql-snow button {
+    border-radius: var(--p-border-radius-sm);
+
+    &:hover {
+      background: var(--p-button-text-primary-hover-background);
+    }
+
+    &:is(:active, .ql-active) {
+      background: var(--p-button-text-primary-active-background);
+    }
+  }
+
+  /* A touch screen keeps the hover color after a tap, as if the button is still pressed. */
+  @media (hover: none) {
+    .p-button {
+      --p-button-outlined-primary-hover-background: transparent;
+      --p-button-outlined-secondary-hover-background: transparent;
+      --p-button-outlined-danger-hover-background: transparent;
+      --p-button-text-primary-hover-background: transparent;
+      --p-button-text-secondary-hover-background: transparent;
+      --p-button-text-danger-hover-background: transparent;
+    }
   }
 
   /* Keeps the buttons of a row in view when its table scrolls sideways. */
