@@ -42,7 +42,11 @@ npm run e2e:down                  # stops the backend and deletes its data
 - `e2e/docker-compose.yml` describes what differs from the backend's own stack.
 - Images are not covered: the stack has no S3 storage.
 
-Deleting and sharing go through the API, because the app has no buttons for them yet (KIT-53 and KIT-62).
+## Production
+
+Every merge to master publishes `ghcr.io/ihulsbus/cookbook-frontend:master` (`Dockerfile`, `nginx.conf`). The backend's
+`docker-compose.prod.yml` runs it on https://gourmedy.com, see its `PRODUCTION.md`. The addresses of the API, Authentik
+and the pictures are part of the build: `src/environments/environment.prod.ts`.
 
 ## Styling
 

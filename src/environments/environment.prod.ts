@@ -1,7 +1,7 @@
 export const environment = {
   baseURL: 'https://gourmedy.com',
   backend: 'https://api.gourmedy.com',
-  cdn: 'https://s3.gourmedy.com',
+  cdn: 'https://s3.gourmedy.com/cbhbe',
   production: true,
   oidc: {
     domain: 'https://auth.gourmedy.com/application/o/cookbook-web/',
