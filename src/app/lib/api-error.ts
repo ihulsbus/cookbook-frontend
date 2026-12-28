@@ -3,6 +3,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 /** What the backend says when a role is missing. It explains nothing to a user. */
 const MISSING_ROLE = 'insufficient permissions';
 
+export function isNotFound(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 404;
+}
+
 /**
  * Text to show for a failed API call: the backend's own explanation when it
  * refused the request, otherwise the fallback.

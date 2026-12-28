@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './lib/auth/auth.guard';
+import { canEditGuard } from './lib/auth/can-edit.guard';
 import type { RecipeEditComponent } from './screens/recipe-edit/recipe-edit.component';
 
 export const routes: Routes = [
@@ -31,6 +32,7 @@ export const routes: Routes = [
       },
       {
         path: 'recipes/:id/edit',
+        canActivate: [canEditGuard],
         canDeactivate: [(screen: RecipeEditComponent) => screen.canLeave()],
         loadComponent: () => import('./screens/recipe-edit/recipe-edit.component').then(m => m.RecipeEditComponent),
       },

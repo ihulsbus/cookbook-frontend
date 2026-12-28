@@ -18,7 +18,7 @@ export interface RecipeShare {
      */
     target_type: RecipeShare.TargetTypeEnum;
     /**
-     * A user ID (UUID) for target_type \"user\", or a group name for target_type \"group\"
+     * A user ID (UUID) for target_type \"user\", or a group for target_type \"group\" (the ID of a household, or the name of any other group)
      */
     target_id: string;
     /**

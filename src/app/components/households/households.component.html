@@ -1,0 +1,51 @@
+<p-card header="Households">
+  <p class="mb-4 text-muted-color">Share recipes with everyone in a household at once. Someone who joins or leaves gets or loses access after their next login, or when their session renews in the background.</p>
+
+  @if (loadError(); as error) {
+    <p-message severity="error">{{ error }}</p-message>
+  } @else if (households(); as households) {
+    @for (household of households; track household.id) {
+      <section class="border-t border-surface py-4" [attr.aria-label]="household.name">
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="min-w-0 text-lg font-semibold break-words">{{ household.name }}</h2>
+          @if (household.owner_id === myId()) {
+            <p-button class="shrink-0" size="small" label="Delete" severity="danger" [ariaLabel]="'Delete ' + household.name" [rounded]="true" [outlined]="true" [disabled]="busy()" (onClick)="delete(household)" />
+          } @else {
+            <p-button class="shrink-0" size="small" label="Leave" severity="danger" [ariaLabel]="'Leave ' + household.name" [rounded]="true" [outlined]="true" [disabled]="busy()" (onClick)="leave(household)" />
+          }
+        </div>
+        <ul class="mt-2">
+          @for (member of household.members; track member.id) {
+            <li class="flex min-h-10 items-center gap-2">
+              <span class="min-w-0 break-words">{{ member.display_name }}{{ member.id === myId() ? ' (you)' : '' }}</span>
+              @if (member.id === household.owner_id) {
+                <p-tag value="Owner" severity="secondary" />
+              } @else if (household.owner_id === myId()) {
+                <p-button class="ml-auto" icon="pi pi-times" severity="danger" [ariaLabel]="'Remove ' + member.display_name" [rounded]="true" [text]="true" [disabled]="busy()" (onClick)="removeMember(household, member)" />
+              }
+            </li>
+          }
+        </ul>
+        @if (household.owner_id === myId()) {
+          <form class="mt-2 flex flex-col gap-1" (submit)="$event.preventDefault(); addMember(household, member)">
+            <label [attr.for]="'member-' + household.id">Add a member by username or email address</label>
+            <div class="flex gap-2">
+              <input #member pInputText class="min-w-0 grow" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" [id]="'member-' + household.id">
+              <p-button type="submit" label="Add" [ariaLabel]="'Add to ' + household.name" [rounded]="true" [outlined]="true" [disabled]="busy()" />
+            </div>
+          </form>
+        }
+      </section>
+    }
+    <form class="flex flex-col gap-1 border-t border-surface pt-4" (submit)="$event.preventDefault(); create()">
+      <label for="household-name">Name of a new household</label>
+      <div class="flex gap-2">
+        <input pInputText id="household-name" class="min-w-0 grow" type="text" maxlength="100" autocomplete="off" [formControl]="name">
+        <p-button type="submit" label="Create" [rounded]="true" [disabled]="busy()" />
+      </div>
+    </form>
+  } @else {
+    <p-skeleton height="8rem" />
+  }
+</p-card>
+<p-confirmdialog styleClass="w-full max-w-md m-4" />

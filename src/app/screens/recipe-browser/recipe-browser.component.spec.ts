@@ -24,12 +24,12 @@ describe('RecipeBrowserComponent', () => {
 
   it('takes the filter and page from the URL', async () => {
     await open('/app/recipes?q=soup&category=c1&tag=t1&page=3');
-    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(3, 24, undefined, 'soup', 'c1', 't1');
+    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(3, 24, 'all', 'soup', 'c1', 't1');
   });
 
   it.each(['', '?page=x', '?page=-2'])('starts at the first page for "%s"', async query => {
     await open(`/app/recipes${query}`);
-    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(1, 24, undefined, undefined, undefined, undefined);
+    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(1, 24, 'all', undefined, undefined, undefined);
   });
 
   it('returns to the first page when the filter changes', async () => {
@@ -39,6 +39,29 @@ describe('RecipeBrowserComponent', () => {
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/app/recipes?tag=t1');
+  });
+
+  it('keeps the filter, but not the page, when the scope changes', async () => {
+    const { component, harness } = await open('/app/recipes?q=soup&page=3');
+
+    component['applyScope']('shared');
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/app/recipes?q=soup&scope=shared');
+    TestBed.tick();
+    expect(browseRecipeCards).toHaveBeenLastCalledWith(1, 24, 'shared', 'soup', undefined, undefined);
+
+    component['applyFilter']({ q: 'stew' });
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/app/recipes?q=stew&scope=shared');
+
+    component['applyScope']('all');
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/app/recipes?q=stew');
+  });
+
+  it('shows everything for an unknown scope', async () => {
+    await open('/app/recipes?scope=x');
+    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(1, 24, 'all', undefined, undefined, undefined);
   });
 
   it('keeps the filter when the page changes', async () => {

@@ -9,8 +9,9 @@
         <dt class="text-muted-color">Email verified</dt>
         <dd>{{ profile.email_verified ? 'Yes' : 'No' }}</dd>
         <dt class="text-muted-color">Groups</dt>
-        <dd class="break-all">{{ profile.groups?.join(', ') || 'None' }}</dd>
+        <dd class="break-all">{{ groups() || 'None' }}</dd>
       </dl>
     }
   </p-card>
+  <app-households class="mt-6 block" />
 </div>
