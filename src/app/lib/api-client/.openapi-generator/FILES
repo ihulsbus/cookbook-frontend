@@ -1,6 +1,7 @@
 .gitignore
 .openapi-generator-ignore
 README.md
+api.base.service.ts
 api.module.ts
 api/amount.service.ts
 api/api.ts
@@ -17,16 +18,20 @@ api/recipe.service.ts
 api/search.service.ts
 api/tag.service.ts
 api/unit.service.ts
+api/user.service.ts
 configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/addHouseholdMemberRequest.ts
 model/category.ts
+model/createHouseholdRequest.ts
 model/cuisineType.ts
 model/difficultyLevel.ts
 model/fullRecipe.ts
 model/globalSearch200Response.ts
 model/globalSearchRequest.ts
+model/household.ts
 model/imageData.ts
 model/ingredient.ts
 model/ingredientAmounts.ts
@@ -57,6 +62,7 @@ model/recipeIngredientLine.ts
 model/recipeInput.ts
 model/recipeInstructionStep.ts
 model/recipeMetadata.ts
+model/recipePermissions.ts
 model/recipeShare.ts
 model/recipeWarning.ts
 model/savePartResult.ts
@@ -64,6 +70,9 @@ model/saveResult.ts
 model/tag.ts
 model/unit.ts
 model/updateRecipeVisibilityRequest.ts
+model/userSummary.ts
 model/visibility.ts
 param.ts
+provide-api.ts
+query.params.ts
 variables.ts

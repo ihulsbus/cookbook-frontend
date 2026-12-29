@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -31,6 +31,7 @@ const MAX_FACTOR = 999_999;
 @Component({
   selector: 'app-ingredients',
   templateUrl: './ingredients.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, CreateIngredientComponent, DialogModule, FieldErrorDirective, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SkeletonModule, TableModule],
 })
 export class IngredientsComponent {

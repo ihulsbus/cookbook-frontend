@@ -54,10 +54,27 @@ describe('IngredientPickerComponent', () => {
 
   it('forgets the picked ingredient when the text changes', () => {
     const { control, picker } = create(tomato);
-    picker['options'].set([tomato, creating('tom')]);
     picker['typing']();
     expect(control.value).toBeNull();
+  });
+
+  it('only keeps showing existing ingredients while searching again', () => {
+    const { picker } = create();
+    picker['autocomplete']().overlayVisible.set(true);
+    picker['options'].set([tomato, creating('tom')]);
+    picker['typing']();
     expect(picker['options']()).toEqual([tomato]);
+
+    picker['options'].set([creating('tomb')]);
+    picker['typing']();
+    expect(picker['options']()).toBeNull();
+  });
+
+  it('does not bring back an earlier search', () => {
+    const { picker } = create();
+    picker['options'].set([tomato]);
+    picker['typing']();
+    expect(picker['options']()).toBeNull();
   });
 
   it('creates and picks a new ingredient', () => {

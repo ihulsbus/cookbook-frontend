@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -34,6 +34,7 @@ const MAX_FACTOR = 9_999_999_999;
 @Component({
   selector: 'app-units',
   templateUrl: './units.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, DialogModule, FieldErrorDirective, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SelectModule, SkeletonModule, TableModule],
 })
 export class UnitsComponent {

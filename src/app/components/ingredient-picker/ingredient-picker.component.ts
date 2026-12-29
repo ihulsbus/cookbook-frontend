@@ -1,8 +1,8 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
-import { AutoCompleteModule } from 'primeng/autocomplete';
+import { AutoComplete, AutoCompleteModule } from 'primeng/autocomplete';
 import { ButtonModule } from 'primeng/button';
 import { catchError, map, of, Subject, switchMap } from 'rxjs';
 import { apiErrorMessage } from '../../lib/api-error';
@@ -23,6 +23,7 @@ type Option = PickedIngredient | CreateOption;
 @Component({
   selector: 'app-ingredient-picker',
   templateUrl: './ingredient-picker.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [AutoCompleteModule, ButtonModule, ReactiveFormsModule],
 })
 export class IngredientPickerComponent {
@@ -33,7 +34,10 @@ export class IngredientPickerComponent {
   readonly inputId = input.required<string>();
   readonly labelId = input.required<string>();
 
-  protected readonly options = signal<Option[]>([]);
+  private readonly autocomplete = viewChild.required(AutoComplete);
+
+  /** Null, and not empty, while nothing was found yet: PrimeNG 22 takes an empty list for the result of the search. */
+  protected readonly options = signal<Option[] | null>(null);
   protected readonly searchFailed = signal(false);
   protected readonly similar = signal<SimilarIngredients | null>(null);
   /** The name that was too similar to create without asking. */
@@ -56,6 +60,9 @@ export class IngredientPickerComponent {
         const known = found.some(ingredient => ingredient.name.toLowerCase() === name.toLowerCase());
         this.searchFailed.set(failed);
         this.options.set(known || failed ? found : [...found, { id: null, name: `Create "${name}"`, newName: name }]);
+        if (failed) {
+          this.autocomplete().hide();
+        }
       });
   }
 
@@ -63,7 +70,8 @@ export class IngredientPickerComponent {
   protected typing(): void {
     this.similar.set(null);
     // Would still create the name as it was a moment ago.
-    this.options.update(options => options.filter(({ id }) => id !== null));
+    const options = this.autocomplete().overlayVisible() ? this.options()?.filter(({ id }) => id !== null) : null;
+    this.options.set(options?.length ? options : null);
     // Empties the value, but leaves the text in the field.
     this.control().setValue(null, { emitModelToViewChange: false });
   }

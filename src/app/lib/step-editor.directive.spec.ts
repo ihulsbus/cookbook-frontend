@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StepEditorDirective } from './step-editor.directive';
 
@@ -6,6 +6,7 @@ import { StepEditorDirective } from './step-editor.directive';
 @Component({
   template: '<p-editor [appStepEditor]="name()" />',
   imports: [StepEditorDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 class PageComponent {

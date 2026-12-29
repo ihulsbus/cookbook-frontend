@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, EMPTY, map, switchMap, tap } from 'rxjs';
@@ -15,6 +15,7 @@ const LATEST_COUNT = 6;
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [LoadErrorComponent, RecipeCreateComponent, RecipePhotoComponent, RecipesGridComponent, RouterLink],
 })
 export class HomeComponent {

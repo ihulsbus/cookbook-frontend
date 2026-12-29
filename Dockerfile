@@ -5,7 +5,8 @@ ENV NG_CLI_ANALYTICS=false
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+# The key ends up in the website, but not in the history of the image.
+RUN --mount=type=secret,id=primeui_license_key,env=PRIMEUI_LICENSE_KEY npm run build
 
 # Runs as a normal user, on port 8080.
 FROM nginxinc/nginx-unprivileged:stable-alpine

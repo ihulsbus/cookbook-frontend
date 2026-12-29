@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CardModule } from 'primeng/card';
 import { SelectButtonModule } from 'primeng/selectbutton';
@@ -9,6 +9,7 @@ import { Theme, ThemeService } from '../../lib/theme.service';
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CardModule, FormsModule, HouseholdsComponent, SelectButtonModule],
 })
 export class ProfileComponent {

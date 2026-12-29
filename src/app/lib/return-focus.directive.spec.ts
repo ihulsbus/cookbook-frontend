@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DialogModule } from 'primeng/dialog';
 import { ReturnFocusDirective, LastUsedElement } from './return-focus.directive';
@@ -13,6 +13,7 @@ import { ReturnFocusDirective, LastUsedElement } from './return-focus.directive'
       <p-dialog />
     </main>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DialogModule, ReturnFocusDirective],
 })
 class PageComponent {}

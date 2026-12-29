@@ -8,7 +8,7 @@
   <ng-template #header>
     <tr>
       <th scope="col" class="w-8"><span class="sr-only">Order</span></th>
-      <th scope="col" class="w-12"><p-tableHeaderCheckbox ariaLabel="Select all" /></th>
+      <th scope="col" class="w-12"><p-table-header-checkbox ariaLabel="Select all" /></th>
       <th scope="col">Name</th>
       <!-- With large text on a phone, the amount is below the name. -->
       <th scope="col" class="max-[18em]:hidden">Amount</th>
@@ -42,7 +42,7 @@
             <i class="pi pi-bars" aria-hidden="true"></i>
           </button>
         </td>
-        <td><p-tableCheckbox [value]="line" [ariaLabel]="'Select ' + line.name" /></td>
+        <td><p-table-checkbox [value]="line" [ariaLabel]="'Select ' + line.name" /></td>
         <td>
           {{ line.name || 'Unknown ingredient' }}
           <span class="hidden text-sm text-muted-color max-[18em]:block">{{ amount(line) }}</span>

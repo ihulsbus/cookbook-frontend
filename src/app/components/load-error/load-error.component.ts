@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, input, output } from '@angular/core';
+import { Component, ElementRef, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 
@@ -7,6 +7,7 @@ import { MessageModule } from 'primeng/message';
   selector: 'app-load-error',
   imports: [ButtonModule, MessageModule],
   host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <p-message [severity]="severity()">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2">

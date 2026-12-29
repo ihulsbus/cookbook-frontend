@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DrawerModule } from 'primeng/drawer';
 import { SwipeToCloseDirective } from './swipe-to-close.directive';
 
 @Component({
   template: '<p-drawer appSwipeToClose [(visible)]="visible"><p>Filters</p></p-drawer>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DrawerModule, SwipeToCloseDirective],
 })
 class HostComponent {

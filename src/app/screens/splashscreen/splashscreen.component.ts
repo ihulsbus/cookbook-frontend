@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { SplashscreenContentComponent } from '../../components/splashscreen-content/splashscreen-content.component';
 
@@ -14,6 +14,7 @@ const BACKGROUNDS = [
 @Component({
   selector: 'app-splashscreen',
   templateUrl: './splashscreen.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SplashscreenContentComponent],
 })
 export class SplashscreenComponent {

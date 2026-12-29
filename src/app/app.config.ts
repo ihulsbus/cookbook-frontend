@@ -1,5 +1,5 @@
 import { ApplicationConfig, ErrorHandler, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { provideRouter, TitleStrategy, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { AbstractSecurityStorage, authInterceptor, LogLevel, provideAuth } from 'angular-auth-oidc-client';
 import { MessageService } from 'primeng/api';
@@ -15,6 +15,9 @@ import { PageTitleStrategy } from './lib/page-title';
 import { UnhandledErrorHandler } from './lib/unhandled-error-handler';
 import { Noir } from './themePreset';
 
+// Filled in by tools/ng.mjs while building.
+declare const PRIMEUI_LICENSE_KEY: string;
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
@@ -26,11 +29,12 @@ export const appConfig: ApplicationConfig = {
     ),
     { provide: TitleStrategy, useClass: PageTitleStrategy },
     // Adds the access token, but only to requests that match secureRoutes.
-    provideHttpClient(withInterceptors([sessionInterceptor, authInterceptor()])),
+    provideHttpClient(withXhr(), withInterceptors([sessionInterceptor, authInterceptor()])),
     // Shown by the toast in CookbookComponent.
     { provide: MessageService, useClass: AppMessageService },
     { provide: ErrorHandler, useClass: UnhandledErrorHandler },
     providePrimeNG({
+      license: PRIMEUI_LICENSE_KEY,
       ripple: true,
       theme: {
         preset: Noir,
