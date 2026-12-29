@@ -24,7 +24,7 @@
       <ng-template #header>
         <tr>
           @if (isAdmin()) {
-            <th scope="col" class="w-12"><p-tableHeaderCheckbox ariaLabel="Select all on this page" /></th>
+            <th scope="col" class="w-12"><p-table-header-checkbox ariaLabel="Select all on this page" /></th>
           }
           <th scope="col">Name</th>
           <th scope="col" class="hidden sm:table-cell">Density</th>
@@ -37,7 +37,7 @@
       <ng-template #body let-ingredient>
         <tr>
           @if (isAdmin()) {
-            <td><p-tableCheckbox [value]="ingredient" [ariaLabel]="'Select ' + ingredient.name" /></td>
+            <td><p-table-checkbox [value]="ingredient" [ariaLabel]="'Select ' + ingredient.name" /></td>
           }
           <td class="break-words">{{ ingredient.name }}</td>
           <td class="hidden sm:table-cell">{{ ingredient.density_g_per_ml ? ingredient.density_g_per_ml + ' g/ml' : '–' }}</td>

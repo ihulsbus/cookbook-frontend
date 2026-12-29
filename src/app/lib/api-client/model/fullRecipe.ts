@@ -37,6 +37,9 @@ export interface FullRecipe {
      */
     instructions: Array<RecipeInstructionStep>;
     permissions: RecipePermissions;
+    /**
+     * Null when the recipe has none, or when warnings lists it as unavailable
+     */
     metadata: RecipeMetadata | null;
     /**
      * Oldest first, with signed URLs

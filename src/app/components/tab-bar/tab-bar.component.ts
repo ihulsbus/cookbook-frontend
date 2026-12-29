@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PAGES } from '../../lib/pages';
 
@@ -22,6 +22,7 @@ import { PAGES } from '../../lib/pages';
       </ul>
     </nav>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, RouterLinkActive],
 })
 export class TabBarComponent {

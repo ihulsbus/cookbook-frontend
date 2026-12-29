@@ -1,5 +1,5 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, linkedSignal, model } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, linkedSignal, model, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -34,6 +34,7 @@ type Row = Heading | RecipeIngredientLine;
 @Component({
   selector: 'app-ingredient-editor',
   templateUrl: './ingredient-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, CheckboxModule, DialogModule, DragDropModule, FieldErrorDirective, IngredientPickerComponent, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, SelectModule, TableModule],
 })
 export class IngredientEditorComponent {

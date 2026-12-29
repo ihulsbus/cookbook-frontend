@@ -1,80 +1,56 @@
 import { definePreset } from "@primeuix/themes";
-import Aura from '@primeuix/themes/aura';
+import Aura from '@primeuix/themes/aura-compat';
 
 // Aura's red, yellow and green text is too pale to read on a light background:
 // these shades reach a contrast of at least 4.5:1.
 const statusText = {
-  error: { color: '{red.700}' },
-  warn: { color: '{yellow.800}' },
-  success: { color: '{green.700}' }
+  error: { color: 'light-dark({red.700}, {red.500})' },
+  warn: { color: 'light-dark({yellow.800}, {yellow.500})' },
+  success: { color: 'light-dark({green.700}, {green.500})' }
 };
 
 // Aura's outlines and hover colors hardly differ from the page. Here outlines
 // reach 3:1, and each step from normal to hovered to pressed is easy to see.
 const outline = '{surface.500}';
-const neutral = {
-  light: { hoverBackground: '{surface.200}', activeBackground: '{surface.300}' },
-  dark: { hoverBackground: 'rgba(255, 255, 255, 0.16)', activeBackground: 'rgba(255, 255, 255, 0.28)' }
+const primary = {
+  hoverBackground: 'light-dark({surface.200}, rgba(255, 255, 255, 0.16))',
+  activeBackground: 'light-dark({surface.300}, rgba(255, 255, 255, 0.28))'
 };
+const secondary = { ...primary, color: 'light-dark({surface.600}, {surface.300})' };
 const danger = {
-  light: { hoverBackground: '{red.100}', activeBackground: '{red.200}', color: '{red.700}' },
-  dark: {
-    hoverBackground: 'color-mix(in srgb, {red.400}, transparent 80%)',
-    activeBackground: 'color-mix(in srgb, {red.400}, transparent 68%)',
-    color: '{red.300}'
-  }
-};
-const secondary = {
-  light: { ...neutral.light, color: '{surface.600}' },
-  dark: { ...neutral.dark, color: '{surface.300}' }
-};
-const buttons = {
-  light: {
-    root: { secondary: { borderColor: outline, hoverBorderColor: outline, hoverBackground: '{surface.200}', activeBackground: '{surface.300}' } },
-    outlined: {
-      primary: { ...neutral.light, borderColor: outline },
-      secondary: { ...secondary.light, borderColor: outline },
-      danger: { ...danger.light, borderColor: '{red.500}' }
-    },
-    text: { primary: neutral.light, secondary: secondary.light, danger: danger.light }
-  },
-  dark: {
-    root: { secondary: { borderColor: outline, hoverBorderColor: outline } },
-    outlined: {
-      primary: { ...neutral.dark, borderColor: outline },
-      secondary: { ...secondary.dark, borderColor: outline },
-      danger: { ...danger.dark, borderColor: '{red.500}' }
-    },
-    text: { primary: neutral.dark, secondary: secondary.dark, danger: danger.dark }
-  }
+  hoverBackground: 'light-dark({red.100}, color-mix(in srgb, {red.400}, transparent 80%))',
+  activeBackground: 'light-dark({red.200}, color-mix(in srgb, {red.400}, transparent 68%))',
+  color: 'light-dark({red.700}, {red.300})'
 };
 
-// The chosen part of a select button.
-const chosen = {
-  root: { checkedColor: '{primary.contrast.color}' },
-  content: { checkedBackground: '{primary.color}' }
-};
-
+// Compat has the sizes of PrimeNG 21. The normal preset is about an eighth smaller.
 export const Noir = definePreset(Aura, {
   components: {
-    button: { colorScheme: buttons },
-    inputnumber: { colorScheme: { light: { button: { color: '{surface.500}', hoverBackground: '{surface.200}' } } } },
-    message: { colorScheme: { light: statusText } },
-    toast: { colorScheme: { light: statusText } },
-    toggleswitch: {
-      colorScheme: {
-        light: { root: { background: outline, hoverBackground: '{surface.600}' } },
-        dark: {
-          root: { background: outline, hoverBackground: '{surface.400}' },
-          handle: { background: '#ffffff', hoverBackground: '#ffffff' }
-        }
+    button: {
+      root: { secondary: { borderColor: outline, hoverBorderColor: outline } },
+      outlined: {
+        primary: { ...primary, borderColor: outline },
+        secondary: { ...secondary, borderColor: outline },
+        danger: { ...danger, borderColor: '{red.500}' }
+      },
+      text: { primary, secondary, danger }
+    },
+    inputnumber: {
+      button: {
+        color: 'light-dark({surface.500}, {surface.400})',
+        hoverBackground: 'light-dark({surface.200}, {surface.800})'
       }
     },
+    message: statusText,
+    toast: statusText,
+    toggleswitch: {
+      root: { background: outline, hoverBackground: 'light-dark({surface.600}, {surface.400})' },
+      handle: { background: '#ffffff', hoverBackground: '#ffffff' }
+    },
     togglebutton: {
-      colorScheme: {
-        light: { ...chosen, root: { ...chosen.root, color: '{surface.600}' } },
-        dark: chosen
-      }
+      // The chosen part of a select button.
+      root: { color: 'light-dark({surface.600}, {surface.400})', checkedColor: '{primary.contrast.color}' },
+      content: { checkedBackground: '{primary.color}' }
     }
   },
   semantic: {
@@ -95,41 +71,22 @@ export const Noir = definePreset(Aura, {
       700: '{zinc.700}',
       800: '{zinc.800}',
       900: '{zinc.900}',
-      950: '{zinc.950}'
+      950: '{zinc.950}',
+      color: 'light-dark({zinc.950}, {zinc.50})',
+      contrastColor: 'light-dark(#ffffff, {zinc.950})',
+      hoverColor: 'light-dark({zinc.700}, {zinc.300})',
+      activeColor: 'light-dark({zinc.600}, {zinc.400})'
     },
-    colorScheme: {
-      light: {
-        formField: { borderColor: outline, hoverBorderColor: '{surface.600}', iconColor: '{surface.500}' },
-        primary: {
-          color: '{zinc.950}',
-          contrastColor: '#ffffff',
-          hoverColor: '{zinc.700}',
-          activeColor: '{zinc.600}'
-        },
-        highlight: {
-          background: '{zinc.950}',
-          focusBackground: '{zinc.700}',
-          color: '#ffffff',
-          focusColor: '#ffffff'
-        }
-      },
-      dark: {
-        formField: { borderColor: outline, hoverBorderColor: '{surface.400}' },
-        primary: {
-          color: '{zinc.50}',
-          contrastColor: '{zinc.950}',
-          hoverColor: '{zinc.300}',
-          activeColor: '{zinc.400}'
-        },
-        highlight: {
-          background: 'rgba(250, 250, 250, .28)',
-          focusBackground: 'rgba(250, 250, 250, .36)',
-          color: '#ffffff',
-          focusColor: '#ffffff'
-        }
-      }
+    formField: {
+      borderColor: outline,
+      hoverBorderColor: 'light-dark({surface.600}, {surface.400})',
+      iconColor: 'light-dark({surface.500}, {surface.400})'
+    },
+    highlight: {
+      background: 'light-dark({zinc.950}, rgba(250, 250, 250, 0.28))',
+      focusBackground: 'light-dark({zinc.700}, rgba(250, 250, 250, 0.36))',
+      color: '#ffffff',
+      focusColor: '#ffffff'
     }
   }
 });
-
-

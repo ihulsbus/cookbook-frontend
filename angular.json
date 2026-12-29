@@ -37,6 +37,9 @@
               "node_modules/primeicons/primeicons.css"
             ],
             "browser": "src/main.ts",
+            "define": {
+              "PRIMEUI_LICENSE_KEY": "''"
+            },
             "allowedCommonJsDependencies": [
               "quill-delta"
             ]

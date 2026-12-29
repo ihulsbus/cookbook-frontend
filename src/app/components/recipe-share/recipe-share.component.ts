@@ -1,4 +1,4 @@
-import { Component, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -19,6 +19,7 @@ import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 @Component({
   selector: 'app-recipe-share',
   templateUrl: './recipe-share.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, DialogModule, FormsModule, InputTextModule, LoadErrorComponent, ReturnFocusDirective, SelectButtonModule, SelectModule, SkeletonModule, ToggleSwitchModule],
 })
 export class RecipeShareComponent {

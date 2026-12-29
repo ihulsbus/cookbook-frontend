@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -7,7 +7,8 @@ import { Observable, of, throwError } from 'rxjs';
 import { Recipe, RecipeService } from '../api-client';
 import { canEditGuard } from './can-edit.guard';
 
-@Component({ template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,
+ template: '' })
 class PageComponent {}
 
 describe('canEditGuard', () => {

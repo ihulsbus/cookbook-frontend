@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import { Component, computed, input, linkedSignal, ChangeDetectionStrategy } from '@angular/core';
 
 /** Soft food colors, for recipes without a photo. */
 const TINTS = [
@@ -19,6 +19,7 @@ const TINTS = [
       <div class="flex size-full items-center justify-center text-7xl font-semibold select-none {{ tint() }}" aria-hidden="true">{{ initial() }}</div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'block overflow-hidden' },
 })
 export class RecipePhotoComponent {

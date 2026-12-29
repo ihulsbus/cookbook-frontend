@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, signal, untracked } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
@@ -58,6 +58,7 @@ interface DeletedStep {
   selector: 'app-recipe-edit',
   templateUrl: './recipe-edit.component.html',
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ButtonModule,
     DescriptionHintComponent,

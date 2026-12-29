@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
@@ -27,6 +27,7 @@ interface Result {
 @Component({
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, ChipModule, IngredientListComponent, LoadErrorComponent, MessageModule, RecipeDeleteComponent, RecipePhotoComponent, RecipeShareComponent, RouterLink, SkeletonModule, TagModule],
 })
 export class RecipeDetailComponent {

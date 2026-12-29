@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -14,6 +14,7 @@ import { ToastAction } from '../../lib/toast-action';
   selector: 'app-recipe-delete',
   templateUrl: './recipe-delete.component.html',
   imports: [ButtonModule, ConfirmDialogModule, ReturnFocusDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [ConfirmationService],
 })
 export class RecipeDeleteComponent {
