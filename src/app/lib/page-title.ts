@@ -13,8 +13,14 @@ export function pageTitle(page?: string): string {
 @Injectable()
 export class PageTitleStrategy extends TitleStrategy {
   private readonly title = inject(Title);
+  private lastPath?: string;
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
-    this.title.setTitle(pageTitle(this.buildTitle(snapshot)));
+    // A change of only the query stays on the same page, which may have set its own title.
+    const path = snapshot.url.split(/[?#]/)[0];
+    if (path !== this.lastPath) {
+      this.lastPath = path;
+      this.title.setTitle(pageTitle(this.buildTitle(snapshot)));
+    }
   }
 }

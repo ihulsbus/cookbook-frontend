@@ -57,7 +57,7 @@ test('keeps the changes to a recipe after a reload', async ({ browser }) => {
   await page.goto(`/app/recipes/${id}`);
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.getByLabel('Name').fill(renamed);
-  await page.getByLabel('Servings').fill('6');
+  await page.getByRole('spinbutton', { name: 'Servings' }).fill('6');
   await stepEditor(page, 1).fill('Knead the dough');
   await save(page);
 
@@ -479,3 +479,57 @@ async function findRecipe(page: Page, name: string): Promise<void> {
   await page.goto('/app/recipes');
   await page.getByLabel('Search').fill(name);
 }
+
+test('shows a recipe for another number of servings, without changing it', async ({ browser }) => {
+  const { page, api } = await logIn(browser, 'alice');
+  const units = (await (await api.get('unit?limit=100')).json()) as { data: { id: string; short_name: string }[] };
+  const amounts = [['Flour', '500', 'g'], ['Eggs', '3', 'pcs'], ['Xanthan', '0.0025', 'g']];
+  const ingredients = [];
+  for (const [name, quantity, unit] of amounts) {
+    const response = await api.post('ingredient?force=true', { data: { name: unique(name) } });
+    await expectSuccess(response);
+    const { id } = (await response.json()) as { id: string };
+    ingredients.push({ ingredient_id: id, quantity, unit_id: units.data.find(({ short_name }) => short_name === unit)?.id, position: ingredients.length });
+  }
+  const name = unique('Gluten-free bread');
+  const response = await api.post('bff/recipe', {
+    data: { name, description: 'Made by an e2e test', serving_count: 4, ingredients, instructions: [{ sequence: 1, description: 'Knead' }] },
+  });
+  await expectSuccess(response);
+  const { recipe_id: id } = (await response.json()) as { recipe_id: string };
+  const expectAmounts = async (...expected: string[]) => {
+    for (const [index, [ingredient]] of amounts.entries()) {
+      await expect(page.getByRole('listitem').filter({ hasText: ingredient }).locator('span').last()).toHaveText(expected[index]);
+    }
+  };
+
+  await page.setViewportSize({ width: 375, height: 500 });
+  await page.goto(`/app/recipes/${id}`);
+  await expectAmounts('500 g', '3 pcs', '0.0025 g');
+  const servings = page.getByRole('group', { name: 'Servings' });
+  const fewer = servings.getByRole('button', { name: 'Fewer servings' });
+  const main = page.locator('main');
+  await main.evaluate(element => element.scrollTo(0, 60));
+  await fewer.click();
+  await fewer.click();
+  await expectAmounts('250 g', '1½ pcs', '0.0013 g');
+  await expect(page).toHaveURL(`/app/recipes/${id}?servings=2`);
+  // Changing the address must not move the page or rename the tab.
+  expect(await main.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  await expect(page).toHaveTitle(new RegExp(name));
+
+  await page.reload();
+  await expect(servings).toContainText('2 servings');
+  await expectAmounts('250 g', '1½ pcs', '0.0013 g');
+  await expect(page.getByText('Scaled from 4 servings. Cooking times and pan size may differ.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await expect(page.getByRole('spinbutton', { name: 'Servings' })).toHaveValue('4');
+  await expect(page.getByText('500 g').filter({ visible: true })).toBeVisible();
+  await page.goBack();
+
+  await page.getByRole('button', { name: 'Reset servings' }).click();
+  await expect(page).toHaveURL(`/app/recipes/${id}`);
+  await expect(servings).toBeFocused();
+  await expectAmounts('500 g', '3 pcs', '0.0025 g');
+});

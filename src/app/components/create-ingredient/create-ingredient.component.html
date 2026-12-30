@@ -1,26 +1,56 @@
 <p-button size="small" label="New" icon="pi pi-plus" [rounded]="true" [outlined]="true" (onClick)="open()" />
 
 <p-dialog closeAriaLabel="Close" header="New ingredient" [modal]="true" appendTo="body" [(visible)]="visible" styleClass="form-dialog w-full max-w-md m-4">
-  <form class="flex flex-col gap-1" (submit)="$event.preventDefault(); create()">
-    <label for="ingredient-name">Name</label>
-    <input pInputText id="ingredient-name" type="text" [formControl]="name" [appFieldError]="name.invalid && name.touched ? 'ingredient-name-error' : null" (input)="similar.set(null)">
-    @if (name.invalid && name.touched) {
-      <small id="ingredient-name-error" class="text-error">Name is required.</small>
-    }
-    <div aria-live="polite">
-      @if (similar(); as similar) {
-        <p class="mt-2">
-          @if (similar.exact) {
-            {{ similarNames() }} already exists.
-          } @else {
-            Similar ingredients exist: {{ similarNames() }}.
-          }
-        </p>
+  <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="create()">
+    <div class="flex flex-col gap-1">
+      <label for="ingredient-name">Name</label>
+      <input pInputText id="ingredient-name" type="text" [formControl]="form.controls.name" [appFieldError]="invalid(form.controls.name) ? 'ingredient-name-error' : null" (input)="similar.set(null)">
+      @if (invalid(form.controls.name)) {
+        <small id="ingredient-name-error" class="text-error">Name is required.</small>
+      }
+      <div aria-live="polite">
+        @if (similar(); as similar) {
+          <p class="mt-2">
+            @if (similar.exact) {
+              {{ similarNames() }} already exists.
+            } @else {
+              Similar ingredients exist: {{ similarNames() }}.
+            }
+          </p>
+        }
+      </div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="ingredient-copy">Copy values from… (optional)</label>
+      <p-autocomplete inputId="ingredient-copy" appendTo="body" [motionOptions]="closeAtOnce" [suggestions]="$any(sources())" optionLabel="name" [forceSelection]="true" [delay]="250" emptyMessage="No ingredients found." [fluid]="true" placeholder="Type to find a similar ingredient" [formControl]="source" (input)="copyMessage.set('')" (completeMethod)="searches.next($event.query)" (onSelect)="copy($event.value)" />
+      <div aria-live="polite">
+        @if (searchFailed()) {
+          <small class="text-error">The ingredients could not be searched.</small>
+        } @else if (copyMessage()) {
+          <small>{{ copyMessage() }}</small>
+        }
+      </div>
+    </div>
+    <p class="text-sm text-muted-color">Leave empty if you don't know. Weigh it the way recipes measure it, for example chopped or peeled.</p>
+    <div class="flex flex-col gap-1">
+      <label for="ingredient-density">100 ml weighs (grams)</label>
+      <p-inputnumber inputId="ingredient-density" [fluid]="true" [min]="0" [max]="maxGrams * densityVolume" [maxFractionDigits]="4" [formControl]="form.controls.density" [appFieldError]="invalid(form.controls.density) ? 'ingredient-density-error' : null" />
+      @if (invalid(form.controls.density)) {
+        <small id="ingredient-density-error" class="text-error">Enter a number above 0, or leave it empty.</small>
       }
     </div>
+    <div class="flex flex-col gap-1">
+      <label for="ingredient-piece">1 piece weighs (grams)</label>
+      <p-inputnumber inputId="ingredient-piece" [fluid]="true" [min]="0" [max]="maxGrams" [maxFractionDigits]="4" [formControl]="form.controls.gramsPerPiece" [appFieldError]="invalid(form.controls.gramsPerPiece) ? 'ingredient-piece-error' : null" />
+      @if (invalid(form.controls.gramsPerPiece)) {
+        <small id="ingredient-piece-error" class="text-error">Enter a number above 0, or leave it empty.</small>
+      }
+    </div>
+    <!-- Makes Enter work, because the button is outside the form. -->
+    <input type="submit" hidden>
   </form>
   <ng-template #footer>
     <p-button size="small" label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="visible = false" />
-    <p-button size="small" [label]="similar() && !similar()?.exact ? 'Create anyway' : 'Create'" [rounded]="true" [loading]="saving()" [disabled]="name.invalid || !!similar()?.exact" (onClick)="create()" />
+    <p-button size="small" [label]="similar() && !similar()?.exact ? 'Create anyway' : 'Create'" [rounded]="true" [loading]="saving()" [disabled]="form.invalid || !!similar()?.exact" (onClick)="create()" />
   </ng-template>
 </p-dialog>

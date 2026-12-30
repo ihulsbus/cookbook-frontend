@@ -1,6 +1,6 @@
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { RecipeIngredientLine } from '../../lib/api-client';
-import { amountText, groupBySection } from '../../lib/ingredient-sections';
+import { groupBySection, Scale, scaledAmountText } from '../../lib/ingredient-sections';
 
 @Component({
   selector: 'app-ingredient-list',
@@ -9,7 +9,8 @@ import { amountText, groupBySection } from '../../lib/ingredient-sections';
 })
 export class IngredientListComponent {
   readonly ingredients = input.required<RecipeIngredientLine[]>();
+  readonly scale = input.required<Scale>();
 
   protected readonly sections = computed(() => groupBySection(this.ingredients()).filter(({ lines }) => lines.length));
-  protected readonly amountText = amountText;
+  protected readonly scaledAmountText = scaledAmountText;
 }

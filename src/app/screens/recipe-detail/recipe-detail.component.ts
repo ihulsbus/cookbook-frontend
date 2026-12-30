@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ChipModule } from 'primeng/chip';
 import { MessageModule } from 'primeng/message';
@@ -16,8 +16,10 @@ import { RecipeShareComponent } from '../../components/recipe-share/recipe-share
 import { RecipeSourceComponent } from '../../components/recipe-source/recipe-source.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService, FullRecipe } from '../../lib/api-client';
+import { servingsText } from '../../lib/count-text';
 import { difficultyName } from '../../lib/difficulty';
-import { PagePositionService, RETURN } from '../../lib/page-position.service';
+import { Scale } from '../../lib/ingredient-sections';
+import { PagePositionService, RETURN, STAY } from '../../lib/page-position.service';
 import { pageTitle } from '../../lib/page-title';
 
 interface Result {
@@ -34,13 +36,17 @@ interface Result {
 export class RecipeDetailComponent {
   private readonly bff = inject(BffService);
   private readonly title = inject(Title);
+  private readonly router = inject(Router);
 
   protected readonly previousPlace = inject(PagePositionService).placeBeforeRecipe();
   protected readonly returnState = RETURN;
   protected readonly difficultyName = difficultyName;
+  protected readonly servingsText = servingsText;
 
   /** Route parameter. */
   readonly id = input.required<string>();
+  /** Query parameter: how many servings to show the recipe for. */
+  readonly servings = input<string>();
 
   protected readonly attempt = signal(0);
   private readonly request = computed(() => ({ id: this.id(), attempt: this.attempt() }));
@@ -57,6 +63,12 @@ export class RecipeDetailComponent {
     { initialValue: {} as Result },
   );
 
+  protected readonly scale = computed((): Scale => {
+    // Old recipes can have 0 servings, which nothing can be scaled from.
+    const from = Math.max(this.result().recipe?.serving_count ?? 1, 1);
+    return { from, to: parseServings(this.servings()) ?? from };
+  });
+
   constructor() {
     effect(() => {
       const recipe = this.result().recipe;
@@ -65,4 +77,20 @@ export class RecipeDetailComponent {
       }
     });
   }
+
+  /** Keeps the choice in the address only, so that a reload or a shared link shows the same amounts. */
+  protected setServings(servings: number): void {
+    this.router.navigate([], {
+      queryParams: { servings: servings === this.scale().from ? null : servings },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+      state: STAY,
+    });
+  }
+}
+
+/** A whole number of at least 1, or nothing for anything else that someone puts in the address. */
+function parseServings(text: string | undefined): number | undefined {
+  const servings = /^\d+$/.test(text ?? '') ? Number(text) : 0;
+  return servings >= 1 && Number.isSafeInteger(servings) ? servings : undefined;
 }
