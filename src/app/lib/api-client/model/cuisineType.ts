@@ -21,5 +21,9 @@ export interface CuisineType {
      * name of a cuisine type
      */
     name: string;
+    /**
+     * Number of recipes with this cuisine, including private ones and those in the trash. Only returned to admins, by GET /metadata/cuisinetype.
+     */
+    readonly recipe_count?: number;
 }
 

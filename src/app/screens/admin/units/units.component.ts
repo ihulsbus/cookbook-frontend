@@ -1,6 +1,5 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -9,15 +8,14 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
-import { LoadErrorComponent } from '../../components/load-error/load-error.component';
-import { apiErrorMessage } from '../../lib/api-error';
-import { Unit, UnitService } from '../../lib/api-client';
-import { AuthService } from '../../lib/auth/auth.service';
-import { FieldErrorDirective } from '../../lib/field-error.directive';
-import { FirstErrorService } from '../../lib/first-error.service';
-import { notBlank } from '../../lib/form-validators';
-import { fetchAllPages } from '../../lib/pagination';
-import { ReturnFocusDirective } from '../../lib/return-focus.directive';
+import { LoadErrorComponent } from '../../../components/load-error/load-error.component';
+import { apiErrorMessage } from '../../../lib/api-error';
+import { Unit, UnitService } from '../../../lib/api-client';
+import { FieldErrorDirective } from '../../../lib/field-error.directive';
+import { FirstErrorService } from '../../../lib/first-error.service';
+import { notBlank } from '../../../lib/form-validators';
+import { fetchAllPages } from '../../../lib/pagination';
+import { ReturnFocusDirective } from '../../../lib/return-focus.directive';
 
 /** What a unit can measure, with the unit that the others are converted to. */
 const DIMENSIONS = [
@@ -30,18 +28,17 @@ const DIMENSIONS = [
 const MIN_FACTOR = 0.000001;
 const MAX_FACTOR = 9_999_999_999;
 
-/** The units and how they convert. Only admins can change them. */
+/** The units and how they convert. */
 @Component({
   selector: 'app-units',
   templateUrl: './units.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ButtonModule, DialogModule, FieldErrorDirective, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SelectModule, SkeletonModule, TableModule],
+  imports: [ButtonModule, DialogModule, FieldErrorDirective, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, SelectModule, SkeletonModule, TableModule],
 })
 export class UnitsComponent {
   private readonly unitService = inject(UnitService);
   private readonly messages = inject(MessageService);
   private readonly firstError = inject(FirstErrorService);
-  protected readonly isAdmin = inject(AuthService).isAdmin;
 
   protected readonly units = signal<Unit[] | undefined>(undefined);
   protected readonly loadError = signal('');

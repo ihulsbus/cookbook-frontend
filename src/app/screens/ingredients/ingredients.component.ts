@@ -1,7 +1,7 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -11,6 +11,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { catchError, debounceTime, forkJoin, map, of, Subject, switchMap } from 'rxjs';
 import { CreateIngredientComponent } from '../../components/create-ingredient/create-ingredient.component';
 import { LoadErrorComponent } from '../../components/load-error/load-error.component';
@@ -21,6 +22,7 @@ import { countText } from '../../lib/count-text';
 import { FieldErrorDirective } from '../../lib/field-error.directive';
 import { FirstErrorService } from '../../lib/first-error.service';
 import { notBlank } from '../../lib/form-validators';
+import { STAY } from '../../lib/page-position.service';
 import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 
 /** The database keeps 4 decimals and 6 digits before them. */
@@ -32,14 +34,20 @@ const MAX_FACTOR = 999_999;
   selector: 'app-ingredients',
   templateUrl: './ingredients.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ButtonModule, CreateIngredientComponent, DialogModule, FieldErrorDirective, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SkeletonModule, TableModule],
+  imports: [ButtonModule, CreateIngredientComponent, DialogModule, FieldErrorDirective, FormsModule, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SkeletonModule, TableModule, ToggleSwitchModule],
 })
 export class IngredientsComponent {
   private readonly ingredientService = inject(IngredientService);
   private readonly messages = inject(MessageService);
   private readonly firstError = inject(FirstErrorService);
+  private readonly router = inject(Router);
 
   protected readonly isAdmin = inject(AuthService).isAdmin;
+
+  /** Query parameter: whether to show only the ingredients that recipes cannot convert. */
+  readonly missing = input(false, { transform: (value: string | undefined) => value === 'true' });
+  protected readonly onlyMissing = computed(() => this.isAdmin() && this.missing());
+  protected readonly emptyText = computed(() => (this.onlyMissing() ? 'No missing values.' : 'No ingredients found.'));
 
   /** The current page. */
   protected readonly ingredients = signal<Ingredient[] | undefined>(undefined);
@@ -76,7 +84,7 @@ export class IngredientsComponent {
     this.requests
       .pipe(
         switchMap(() =>
-          this.ingredientService.getAllIngredient(this.first() / this.rows() + 1, this.rows(), undefined, this.query || undefined).pipe(
+          this.ingredientService.getAllIngredient(this.first() / this.rows() + 1, this.rows(), undefined, this.query || undefined, this.onlyMissing() ? 'true' : undefined).pipe(
             catchError(error => {
               this.loadError.set(apiErrorMessage(error, 'The ingredients could not be loaded.'));
               return of(null);
@@ -86,7 +94,13 @@ export class IngredientsComponent {
         takeUntilDestroyed(),
       )
       .subscribe(page => this.show(page));
-    this.load();
+    effect(() => {
+      this.onlyMissing();
+      untracked(() => {
+        this.first.set(0);
+        this.load();
+      });
+    });
   }
 
   protected load(): void {
@@ -112,6 +126,10 @@ export class IngredientsComponent {
     this.first.set(first ?? 0);
     this.rows.set(rows ?? this.rows());
     this.load();
+  }
+
+  protected showMissing(missing: boolean): void {
+    this.router.navigate(['/app/ingredients'], { queryParams: { missing: missing || null }, replaceUrl: true, state: STAY });
   }
 
   protected deletingNames(): string {

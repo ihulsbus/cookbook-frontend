@@ -19,4 +19,9 @@ export const environment = {
     domain: 'http://auth.localhost:9100/application/o/cookbook-web/',
     clientId: 'cookbook-web',
   },
+  /** Where the admin menu links to. An empty address hides the link. */
+  admin: {
+    users: 'http://auth.localhost:9100/if/admin/#/identity/users',
+    monitoring: '',
+  },
 };

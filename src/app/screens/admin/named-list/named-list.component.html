@@ -1,0 +1,95 @@
+<div class="mx-auto max-w-4xl p-4 md:px-6">
+  <h1 class="mb-4 text-3xl font-medium">{{ title() }}</h1>
+
+  <p role="status" class="sr-only">{{ found() }}</p>
+  @if (shown(); as entries) {
+    <p-table [value]="entries" dataKey="id" [paginator]="entries.length > 25" [rows]="25" [(first)]="first">
+      <ng-template #caption>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p-button size="small" icon="pi pi-plus" label="New" [rounded]="true" [outlined]="true" (onClick)="create()" />
+          <p-iconfield class="max-w-full">
+            <p-inputicon class="pi pi-search" />
+            <input pInputText #text class="max-w-full" type="search" [attr.aria-label]="'Search ' + plural()" placeholder="Search" (input)="search(text.value)">
+          </p-iconfield>
+        </div>
+      </ng-template>
+      <ng-template #header>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Recipes</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-entry>
+        <tr>
+          <td class="wrap-anywhere">{{ entry.name }}</td>
+          <td>{{ entry.recipe_count ?? 0 }}</td>
+          <td class="row-actions">
+            <div class="flex min-w-[96px] flex-wrap justify-end gap-2">
+              <p-button size="small" label="Merge into…" [ariaLabel]="'Merge ' + entry.name + ' into…'" [rounded]="true" [outlined]="true" (onClick)="merge(entry)" />
+              <p-button size="small" icon="pi pi-pencil" [ariaLabel]="'Rename ' + entry.name" [rounded]="true" [outlined]="true" (onClick)="edit(entry)" />
+              <p-button size="small" icon="pi pi-trash" severity="danger" [ariaLabel]="'Delete ' + entry.name" [rounded]="true" [outlined]="true" (onClick)="askDelete(entry)" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="3" class="text-muted-color">
+          @if (loadError(); as error) {
+            <app-load-error [message]="error" (retry)="load()" />
+          } @else {
+            No {{ plural() }} found.
+          }
+        </td></tr>
+      </ng-template>
+    </p-table>
+  } @else {
+    <p-skeleton height="30rem" />
+  }
+</div>
+
+<p-dialog closeAriaLabel="Close" [visible]="editing() !== null" (visibleChange)="editing.set(null)" [header]="(editing()?.id ? 'Rename ' : 'New ') + kind()" [modal]="true" styleClass="form-dialog w-full max-w-md m-4">
+  @if (editing(); as entry) {
+    <form class="flex flex-col gap-1" (submit)="$event.preventDefault(); save(entry)">
+      <label for="entry-name">Name</label>
+      <input pInputText id="entry-name" type="text" [formControl]="name" [appFieldError]="invalid(name) ? 'entry-name-error' : null">
+      @if (invalid(name)) {
+        <small id="entry-name-error" class="text-error">{{ name.hasError('maxlength') ? 'Use at most ' + maxLength + ' characters.' : 'Name is required.' }}</small>
+      }
+      @if (entry.id) {
+        <p class="mt-2 text-sm text-muted-color">The new name shows on every recipe with this {{ kind() }}.</p>
+      }
+      <!-- Makes Enter work, because the button is outside the form. -->
+      <input type="submit" hidden>
+    </form>
+  }
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="editing.set(null)" />
+    <p-button label="Save" [rounded]="true" [loading]="busy()" (onClick)="save(editing()!)" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog closeAriaLabel="Close" [visible]="merging() !== null" (visibleChange)="merging.set(null)" [header]="'Merge ' + merging()?.from?.name + ' into…'" [modal]="true" styleClass="w-full max-w-md m-4">
+  @if (merging(); as merge) {
+    @if (merge.reason) {
+      <p class="mb-4 wrap-anywhere">{{ merge.reason }}</p>
+    }
+    <div class="flex flex-col gap-1">
+      <label id="merge-into-label" for="merge-into">Keep</label>
+      <p-select inputId="merge-into" ariaLabelledBy="merge-into-label" appendTo="body" [options]="others()" optionLabel="name" optionValue="id" [filter]="true" [placeholder]="'Choose a ' + kind()" [ngModel]="into()" (ngModelChange)="into.set($event)" />
+    </div>
+    <p class="mt-4 wrap-anywhere" aria-live="polite">{{ mergeEffect() }}</p>
+  }
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="merging.set(null)" />
+    <p-button label="Merge" severity="danger" [rounded]="true" [outlined]="true" [disabled]="!into()" [loading]="busy()" (onClick)="confirmMerge(merging()!)" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog closeAriaLabel="Close" [visible]="deleting() !== null" (visibleChange)="deleting.set(null)" [header]="'Delete ' + deleting()?.name + '?'" [modal]="true" styleClass="w-full max-w-md m-4">
+  <p>{{ loss() }}</p>
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="deleting.set(null)" />
+    <p-button label="Delete" severity="danger" [rounded]="true" [outlined]="true" [loading]="busy()" (onClick)="delete(deleting()!)" />
+  </ng-template>
+</p-dialog>

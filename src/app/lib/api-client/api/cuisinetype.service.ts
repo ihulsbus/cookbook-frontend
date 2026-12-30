@@ -17,7 +17,13 @@ import { CustomHttpParameterCodec }                          from '../encoder';
 import { Observable }                                        from 'rxjs';
 
 // @ts-ignore
+import { CuisineConflict } from '../model/cuisineConflict';
+// @ts-ignore
 import { CuisineType } from '../model/cuisineType';
+// @ts-ignore
+import { InlineObject } from '../model/inlineObject';
+// @ts-ignore
+import { MergeRequest } from '../model/mergeRequest';
 // @ts-ignore
 import { PaginatedCuisineTypeResponse } from '../model/paginatedCuisineTypeResponse';
 
@@ -93,8 +99,81 @@ export class CuisinetypeService {
     }
 
     /**
+     * Create cuisinetype
+     * Create a cuisinetype. Admins only. A name that differs from an existing one only in case, accents or whitespace is refused with a 409 that returns the existing cuisine.
+     * @param cuisineType Creates a cuisinetype. ID field must be omitted. If presented, field will be ignored
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public createCuisinetype(cuisineType?: CuisineType, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<CuisineType>;
+    public createCuisinetype(cuisineType?: CuisineType, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<CuisineType>>;
+    public createCuisinetype(cuisineType?: CuisineType, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<CuisineType>>;
+    public createCuisinetype(cuisineType?: CuisineType, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (apiKey_1) required
+        localVarCredential = this.configuration.lookupCredential('apiKey_1');
+        if (localVarCredential) {
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'application/json',
+                'text/plain'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/metadata/cuisinetype`;
+        return this.httpClient.request<CuisineType>('post', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: cuisineType,
+                responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * Delete a Cuisinetype
-     * Delete a cuisinetype
+     * Delete a cuisine. Admins only. Every recipe needs one, so a cuisine that recipes use is refused with a 409; merge it into another one instead. Its name can be used again afterwards.
      * @param cuisineTypeID UUID of a cuisine type
      * @param body No body
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -171,7 +250,7 @@ export class CuisinetypeService {
 
     /**
      * Get all cuisinetypes
-     * Get all cuisinetypes known to the API in a paginated format
+     * Get all cuisinetypes known to the API in a paginated format, sorted by name
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
      * @param body No body
@@ -333,8 +412,88 @@ export class CuisinetypeService {
     }
 
     /**
+     * Merge a cuisine into another
+     * Every recipe with this cuisine gets the one in &#x60;into&#x60; instead, and this one is deleted. All or nothing, and it cannot be undone. Admins only.
+     * @param cuisineTypeID UUID of a cuisine type
+     * @param mergeRequest 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public mergeCuisinetype(cuisineTypeID: string, mergeRequest: MergeRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<CuisineType>;
+    public mergeCuisinetype(cuisineTypeID: string, mergeRequest: MergeRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<CuisineType>>;
+    public mergeCuisinetype(cuisineTypeID: string, mergeRequest: MergeRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<CuisineType>>;
+    public mergeCuisinetype(cuisineTypeID: string, mergeRequest: MergeRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+        if (cuisineTypeID === null || cuisineTypeID === undefined) {
+            throw new Error('Required parameter cuisineTypeID was null or undefined when calling mergeCuisinetype.');
+        }
+        if (mergeRequest === null || mergeRequest === undefined) {
+            throw new Error('Required parameter mergeRequest was null or undefined when calling mergeCuisinetype.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (apiKey_1) required
+        localVarCredential = this.configuration.lookupCredential('apiKey_1');
+        if (localVarCredential) {
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'application/json',
+                'text/plain'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/metadata/cuisinetype/${this.configuration.encodeParam({name: "cuisineTypeID", value: cuisineTypeID, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/merge`;
+        return this.httpClient.request<CuisineType>('post', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: mergeRequest,
+                responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * Update cuisinetype
-     * Update a cuisinetype definition
+     * Rename a cuisine on every recipe that has it. Admins only. A 409 returns the cuisine that already has the name.
      * @param cuisineTypeID UUID of a cuisine type
      * @param cuisineType Updates a cuisinetype. ID field must be omitted. If presented, field will be ignored
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

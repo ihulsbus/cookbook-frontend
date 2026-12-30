@@ -48,9 +48,9 @@ export function unique(name: string): string {
 }
 
 /** Makes a recipe with one step, for tests that are about something else than creating one. */
-export async function createRecipe({ api }: Session, name: string): Promise<string> {
+export async function createRecipe({ api }: Session, name: string, more: object = {}): Promise<string> {
   const response = await api.post('bff/recipe', {
-    data: { name, description: 'Made by an e2e test', serving_count: 2, instructions: [{ sequence: 1, description: 'Mix everything' }] },
+    data: { name, description: 'Made by an e2e test', serving_count: 2, instructions: [{ sequence: 1, description: 'Mix everything' }], ...more },
   });
   await expectSuccess(response);
   const { recipe_id } = (await response.json()) as { recipe_id: string };

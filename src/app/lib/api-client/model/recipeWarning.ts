@@ -17,13 +17,14 @@ export interface RecipeWarning {
     message: string;
 }
 export namespace RecipeWarning {
-    export type PartEnum = 'metadata' | 'images' | 'ingredient_names' | 'owners' | 'filter';
+    export type PartEnum = 'metadata' | 'images' | 'ingredient_names' | 'owners' | 'filter' | 'users';
     export const PartEnum = {
         Metadata: 'metadata' as PartEnum,
         Images: 'images' as PartEnum,
         IngredientNames: 'ingredient_names' as PartEnum,
         Owners: 'owners' as PartEnum,
-        Filter: 'filter' as PartEnum
+        Filter: 'filter' as PartEnum,
+        Users: 'users' as PartEnum
     };
 }
 

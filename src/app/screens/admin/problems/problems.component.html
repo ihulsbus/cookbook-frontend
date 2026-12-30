@@ -1,0 +1,31 @@
+<div class="mx-auto max-w-4xl p-4 md:px-6">
+  <h1 class="mb-4 text-3xl font-medium">Data to fix</h1>
+
+  @if (loadError(); as error) {
+    <app-load-error [message]="error" (retry)="load()" />
+  }
+  <ul class="grid gap-4 sm:grid-cols-2">
+    @for (problem of problems(); track problem.kind) {
+      <li class="rounded-md border border-surface p-4">
+        <h2 class="mb-2 font-semibold">{{ problem.tile.title }}</h2>
+        @if (problem.count === undefined) {
+          <app-load-error message="This number could not be loaded." (retry)="load()" />
+        } @else if (problem.count === 0) {
+          <p class="text-muted-color"><i class="pi pi-check mr-2" aria-hidden="true"></i>All done</p>
+        } @else {
+          <a [routerLink]="problem.tile.path" [queryParams]="problem.tile.queryParams" class="inline-flex min-h-11 items-baseline gap-2">
+            <span class="text-3xl font-medium">{{ problem.count }}</span>
+            <span class="underline">{{ problem.count === 1 ? problem.tile.one : problem.tile.many }}</span>
+          </a>
+        }
+      </li>
+    } @empty {
+      @if (!problems()) {
+        <li><p-skeleton height="7rem" /></li>
+      }
+    }
+  </ul>
+
+  <h2 class="mt-8 mb-2 text-xl font-medium md:hidden">Manage</h2>
+  <app-admin-menu class="-mx-3 block md:hidden" />
+</div>
