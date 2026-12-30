@@ -24,11 +24,11 @@ describe('HeaderComponent', () => {
     expect(links.filter(link => link.getAttribute('aria-current') === 'page').map(link => link.textContent)).toEqual(['Recipes']);
   });
 
-  it.each([[true], [false]])('links to the tags for admins only (admin: %s)', admin => {
+  it.each([[true], [false]])('links to the admin area for admins only (admin: %s)', admin => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: AuthService, useValue: { user: signal(null), isAdmin: signal(admin) } }],
     });
     const header = TestBed.createComponent(HeaderComponent).componentInstance;
-    expect(header['userMenu']().some(({ routerLink }) => routerLink === '/app/tags')).toBe(admin);
+    expect(header['userMenu']().some(({ routerLink }) => routerLink === '/app/admin')).toBe(admin);
   });
 });

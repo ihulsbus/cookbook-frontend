@@ -112,9 +112,9 @@ test('tries again when a page could not be loaded', async ({ browser }) => {
     ['/app/recipes', page.getByRole('main').getByRole('link', { name })],
     [`/app/recipes/${id}`, heading(name)],
     [`/app/recipes/${id}/edit`, page.getByRole('textbox', { name: 'Step 1' })],
-    ['/app/ingredients/units', page.getByRole('cell', { name: 'Gram (g)' })],
+    ['/app/ingredients', page.getByRole('cell').first()],
   ] as const) {
-    await page.route(/\/(bff|unit)\b/, route => (['fetch', 'xhr'].includes(route.request().resourceType()) ? route.fulfill({ status: 500 }) : route.fallback()));
+    await page.route(/\/(bff|ingredient)\b/, route => (['fetch', 'xhr'].includes(route.request().resourceType()) ? route.fulfill({ status: 500 }) : route.fallback()));
     await page.goto(path);
     const retry = page.getByRole('main').getByRole('button', { name: 'Try again' });
     await expect(retry, path).toBeVisible();

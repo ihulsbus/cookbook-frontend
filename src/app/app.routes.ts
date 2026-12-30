@@ -47,16 +47,14 @@ export const routes: Routes = [
         title: 'Ingredients',
         loadComponent: () => import('./screens/ingredients/ingredients.component').then(m => m.IngredientsComponent),
       },
+      // Where these screens used to be.
+      { path: 'ingredients/units', redirectTo: 'admin/units' },
+      { path: 'tags', redirectTo: 'admin/tags' },
       {
-        path: 'ingredients/units',
-        title: 'Units',
-        loadComponent: () => import('./screens/units/units.component').then(m => m.UnitsComponent),
-      },
-      {
-        path: 'tags',
-        title: 'Tags',
-        canActivate: [adminGuard],
-        loadComponent: () => import('./screens/tags/tags.component').then(m => m.TagsComponent),
+        path: 'admin',
+        title: 'Admin',
+        canMatch: [adminGuard],
+        loadChildren: () => import('./screens/admin/admin.routes').then(m => m.ADMIN_ROUTES),
       },
       {
         path: 'trash',

@@ -6,7 +6,7 @@ import { apiErrorMessage } from '../../lib/api-error';
 import { Tag, TagService } from '../../lib/api-client';
 import { CLOSE_AT_ONCE } from '../../lib/close-at-once';
 import { normalizeName } from '../../lib/normalize-name';
-import { existingTag, MAX_TAG_LENGTH } from '../../lib/tag-conflict';
+import { existingEntry, MAX_NAME_LENGTH } from '../../lib/named-entries';
 
 /** An entry of the list that creates a tag. Its name is what the list shows and screen readers say. */
 interface CreateOption {
@@ -38,7 +38,7 @@ export class TagPickerComponent {
   readonly found = output<Tag>();
 
   protected readonly closeAtOnce = CLOSE_AT_ONCE;
-  protected readonly maxLength = MAX_TAG_LENGTH;
+  protected readonly maxLength = MAX_NAME_LENGTH;
   protected readonly options = signal<Option[]>([]);
 
   protected search(text: string): void {
@@ -75,7 +75,7 @@ export class TagPickerComponent {
       },
       error: error => {
         this.creating.set(false);
-        const existing = existingTag(error);
+        const existing = existingEntry(error, 'tag');
         if (existing) {
           this.add(existing);
         } else {

@@ -1,14 +1,17 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject, throwError } from 'rxjs';
-import { BffService } from '../../lib/api-client';
+import { BffService, CategoryService, TagService } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
 import { RecipeBrowserComponent } from './recipe-browser.component';
 
 describe('RecipeBrowserComponent', () => {
   const browseRecipeCards = vi.fn();
+  const getTag = vi.fn();
+  const getCategory = vi.fn();
   const memberships = signal('');
 
   async function open(url: string) {
@@ -16,6 +19,8 @@ describe('RecipeBrowserComponent', () => {
       providers: [
         provideRouter([{ path: 'app/recipes', component: RecipeBrowserComponent }], withComponentInputBinding()),
         { provide: BffService, useValue: { browseRecipeCards } },
+        { provide: TagService, useValue: { getTag } },
+        { provide: CategoryService, useValue: { getCategory } },
         { provide: AuthService, useValue: { memberships } },
       ],
     });
@@ -24,7 +29,11 @@ describe('RecipeBrowserComponent', () => {
     return { harness, component: await harness.navigateByUrl(url, RecipeBrowserComponent) };
   }
 
-  beforeEach(() => browseRecipeCards.mockReset().mockReturnValue(of({ data: [], warnings: [] })));
+  beforeEach(() => {
+    browseRecipeCards.mockReset().mockReturnValue(of({ data: [], warnings: [] }));
+    getTag.mockReset().mockReturnValue(of({}));
+    getCategory.mockReset().mockReturnValue(of({}));
+  });
 
   it('takes the filter and page from the URL', async () => {
     await open('/app/recipes?q=soup&category=c1&tag=t1&page=3');
@@ -140,5 +149,29 @@ describe('RecipeBrowserComponent', () => {
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/app/recipes?scope=mine');
     expect(component['filtered']()).toBe(false);
+  });
+
+  describe('with a filter that finds nothing', () => {
+    const notFound = throwError(() => new HttpErrorResponse({ status: 404 }));
+
+    it.each([
+      [notFound, of({}), 'This tag no longer exists.'],
+      [of({}), notFound, 'This category no longer exists.'],
+      [of({}), of({}), 'No recipes found.'],
+      [throwError(() => new HttpErrorResponse({ status: 500 })), of({}), 'No recipes found.'],
+    ])('says whether the tag or category still exists', async (tag, category, text) => {
+      getTag.mockReturnValue(tag);
+      getCategory.mockReturnValue(category);
+      const { component } = await open('/app/recipes?tag=t1&category=c1');
+      expect(component['emptyText']()).toBe(text);
+    });
+
+    it('does not ask when there are recipes, or without a filter', async () => {
+      const { harness } = await open('/app/recipes');
+      browseRecipeCards.mockReturnValue(of({ data: [{ id: 'r1' }], warnings: [] }));
+      await harness.navigateByUrl('/app/recipes?tag=t1');
+      TestBed.tick();
+      expect(getTag).not.toHaveBeenCalled();
+    });
   });
 });

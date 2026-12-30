@@ -37,5 +37,9 @@ export interface Ingredient {
      * When the ingredient was last updated (KIT-39). Read-only.
      */
     updated_at?: string;
+    /**
+     * Number of recipes that need a density or weight this ingredient does not have, including private ones and those in the trash. Only returned by GET /ingredient?missing=true.
+     */
+    readonly missing_in_recipes?: number;
 }
 

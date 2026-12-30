@@ -1,0 +1,60 @@
+<div class="mx-auto max-w-4xl p-4 md:px-6">
+  <h1 class="mb-4 text-3xl font-medium wrap-anywhere">{{ subject() ? 'History' : 'Change log' }}{{ subjectName() ? ' of ' + subjectName() : '' }}</h1>
+
+  @if (subject()) {
+    <a routerLink="/app/admin/changes" class="mb-4 inline-flex min-h-11 items-center underline">All changes</a>
+  }
+  <div class="mb-4 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-4">
+    @if (!subject()) {
+      <div class="flex min-w-0 flex-col gap-1">
+        <label id="changes-kind-label" for="changes-kind">Kind</label>
+        <p-select inputId="changes-kind" ariaLabelledBy="changes-kind-label" [options]="kinds" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Everything" [ngModel]="kind()" (ngModelChange)="apply({ kind: $event })" />
+      </div>
+    }
+    <div class="flex min-w-0 flex-col gap-1">
+      <label id="changes-user-label" for="changes-user">Changed by</label>
+      <p-select inputId="changes-user" ariaLabelledBy="changes-user-label" [options]="users()" optionLabel="name" optionValue="id" [filter]="true" [showClear]="true" placeholder="Everyone" [ngModel]="user()" (ngModelChange)="apply({ user: $event })" />
+    </div>
+    <div class="flex min-w-0 flex-col gap-1">
+      <label for="changes-from">From</label>
+      <input pInputText #from id="changes-from" type="date" [value]="this.from()" (change)="apply({ from: from.value })">
+    </div>
+    <div class="flex min-w-0 flex-col gap-1">
+      <label for="changes-until">Until</label>
+      <input pInputText #until id="changes-until" type="date" [value]="this.until()" (change)="apply({ until: until.value })">
+    </div>
+  </div>
+
+  @for (warning of warnings(); track warning) {
+    <p-message severity="warn" styleClass="mb-4">{{ warning }}</p-message>
+  }
+  @if (changes(); as changes) {
+    <ul class="border-t border-surface">
+      @for (change of changes; track change.id) {
+        <li class="flex flex-col gap-1 border-b border-surface py-3 sm:flex-row sm:justify-between sm:gap-4">
+          <div class="min-w-0 wrap-anywhere">
+            <p><span class="text-muted-color">{{ kindLabel(change.kind) }} {{ change.action }}:</span> {{ change.subject_name }}</p>
+            @for (value of values(change); track $index) {
+              <p class="text-sm">{{ value }}</p>
+            }
+          </div>
+          <p class="shrink-0 text-sm text-muted-color sm:text-right">
+            <span class="wrap-anywhere">{{ author(change) }}</span><span class="sm:hidden">, </span>
+            <time class="sm:block" [attr.datetime]="change.created_at">{{ change.created_at | date: 'd MMM y, HH:mm' }}</time>
+          </p>
+        </li>
+      } @empty {
+        @if (!loadError()) {
+          <li class="py-3 text-muted-color">{{ filtered() ? 'No changes found.' : 'No changes yet.' }}</li>
+        }
+      }
+    </ul>
+    @if (loadError(); as error) {
+      <app-load-error class="mt-4" [message]="error" (retry)="load()" />
+    } @else if (next()) {
+      <p-button class="mt-4 block" label="Show more" severity="secondary" [rounded]="true" [outlined]="true" [loading]="loading()" (onClick)="load()" />
+    }
+  } @else {
+    <p-skeleton height="30rem" />
+  }
+</div>

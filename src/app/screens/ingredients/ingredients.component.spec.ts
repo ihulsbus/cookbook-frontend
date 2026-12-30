@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { MessageService } from 'primeng/api';
 import { of, Subject, throwError } from 'rxjs';
 import { Ingredient, IngredientService } from '../../lib/api-client';
@@ -24,6 +26,7 @@ describe('IngredientsComponent', () => {
     });
     TestBed.overrideComponent(IngredientsComponent, { set: { template: '', imports: [] } });
     const component = TestBed.createComponent(IngredientsComponent).componentInstance;
+    TestBed.tick();
     component['deleting'] = [{ id: 'i1', name: 'Tomato' }, { id: 'i2', name: 'Basil' }] as Ingredient[];
 
     component['delete']();
@@ -50,21 +53,23 @@ describe('IngredientsComponent', () => {
         providers: [{ provide: IngredientService, useValue: service }, { provide: MessageService, useValue: { add: vi.fn(), clear: vi.fn() } }, admin],
       });
       TestBed.overrideComponent(IngredientsComponent, { set: { template: '', imports: [] } });
-      return TestBed.createComponent(IngredientsComponent).componentInstance;
+      const component = TestBed.createComponent(IngredientsComponent).componentInstance;
+      TestBed.tick();
+      return component;
     }
 
     it('asks the backend for each page, and starts over for a search', () => {
       vi.useFakeTimers();
       const component = create();
       component['goTo']({ first: 50, rows: 25 });
-      expect(service.getAllIngredient).toHaveBeenLastCalledWith(3, 25, undefined, undefined);
+      expect(service.getAllIngredient).toHaveBeenLastCalledWith(3, 25, undefined, undefined, undefined);
 
       component['searchText'].next('ho');
       component['searchText'].next('hon ');
       vi.advanceTimersByTime(300);
       vi.useRealTimers();
       expect(service.getAllIngredient).toHaveBeenCalledTimes(3);
-      expect(service.getAllIngredient).toHaveBeenLastCalledWith(1, 25, undefined, 'hon');
+      expect(service.getAllIngredient).toHaveBeenLastCalledWith(1, 25, undefined, 'hon', undefined);
     });
 
     it('goes back a page when the last one became empty', () => {
@@ -122,12 +127,12 @@ describe('IngredientsComponent', () => {
       const { fixture, element } = open();
       const error = element.querySelector('app-load-error')!;
       expect(error.textContent).toContain('The ingredients could not be loaded.');
-      expect(element.querySelector('[role=status]')?.textContent).toBe('');
+      expect(element.querySelector('output')?.textContent).toBe('');
 
       error.querySelector('button')!.click();
       fixture.detectChanges();
       expect(element.querySelector('app-load-error')).toBeNull();
-      expect(element.querySelector('[role=status]')?.textContent).toBe('1 ingredient found');
+      expect(element.querySelector('output')?.textContent).toBe('1 ingredient found');
     });
 
     it('saves with Enter, but links the errors to their fields first', () => {
@@ -153,6 +158,59 @@ describe('IngredientsComponent', () => {
       expect(name.hasAttribute('aria-invalid')).toBe(false);
       expect(service.updateIngredient).toHaveBeenCalledOnce();
       expect(component['editing']).toBeNull();
+    });
+  });
+
+  describe('missing values', () => {
+    const flour: Ingredient = { id: 'i1', name: 'Flour', missing_in_recipes: 3 };
+    const getAllIngredient = vi.fn();
+
+    beforeEach(() => getAllIngredient.mockReset().mockReturnValue(of({ data: [flour], pagination: { total: 60 } })));
+
+    async function open(url: string, isAdmin: boolean) {
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([{ path: 'app/ingredients', component: IngredientsComponent }], withComponentInputBinding()),
+          { provide: IngredientService, useValue: { getAllIngredient } },
+          { provide: MessageService, useValue: { add: vi.fn(), clear: vi.fn() } },
+          { provide: AuthService, useValue: { isAdmin: signal(isAdmin) } },
+        ],
+      });
+      const harness = await RouterTestingHarness.create();
+      const component = await harness.navigateByUrl(url, IngredientsComponent);
+      harness.detectChanges();
+      return { harness, component, element: harness.routeNativeElement! };
+    }
+
+    it('starts at the first page when it is turned on or off, and shows the number of recipes', async () => {
+      const { harness, component, element } = await open('/app/ingredients', true);
+      expect(getAllIngredient).toHaveBeenCalledExactlyOnceWith(1, 25, undefined, undefined, undefined);
+      expect(element.textContent).not.toContain('Recipes');
+      component['goTo']({ first: 25, rows: 25 });
+
+      element.querySelector<HTMLInputElement>('#missing')!.click();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      expect(TestBed.inject(Router).url).toBe('/app/ingredients?missing=true');
+      expect(getAllIngredient).toHaveBeenLastCalledWith(1, 25, undefined, undefined, 'true');
+      expect([...element.querySelectorAll('tbody td')].map(cell => cell.textContent.trim())).toContain('3');
+
+      component['showMissing'](false);
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      expect(TestBed.inject(Router).url).toBe('/app/ingredients');
+      expect(getAllIngredient).toHaveBeenLastCalledWith(1, 25, undefined, undefined, undefined);
+    });
+
+    it('says when nothing is missing', async () => {
+      getAllIngredient.mockReturnValue(of({ data: [], pagination: { total: 0 } }));
+      expect((await open('/app/ingredients?missing=true', true)).element.textContent).toContain('No missing values.');
+    });
+
+    it('is for admins only', async () => {
+      const { element } = await open('/app/ingredients?missing=true', false);
+      expect(element.querySelector('#missing')).toBeNull();
+      expect(getAllIngredient).toHaveBeenCalledExactlyOnceWith(1, 25, undefined, undefined, undefined);
     });
   });
 });

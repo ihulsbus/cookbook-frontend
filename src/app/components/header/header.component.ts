@@ -27,7 +27,7 @@ export class HeaderComponent {
   protected readonly userMenu = computed<MenuItem[]>(() => [
     { label: 'Profile', routerLink: '/app/profile' },
     { label: 'Trash', routerLink: '/app/trash' },
-    ...(this.auth.isAdmin() ? [{ label: 'Tags', routerLink: '/app/tags' }] : []),
+    ...(this.auth.isAdmin() ? [{ label: 'Admin', routerLink: '/app/admin' }] : []),
     { separator: true },
     { label: 'Logout', command: () => this.auth.logout() },
   ]);

@@ -1,8 +1,5 @@
 <div class="mx-auto max-w-4xl p-4 md:px-6">
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-    <h1 class="text-3xl font-medium">Units</h1>
-    <a routerLink="/app/ingredients" class="inline-flex min-h-11 items-center underline">Ingredients</a>
-  </div>
+  <h1 class="mb-4 text-3xl font-medium">Units</h1>
 
   @if (units(); as units) {
     <p-table [value]="units" dataKey="id">
@@ -11,9 +8,7 @@
           <th scope="col">Name</th>
           <th scope="col">Measures</th>
           <th scope="col">Equals</th>
-          @if (isAdmin()) {
-            <th scope="col"><span class="sr-only">Actions</span></th>
-          }
+          <th scope="col"><span class="sr-only">Actions</span></th>
         </tr>
       </ng-template>
       <ng-template #body let-unit>
@@ -21,11 +16,9 @@
           <td>{{ unit.full_name }} <span class="text-muted-color">({{ unit.short_name }})</span></td>
           <td>{{ dimension(unit.dimension)?.label }}</td>
           <td>{{ unit.to_base }} {{ dimension(unit.dimension)?.base }}</td>
-          @if (isAdmin()) {
-            <td class="row-actions text-right">
-              <p-button size="small" icon="pi pi-pencil" [ariaLabel]="'Edit ' + unit.full_name" [rounded]="true" [outlined]="true" (onClick)="edit(unit)" />
-            </td>
-          }
+          <td class="row-actions text-right">
+            <p-button size="small" icon="pi pi-pencil" [ariaLabel]="'Edit ' + unit.full_name" [rounded]="true" [outlined]="true" (onClick)="edit(unit)" />
+          </td>
         </tr>
       </ng-template>
       <ng-template #emptymessage>

@@ -21,5 +21,9 @@ export interface Category {
      * Name of a category
      */
     name: string;
+    /**
+     * Number of recipes with this category, including private ones and those in the trash. Only returned to admins, by GET /metadata/category.
+     */
+    readonly recipe_count?: number;
 }
 

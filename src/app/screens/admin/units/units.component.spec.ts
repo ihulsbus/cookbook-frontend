@@ -1,11 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
-import { Unit, UnitService } from '../../lib/api-client';
-import { AuthService } from '../../lib/auth/auth.service';
+import { Unit, UnitService } from '../../../lib/api-client';
 import { UnitsComponent } from './units.component';
 
 describe('UnitsComponent', () => {
@@ -19,13 +16,11 @@ describe('UnitsComponent', () => {
     service.getAllUnits.mockReturnValue(of({ data: [cup, gram] }));
   });
 
-  function create(isAdmin = true) {
+  function create() {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
         { provide: UnitService, useValue: service },
         { provide: MessageService, useValue: messages },
-        { provide: AuthService, useValue: { isAdmin: signal(isAdmin) } },
       ],
     });
     const fixture = TestBed.createComponent(UnitsComponent);
@@ -36,10 +31,6 @@ describe('UnitsComponent', () => {
   it('shows how units convert, grouped by what they measure', () => {
     const rows = [...create().element.querySelectorAll('tbody tr')].map(row => [...row.querySelectorAll('td')].slice(0, 3).map(cell => cell.textContent.trim()));
     expect(rows).toEqual([['Gram (g)', 'Weight', '1 g'], ['Cup (c)', 'Volume', '236.588 ml']]);
-  });
-
-  it('lets only admins edit', () => {
-    expect(create(false).element.querySelector('button')).toBeNull();
   });
 
   it('saves a changed unit', () => {
