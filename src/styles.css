@@ -83,6 +83,12 @@
     white-space: normal;
   }
 
+  /* Everyone can make up tags, so one long word must not be wider than a phone. */
+  .p-tag,
+  .p-autocomplete-chip {
+    overflow-wrap: anywhere;
+  }
+
   /* Page numbers do the same with large text. */
   .p-paginator-pages {
     flex-wrap: wrap;

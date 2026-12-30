@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { RecipeInstructionStep } from './recipeInstructionStep';
+import { RecipeSource } from './recipeSource';
 import { RecipeIngredientLine } from './recipeIngredientLine';
 import { RecipeMetadata } from './recipeMetadata';
 import { Visibility } from './visibility';
@@ -21,6 +22,10 @@ export interface RecipeInput {
     description?: string;
     serving_count?: number;
     visibility?: Visibility;
+    /**
+     * Replaces the whole source. Null removes it.
+     */
+    source?: RecipeSource | null;
     /**
      * The complete list. Each ingredient may appear once.
      */

@@ -1,0 +1,10 @@
+@if (source().type === 'own') {
+  Own recipe
+} @else {
+  From:
+  @if (link(); as url) {
+    <a class="underline" [class.italic]="published()" [href]="url" target="_blank" rel="noopener noreferrer">{{ title() }}<span class="sr-only"> (opens in a new tab)</span></a>{{ details() }}
+  } @else {
+    <span [class.italic]="published()">{{ title() }}</span>{{ details() }}
+  }
+}

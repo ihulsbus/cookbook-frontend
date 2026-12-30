@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { createRecipe, logIn, unique } from './support';
+import { createRecipe, expectSuccess, logIn, openOnceShared, unique } from './support';
 
 test('logs in, and shows nothing to visitors who have not', async ({ browser, page: visitor }) => {
   await visitor.goto('/app/recipes');
@@ -100,6 +100,82 @@ test('keeps changed amounts and details after a reload', async ({ browser }) => 
   for (const text of ['Hot and red', '45 minutes', 'Chinese', 'Easy', 'Vegetarian']) {
     await expect(page.getByText(text)).toBeVisible();
   }
+});
+
+test('creates a tag while editing a recipe, and picks the existing one for a different spelling', async ({ browser }) => {
+  const alice = await logIn(browser, 'alice');
+  const { page, api } = alice;
+  const known = unique('Végan');
+  await expectSuccess(await api.post('metadata/tag', { data: { name: known } }));
+  const id = await createRecipe(alice, unique('Stew'));
+  await page.goto(`/app/recipes/${id}/edit`);
+
+  const picker = page.getByRole('combobox', { name: 'Tags' });
+  await picker.fill(known.toUpperCase().replace('É', 'E'));
+  await page.getByRole('option', { name: known, exact: true }).last().click();
+
+  const created = unique('Party food');
+  await picker.fill(created);
+  await page.getByRole('option', { name: `Create "${created}"` }).click();
+  await expect(page.getByText('Tag created')).toBeVisible();
+
+  // Someone else adds a tag after this page was opened, so the page only finds out from the backend.
+  const unseen = unique('Late');
+  await expectSuccess(await api.post('metadata/tag', { data: { name: unseen } }));
+  await picker.fill(unseen.toUpperCase());
+  await page.getByRole('option', { name: `Create "${unseen.toUpperCase()}"` }).click();
+  await expect(page.locator('.p-autocomplete-chip')).toHaveText([known, created, unseen]);
+
+  await choose(page, 'Cuisine', 'Chinese');
+  await choose(page, 'Difficulty', 'Easy');
+  await save(page);
+  for (const tag of [known, created, unseen]) {
+    await expect(page.getByRole('main').getByText(tag, { exact: true })).toBeVisible();
+  }
+});
+
+test('says where a recipe comes from, also to someone it is shared with', async ({ browser }) => {
+  const [alice, bob] = await Promise.all([logIn(browser, 'alice'), logIn(browser, 'bob')]);
+  const { page } = alice;
+  const name = unique('Pie');
+  const id = await createRecipe(alice, name);
+  await expectSuccess(await alice.api.put(`recipe/${id}/shares`, { data: { target_type: 'user', target_id: bob.userId, permission: 'read' } }));
+  const edit = () => page.goto(`/app/recipes/${id}/edit`);
+
+  await edit();
+  await choose(page, 'Where is this recipe from?', 'Book');
+  await page.getByLabel('Title').fill('Pies');
+  await page.getByLabel('Author').fill('A. Baker');
+  await page.getByLabel('Page').fill('112');
+  await page.getByLabel('ISBN').fill('0-306-40615-3');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('This is not a valid ISBN.')).toBeVisible();
+  await page.getByLabel('ISBN').fill('0-306-40615-2');
+  await save(page);
+
+  for (const reader of [page, bob.page]) {
+    await openOnceShared(reader, id, name);
+    await expect(reader.locator('app-recipe-source')).toContainText(/From:\s+Pies.*, A\. Baker, p\. 112/);
+    const link = reader.getByRole('link', { name: /^Pies/ });
+    await expect(link).toHaveAttribute('href', /9780306406157/);
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  }
+
+  await edit();
+  await expect(page.getByLabel('ISBN')).toHaveValue('9780306406157');
+  await choose(page, 'Where is this recipe from?', 'Website');
+  await expect(page.getByLabel('ISBN')).toHaveCount(0);
+  await page.locator('#source-url').fill('javascript:alert(1)');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Enter a full link')).toBeVisible();
+  await page.locator('#source-url').fill('https://example.com/pie');
+  await save(page);
+  await expect(page.getByRole('link', { name: /^Pies/ })).toHaveAttribute('href', 'https://example.com/pie');
+
+  await edit();
+  await choose(page, 'Where is this recipe from?', 'Own recipe');
+  await save(page);
+  await expect(page.getByText('Own recipe')).toBeVisible();
 });
 
 // KIT-50: the links went to /undefined, and the order was arbitrary.

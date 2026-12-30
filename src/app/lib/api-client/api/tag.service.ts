@@ -20,6 +20,8 @@ import { Observable }                                        from 'rxjs';
 import { PaginatedTagResponse } from '../model/paginatedTagResponse';
 // @ts-ignore
 import { Tag } from '../model/tag';
+// @ts-ignore
+import { TagConflict } from '../model/tagConflict';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -94,7 +96,7 @@ export class TagService {
 
     /**
      * Create tag
-     * Create a tag
+     * Create a tag. Allowed for every user. A name that differs from an existing one only in case, accents or whitespace is refused with a 409 that returns the existing tag.
      * @param tag Body to create a tag. ID field must be omitted. If presented, the ID field will be ignored.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
@@ -167,7 +169,7 @@ export class TagService {
 
     /**
      * Delete tag
-     * Delete a tag
+     * Delete a tag and remove it from every recipe. Admins only. Its name can be used again afterwards.
      * @param tagID UUID of a tag
      * @param body No Body
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -407,7 +409,7 @@ export class TagService {
 
     /**
      * Update a tag
-     * Update a tag
+     * Rename a tag on every recipe that has it. Admins only. A 409 returns the tag that already has the name; changing only the case or accents of the tag itself is allowed.
      * @param tagID UUID of a tag
      * @param tag Body to update a tag. the ID field is ignored  
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

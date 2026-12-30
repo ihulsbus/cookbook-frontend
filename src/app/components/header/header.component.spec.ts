@@ -10,7 +10,7 @@ describe('HeaderComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', component: ProfileComponent }]),
-        { provide: AuthService, useValue: { user: signal(null) } },
+        { provide: AuthService, useValue: { user: signal(null), isAdmin: signal(false) } },
       ],
     });
     const fixture = TestBed.createComponent(HeaderComponent);
@@ -22,5 +22,13 @@ describe('HeaderComponent', () => {
     const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav a')];
     expect(links.map(link => link.getAttribute('href'))).toContain('/app/ingredients');
     expect(links.filter(link => link.getAttribute('aria-current') === 'page').map(link => link.textContent)).toEqual(['Recipes']);
+  });
+
+  it.each([[true], [false]])('links to the tags for admins only (admin: %s)', admin => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: { user: signal(null), isAdmin: signal(admin) } }],
+    });
+    const header = TestBed.createComponent(HeaderComponent).componentInstance;
+    expect(header['userMenu']().some(({ routerLink }) => routerLink === '/app/tags')).toBe(admin);
   });
 });

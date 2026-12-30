@@ -21,5 +21,9 @@ export interface Tag {
      * Name of the tag
      */
     name: string;
+    /**
+     * Number of recipes with this tag, including private ones and those in the trash. Only returned to admins, by GET /metadata/tag.
+     */
+    readonly recipe_count?: number;
 }
 

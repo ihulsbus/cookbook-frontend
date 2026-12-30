@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { createRecipe, logIn, unique } from './support';
+import { createRecipe, logIn, openOnceShared, unique } from './support';
 
 test('shares a recipe with someone, who can edit it only when allowed', async ({ browser }) => {
   const alice = await logIn(browser, 'alice');
@@ -119,12 +119,4 @@ async function openShareDialog(page: Page, id: string, name: string): Promise<Lo
   await page.goto(`/app/recipes/${id}`);
   await page.getByRole('button', { name: /Share$/ }).click();
   return page.getByRole('dialog', { name: `Share ${name}` });
-}
-
-/** The other services hear about a share a moment later, through RabbitMQ. */
-async function openOnceShared(page: Page, id: string, name: string): Promise<void> {
-  await expect(async () => {
-    await page.goto(`/app/recipes/${id}`);
-    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 20_000 });
 }

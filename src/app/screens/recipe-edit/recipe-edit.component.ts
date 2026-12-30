@@ -20,6 +20,8 @@ import { IngredientEditorComponent } from '../../components/ingredient-editor/in
 import { LoadErrorComponent } from '../../components/load-error/load-error.component';
 import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
 import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
+import { SourceEditorComponent } from '../../components/source-editor/source-editor.component';
+import { TagPickerComponent } from '../../components/tag-picker/tag-picker.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import {
   BffService,
@@ -79,7 +81,9 @@ interface DeletedStep {
     RouterLink,
     SelectModule,
     SkeletonModule,
+    SourceEditorComponent,
     StepEditorDirective,
+    TagPickerComponent,
     TextareaModule,
   ],
 })
@@ -108,6 +112,8 @@ export class RecipeEditComponent {
   protected readonly loadError = signal('');
   protected readonly attempt = signal(0);
   protected readonly saving = signal(false);
+  /** A tag that is still being created would be missing from the recipe. */
+  protected readonly creatingTag = signal(false);
   protected readonly uploading = signal(false);
   protected readonly invalid = showsError;
   protected readonly cover = signal<ImageData | undefined>(undefined);
@@ -334,6 +340,10 @@ export class RecipeEditComponent {
         this.messages.add({ severity: 'error', summary: 'Not uploaded', detail: apiErrorMessage(error, 'The cover image could not be uploaded.') });
       },
     });
+  }
+
+  protected addTag(tag: Tag): void {
+    this.tagCatalog.items.update(tags => (tags.some(({ id }) => id === tag.id) ? tags : [...tags, tag]));
   }
 
   protected loadCatalogs(): void {

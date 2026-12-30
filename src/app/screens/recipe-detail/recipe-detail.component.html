@@ -21,6 +21,9 @@
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
       <section class="flex min-w-0 flex-col justify-center gap-3 md:gap-4">
         <h1 class="text-3xl font-bold break-words md:text-6xl md:tracking-[-0.02em]">{{ recipe.name }}</h1>
+        @if (recipe.source; as source) {
+          <app-recipe-source class="wrap-anywhere text-muted-color" [source]="source" />
+        }
         <p class="text-muted-color">{{ recipe.description }}</p>
         <div class="flex flex-wrap gap-x-4 gap-y-1 text-muted-color">
           @if (recipe.metadata?.preparation_time; as minutes) {

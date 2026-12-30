@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createRecipe, logIn, unique } from './support';
+import { createRecipe, expectSuccess, logIn, unique } from './support';
 
 test('finds an ingredient while typing, and asks before creating a similar one', async ({ browser }) => {
   const alice = await logIn(browser, 'alice');
@@ -81,4 +81,41 @@ test('does not offer catalogue administration to others', async ({ browser }) =>
   await page.getByRole('link', { name: 'Units' }).click();
   await expect(page.getByRole('cell', { name: 'Gram (g)', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Edit/ })).toHaveCount(0);
+});
+
+test('lets an admin rename and delete a tag', async ({ browser }) => {
+  const { page, api } = await logIn(browser, 'carol');
+  const [name, taken, renamed] = [unique('Festive'), unique('Taken'), unique('Holiday')];
+  for (const tag of [name, taken]) {
+    await expectSuccess(await api.post('metadata/tag', { data: { name: tag } }));
+  }
+
+  await page.getByRole('button', { name: 'User menu' }).click();
+  await page.getByRole('menuitem', { name: 'Tags' }).click();
+  await page.getByRole('searchbox', { name: 'Search tags' }).fill(name);
+  await page.getByRole('button', { name: `Rename ${name}` }).click();
+  const dialog = page.getByRole('dialog', { name: 'Rename tag' });
+  await dialog.getByLabel('Name').fill(taken.toUpperCase());
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText(`The tag "${taken}" already exists.`)).toBeVisible();
+  await dialog.getByLabel('Name').fill(renamed);
+  await dialog.getByLabel('Name').press('Enter');
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('searchbox', { name: 'Search tags' }).fill(renamed);
+  await page.getByRole('button', { name: `Delete ${renamed}` }).click();
+  const question = page.getByRole('dialog', { name: `Delete ${renamed}?` });
+  await expect(question).toContainText('No recipe has this tag.');
+  await question.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText('No tags found.')).toBeVisible();
+});
+
+test('keeps the tags screen from everyone else', async ({ browser }) => {
+  const { page } = await logIn(browser, 'bob');
+  await page.getByRole('button', { name: 'User menu' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Trash' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Tags' })).toHaveCount(0);
+
+  await page.goto('/app/tags');
+  await page.waitForURL('**/app/home');
 });

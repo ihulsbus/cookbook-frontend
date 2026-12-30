@@ -1,5 +1,4 @@
 .gitignore
-.openapi-generator-ignore
 README.md
 api.base.service.ts
 api.module.ts
@@ -64,10 +63,13 @@ model/recipeInstructionStep.ts
 model/recipeMetadata.ts
 model/recipePermissions.ts
 model/recipeShare.ts
+model/recipeSource.ts
+model/recipeSourceType.ts
 model/recipeWarning.ts
 model/savePartResult.ts
 model/saveResult.ts
 model/tag.ts
+model/tagConflict.ts
 model/unit.ts
 model/updateRecipeVisibilityRequest.ts
 model/userSummary.ts

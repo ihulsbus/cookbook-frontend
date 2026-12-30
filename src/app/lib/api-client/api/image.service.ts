@@ -114,10 +114,10 @@ export class ImageService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public createImage(entityType: 'recipe' | 'ingredient', entityID: string, image: Blob, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<ImageData>;
-    public createImage(entityType: 'recipe' | 'ingredient', entityID: string, image: Blob, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<ImageData>>;
-    public createImage(entityType: 'recipe' | 'ingredient', entityID: string, image: Blob, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<ImageData>>;
-    public createImage(entityType: 'recipe' | 'ingredient', entityID: string, image: Blob, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public createImage(entityType: 'recipe', entityID: string, image: Blob, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<ImageData>;
+    public createImage(entityType: 'recipe', entityID: string, image: Blob, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<ImageData>>;
+    public createImage(entityType: 'recipe', entityID: string, image: Blob, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<ImageData>>;
+    public createImage(entityType: 'recipe', entityID: string, image: Blob, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
         if (entityType === null || entityType === undefined) {
             throw new Error('Required parameter entityType was null or undefined when calling createImage.');
         }
@@ -188,7 +188,7 @@ export class ImageService {
             }
         }
 
-        let localVarPath = `/images/${this.configuration.encodeParam({name: "entityType", value: entityType, in: "path", style: "simple", explode: false, dataType: "'recipe' | 'ingredient'", dataFormat: undefined})}/${this.configuration.encodeParam({name: "entityID", value: entityID, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}`;
+        let localVarPath = `/images/${this.configuration.encodeParam({name: "entityType", value: entityType, in: "path", style: "simple", explode: false, dataType: "'recipe'", dataFormat: undefined})}/${this.configuration.encodeParam({name: "entityID", value: entityID, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}`;
         return this.httpClient.request<ImageData>('post', `${this.configuration.basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
@@ -285,15 +285,15 @@ export class ImageService {
      * @param page Page number (1-indexed)
      * @param limit Number of items per page (max 100)
      * @param entityIDs Comma-separated UUIDs, at most 100. Returns all images of these entities on one page, oldest first and with signed URLs, leaving out recipes the caller may not read. Without it, the endpoint lists every image and is restricted to admins.
-     * @param entityType Type of the entities in entityIDs
+     * @param entityType Type of the entities in entityIDs. Anything but recipe is a 400.
      * @param body No body required
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: string, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedImageResponse>;
-    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: string, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedImageResponse>>;
-    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: string, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedImageResponse>>;
-    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: string, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: 'recipe', body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedImageResponse>;
+    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: 'recipe', body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedImageResponse>>;
+    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: 'recipe', body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedImageResponse>>;
+    public getAllImages(page?: number, limit?: number, entityIDs?: string, entityType?: 'recipe', body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {
@@ -455,16 +455,16 @@ export class ImageService {
     /**
      * Search Image
      * Search for images based on their associated EntityType and EntityID
-     * @param entityType Type of the entity queried. E.g.: recipe
+     * @param entityType Type of the entity queried. Anything but recipe is a 400.
      * @param id UUID of the entity referencing in the search
      * @param body None
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public searchImage(entityType: string, id?: string, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<ImageData>;
-    public searchImage(entityType: string, id?: string, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<ImageData>>;
-    public searchImage(entityType: string, id?: string, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<ImageData>>;
-    public searchImage(entityType: string, id?: string, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public searchImage(entityType: 'recipe', id?: string, body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<ImageData>;
+    public searchImage(entityType: 'recipe', id?: string, body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<ImageData>>;
+    public searchImage(entityType: 'recipe', id?: string, body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<ImageData>>;
+    public searchImage(entityType: 'recipe', id?: string, body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
         if (entityType === null || entityType === undefined) {
             throw new Error('Required parameter entityType was null or undefined when calling searchImage.');
         }

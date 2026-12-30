@@ -3,7 +3,7 @@
     <div class="edit-bar sticky top-0 z-10 -mx-4 -mt-4 flex flex-wrap items-center gap-2 border-b border-surface bg-page px-4 py-3 [@media(height<480px)]:py-1 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
       <h1 class="mr-auto text-xl font-medium">Edit recipe</h1>
       <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" [routerLink]="['/app/recipes', id()]" />
-      <p-button label="Save" [rounded]="true" [loading]="saving()" (onClick)="confirmSave(form)" />
+      <p-button label="Save" [rounded]="true" [loading]="saving() || creatingTag()" (onClick)="confirmSave(form)" />
     </div>
 
     @for (warning of otherWarnings(); track warning.part) {
@@ -60,14 +60,19 @@
               <p-multiselect inputId="categories" [options]="categories()" optionLabel="name" dataKey="id" display="chip" placeholder="Select categories" [formControl]="metadata.controls.categories" />
             </div>
             <div class="flex min-w-0 flex-col gap-1">
-              <label for="tags">Tags</label>
-              <p-multiselect inputId="tags" [options]="tags()" optionLabel="name" dataKey="id" display="chip" placeholder="Select tags" [formControl]="metadata.controls.tags" />
+              <label id="tags-label" for="tags">Tags</label>
+              <app-tag-picker inputId="tags" labelId="tags-label" [tags]="tags()" [control]="metadata.controls.tags" [(creating)]="creatingTag" (found)="addTag($event)" />
             </div>
           }
         </div>
         @if (!form.controls.metadata) {
           <p-message severity="warn">Cooking time, cuisine, difficulty, categories and tags could not be loaded. They keep their current values when you save.</p-message>
         }
+
+        <section class="min-w-0 rounded-lg border border-surface p-4 max-[18em]:p-2">
+          <h2 class="mb-4 border-b border-surface pb-3 text-xl font-medium">Source</h2>
+          <app-source-editor [form]="form.controls.source" />
+        </section>
       </div>
 
       <div class="relative h-64 md:h-auto md:min-h-[28rem]">

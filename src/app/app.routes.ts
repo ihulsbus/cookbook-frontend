@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './lib/auth/admin.guard';
 import { authGuard } from './lib/auth/auth.guard';
 import { canEditGuard } from './lib/auth/can-edit.guard';
 import type { RecipeEditComponent } from './screens/recipe-edit/recipe-edit.component';
@@ -50,6 +51,12 @@ export const routes: Routes = [
         path: 'ingredients/units',
         title: 'Units',
         loadComponent: () => import('./screens/units/units.component').then(m => m.UnitsComponent),
+      },
+      {
+        path: 'tags',
+        title: 'Tags',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./screens/tags/tags.component').then(m => m.TagsComponent),
       },
       {
         path: 'trash',

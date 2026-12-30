@@ -13,6 +13,7 @@ import { LoadErrorComponent } from '../../components/load-error/load-error.compo
 import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
 import { RecipePhotoComponent } from '../../components/recipe-photo/recipe-photo.component';
 import { RecipeShareComponent } from '../../components/recipe-share/recipe-share.component';
+import { RecipeSourceComponent } from '../../components/recipe-source/recipe-source.component';
 import { apiErrorMessage } from '../../lib/api-error';
 import { BffService, FullRecipe } from '../../lib/api-client';
 import { difficultyName } from '../../lib/difficulty';
@@ -28,7 +29,7 @@ interface Result {
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ButtonModule, ChipModule, IngredientListComponent, LoadErrorComponent, MessageModule, RecipeDeleteComponent, RecipePhotoComponent, RecipeShareComponent, RouterLink, SkeletonModule, TagModule],
+  imports: [ButtonModule, ChipModule, IngredientListComponent, LoadErrorComponent, MessageModule, RecipeDeleteComponent, RecipePhotoComponent, RecipeShareComponent, RecipeSourceComponent, RouterLink, SkeletonModule, TagModule],
 })
 export class RecipeDetailComponent {
   private readonly bff = inject(BffService);
