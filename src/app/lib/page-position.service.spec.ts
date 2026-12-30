@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { PagePositionService, RETURN } from './page-position.service';
+import { PagePositionService, RETURN, STAY } from './page-position.service';
 
 @Component({ changeDetection: ChangeDetectionStrategy.Eager,
  template: '' })
@@ -48,6 +48,22 @@ describe('PagePositionService', () => {
     await router.navigateByUrl('/app/recipes?q=soups');
     expect(document.activeElement).not.toBe(main);
     expect(main.scrollTop).toBe(0);
+  });
+
+  it('stays where it is when only the address changes', async () => {
+    await router.navigateByUrl('/app/recipes?q=soup&x=1', { state: STAY });
+    expect(main.scrollTop).toBe(700);
+  });
+
+  it('restores the position when going back to an address that was changed without moving', async () => {
+    const changed = '/app/recipes?q=soup&x=1';
+    await router.navigateByUrl(changed, { state: STAY });
+    await router.navigateByUrl('/app/trash');
+    router.initialNavigation(); // listens to the browser's history
+    TestBed.inject(Location).back();
+    await vi.waitFor(() => expect(router.url).toBe(changed));
+    await fill();
+    expect(main.scrollTop).toBe(700);
   });
 
   it('returns to the place in the list, also after editing the recipe', async () => {

@@ -21,6 +21,11 @@ describe('PageTitleStrategy', () => {
 
     await router.navigateByUrl('/trash');
     expect(title.getTitle()).toBe('Trash – Gourmedy');
+
+    title.setTitle('Set by the page');
+    await router.navigateByUrl('/trash?page=2');
+    expect(title.getTitle()).toBe('Set by the page');
+
     await router.navigateByUrl('/');
     expect(title.getTitle()).toBe('Gourmedy');
   });

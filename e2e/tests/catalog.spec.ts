@@ -119,3 +119,47 @@ test('keeps the tags screen from everyone else', async ({ browser }) => {
   await page.goto('/app/tags');
   await page.waitForURL('**/app/home');
 });
+
+test('adds an ingredient with weights that were copied from a similar one', async ({ browser }) => {
+  const { page, api } = await logIn(browser, 'alice');
+  const [known, name, unknown] = [unique('Single cream'), unique('Pouring cream'), unique('Mystery cream')];
+  await expectSuccess(await api.post('ingredient?force=true', { data: { name: known, density_g_per_ml: '1.01' } }));
+  await expectSuccess(await api.post('ingredient?force=true', { data: { name: unknown } }));
+
+  await page.goto('/app/ingredients');
+  await page.getByRole('button', { name: /New$/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'New ingredient' });
+  const density = dialog.getByLabel('100 ml weighs');
+  const copyFrom = async (source: string) => {
+    await dialog.getByRole('combobox', { name: 'Copy values from' }).fill(source);
+    await page.getByRole('option', { name: source, exact: true }).click();
+  };
+  await dialog.getByLabel('Name', { exact: true }).fill(name);
+
+  await copyFrom(known);
+  await expect(density).toHaveValue('101');
+  await copyFrom(unknown);
+  await expect(dialog.getByText(`${unknown} has no weights to copy.`)).toBeVisible();
+  await expect(density).toHaveValue('101');
+
+  await density.fill('0');
+  await density.press('Enter');
+  await expect(density).toHaveAccessibleDescription('Enter a number above 0, or leave it empty.');
+  await expect(dialog.getByRole('button', { name: 'Create' })).toBeDisabled();
+  await density.fill('102');
+  await dialog.getByLabel('1 piece weighs').fill('30.5');
+  const create = dialog.getByRole('button', { name: /^Create/ });
+  await create.click();
+  // The names look alike, so the app may ask first.
+  await expect(async () => {
+    if (await dialog.isVisible()) {
+      await dialog.getByRole('button', { name: 'Create anyway' }).click({ timeout: 1_000 });
+    }
+    await expect(dialog).toBeHidden({ timeout: 1_000 });
+  }).toPass();
+
+  await page.getByRole('searchbox', { name: 'Search ingredients' }).fill(name);
+  const row = page.getByRole('row').filter({ hasText: name });
+  await expect(row).toContainText('1.02 g/ml');
+  await expect(row).toContainText('30.5 g');
+});

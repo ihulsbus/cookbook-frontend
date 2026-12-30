@@ -104,7 +104,7 @@ test('fits large text on a phone', async ({ browser }) => {
   await page.addInitScript(() => (Date.prototype.getHours = () => 15));
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ['/app/home', '/app/recipes', `/app/recipes/${id}`, `/app/recipes/${id}/edit`, '/app/ingredients', '/app/profile']) {
+    for (const path of ['/app/home', '/app/recipes', `/app/recipes/${id}?servings=12`, `/app/recipes/${id}`, `/app/recipes/${id}/edit`, '/app/ingredients', '/app/profile']) {
       await page.goto(path);
       await page.addStyleTag({ content: LARGE_TEXT });
       await expect(page.getByRole('main').locator('h1, .p-card').first()).toBeVisible();

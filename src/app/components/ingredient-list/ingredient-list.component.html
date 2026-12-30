@@ -16,7 +16,7 @@
               <span class="block text-sm text-muted-color">{{ line.note }}</span>
             }
           </span>
-          <span class="shrink-0">{{ amountText(line, line.unit_short_name) }}</span>
+          <span class="shrink-0">{{ scaledAmountText(line, scale()) }}</span>
         </li>
       }
     </ul>

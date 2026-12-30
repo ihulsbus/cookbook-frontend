@@ -98,7 +98,7 @@ export class IngredientService {
 
     /**
      * Create ingredient
-     * Create an ingredient. Any authenticated user may do this - the shared catalog is kept clean by duplicate prevention (KIT-77), not an admin gate: an exact normalized-name match (case, accents and whitespace insensitive) always returns 409, and a near-duplicate (similarity &gt; 0.6) returns 409 with candidates unless ?force&#x3D;true.
+     * Create an ingredient. Any authenticated user may do this - the shared catalog is kept clean by duplicate prevention (KIT-77), not an admin gate: an exact normalized-name match (case, accents and whitespace insensitive) always returns 409, and a near-duplicate (similarity &gt; 0.6) returns 409 with candidates unless ?force&#x3D;true. A density_g_per_ml or grams_per_piece must be above 0 and below 1000000 after rounding to 4 decimals, or the answer is 400.
      * @param force Skip the near-duplicate \&quot;did you mean ...?\&quot; block (KIT-77). An exact normalized-name duplicate is never skippable.
      * @param ingredient Creates an ingredient. ID field must be omitted. If presented, field will be ignored
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -502,7 +502,7 @@ export class IngredientService {
 
     /**
      * Update ingredient
-     * Update an ingredient. A density_g_per_ml or grams_per_piece that is left out is cleared.
+     * Update an ingredient. A density_g_per_ml or grams_per_piece that is left out is cleared. The others must be above 0 and below 1000000 after rounding to 4 decimals, or the answer is 400.
      * @param ingredientID UUID of an Ingredient
      * @param ingredient Updates an ingredient. ID field must be omitted. If presented, field will be ignored
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

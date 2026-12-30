@@ -8,6 +8,8 @@ const INTERACTIONS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 
 /** Pass this as the navigation's state to return to where the user was on a page. */
 export const RETURN = { returning: true };
+/** Pass this as the navigation's state when only the address changes, and the user should not notice. */
+export const STAY = { staying: true };
 
 /**
  * Takes care of the scroll position and the focus when the page changes. The header stays put and <main>
@@ -20,6 +22,7 @@ export class PagePositionService {
   private main?: HTMLElement;
   private readonly positions = new Map<string, number>();
   private returning = false;
+  private staying = false;
   private lastPath = '';
   private lastPlace = '/app/recipes';
   private stopRestoring?: () => void;
@@ -47,14 +50,17 @@ export class PagePositionService {
 
   private leave({ navigationTrigger }: NavigationStart): void {
     this.positions.set(this.router.url, this.main?.scrollTop ?? 0);
-    this.returning = navigationTrigger === 'popstate' || !!this.router.currentNavigation()?.extras.state?.['returning'];
+    const state = this.router.currentNavigation()?.extras.state;
+    const inHistory = navigationTrigger === 'popstate';
+    this.returning = inHistory || !!state?.['returning'];
+    this.staying = !inHistory && !!state?.['staying']; // the history remembers the state of an earlier navigation
   }
 
   private arrive(url: string): void {
     if (url.startsWith('/app/') && !RECIPE.test(url)) {
       this.lastPlace = url;
     }
-    if (!this.main) {
+    if (!this.main || this.staying) {
       return;
     }
     this.stopRestoring?.();
