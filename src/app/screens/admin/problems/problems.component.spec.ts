@@ -24,7 +24,7 @@ describe('ProblemsComponent', () => {
     expect(tiles.querySelectorAll('li')).toHaveLength(1);
     const link = tiles.querySelector('a')!;
     expect(link.textContent).toMatch(/12\s*ingredients cannot be converted/);
-    expect(link.getAttribute('href')).toBe('/app/ingredients?missing=true');
+    expect(link.getAttribute('href')).toBe('/app/admin/ingredients?missing=true');
   });
 
   it('says when there is nothing to fix', () => {

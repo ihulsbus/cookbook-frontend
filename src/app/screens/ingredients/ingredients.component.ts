@@ -128,8 +128,9 @@ export class IngredientsComponent {
     this.load();
   }
 
+  /** Stays on the current address, because the admin area has this screen too. */
   protected showMissing(missing: boolean): void {
-    void this.router.navigate(['/app/ingredients'], { queryParams: { missing: missing || null }, replaceUrl: true, state: STAY });
+    void this.router.navigate([], { queryParams: { missing: missing || null }, replaceUrl: true, state: STAY });
   }
 
   protected deletingNames(): string {

@@ -20,7 +20,7 @@ const TILES: Record<AdminProblem.KindEnum, Tile> = {
     title: 'Density or weight',
     one: 'ingredient cannot be converted in recipes',
     many: 'ingredients cannot be converted in recipes',
-    path: '/app/ingredients',
+    path: '/app/admin/ingredients',
     queryParams: { missing: true },
   },
 };

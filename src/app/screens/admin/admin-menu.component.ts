@@ -1,10 +1,10 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { environment } from '../../../environments/environment';
 
 const START = { label: 'Data to fix', path: '/app/admin' };
 const SECTIONS = [
-  { label: 'Ingredients', path: '/app/ingredients' },
+  { label: 'Ingredients', path: '/app/admin/ingredients' },
   { label: 'Units', path: '/app/admin/units' },
   { label: 'Tags', path: '/app/admin/tags' },
   { label: 'Categories', path: '/app/admin/categories' },
@@ -20,7 +20,7 @@ const SECTIONS = [
       <ul>
         @for (section of sections(); track section.path) {
           <li>
-            <a [routerLink]="section.path" routerLinkActive="bg-emphasis font-semibold" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="flex min-h-11 items-center rounded-md px-3 hover:bg-emphasis active:opacity-70">{{ section.label }}</a>
+            <a [routerLink]="section.path" routerLinkActive="bg-emphasis font-semibold" [routerLinkActiveOptions]="samePage" ariaCurrentWhenActive="page" class="flex min-h-11 items-center rounded-md px-3 hover:bg-emphasis active:opacity-70">{{ section.label }}</a>
           </li>
         }
         @for (link of external; track link.label) {
@@ -41,6 +41,8 @@ export class AdminMenuComponent {
   /** Whether to link to the start page too. */
   readonly withStart = input(false, { transform: booleanAttribute });
 
+  /** A filter in the address does not make it another section. */
+  protected readonly samePage: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' };
   protected readonly sections = computed(() => (this.withStart() ? [START, ...SECTIONS] : SECTIONS));
   protected readonly external = externalLinks(environment.admin);
 }

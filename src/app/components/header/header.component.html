@@ -5,7 +5,7 @@
 
   <nav class="hidden grow self-stretch md:block" aria-label="Main">
     <ul class="flex h-full flex-wrap">
-      @for (page of pages; track page.path) {
+      @for (page of pages(); track page.path) {
         <li>
           <a [routerLink]="page.path" routerLinkActive="border-primary! text-color!" ariaCurrentWhenActive="page" class="flex h-full min-h-11 items-center border-b-2 border-transparent px-4 font-semibold text-muted-color hover:text-color focus-visible:-outline-offset-2">{{ page.label }}</a>
         </li>
@@ -23,6 +23,6 @@
         }
       </button>
     }
-    <p-menu #menu [model]="userMenu()" [popup]="true" />
+    <p-menu #menu [model]="userMenu" [popup]="true" />
   </div>
 </header>
