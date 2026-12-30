@@ -1,4 +1,4 @@
-<p-autocomplete [inputId]="inputId()" [ariaLabelledBy]="labelId()" appendTo="body" [multiple]="true" [dropdown]="true" dropdownAriaLabel="Show all tags" [suggestions]="options()" optionLabel="name" dataKey="id" [forceSelection]="true" [delay]="100" [maxlength]="maxLength" emptyMessage="No tags yet. Type to create one." [fluid]="true" placeholder="Type to find or create" [formControl]="control()" (input)="typing()" (completeMethod)="search($event.query)" (onSelect)="select($event.value)">
+<p-autocomplete [inputId]="inputId()" [ariaLabelledBy]="labelId()" appendTo="body" [motionOptions]="closeAtOnce" [multiple]="true" [dropdown]="true" dropdownAriaLabel="Show all tags" [suggestions]="options()" optionLabel="name" dataKey="id" [forceSelection]="true" [delay]="100" [maxlength]="maxLength" emptyMessage="No tags yet. Type to create one." [fluid]="true" placeholder="Type to find or create" [formControl]="control()" (input)="typing()" (completeMethod)="search($event.query)" (onSelect)="select($event.value)">
   <ng-template #item let-option>
     <span>
       @if (!option.id) {

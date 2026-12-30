@@ -7,6 +7,7 @@ import { ButtonModule } from 'primeng/button';
 import { catchError, map, of, Subject, switchMap } from 'rxjs';
 import { apiErrorMessage } from '../../lib/api-error';
 import { Ingredient, IngredientService } from '../../lib/api-client';
+import { CLOSE_AT_ONCE } from '../../lib/close-at-once';
 import { SimilarIngredients, similarIngredients } from '../../lib/ingredient-conflict';
 
 export type PickedIngredient = Pick<Ingredient, 'id' | 'name'>;
@@ -36,6 +37,7 @@ export class IngredientPickerComponent {
 
   private readonly autocomplete = viewChild.required(AutoComplete);
 
+  protected readonly closeAtOnce = CLOSE_AT_ONCE;
   /** Null, and not empty, while nothing was found yet: PrimeNG 22 takes an empty list for the result of the search. */
   protected readonly options = signal<Option[] | null>(null);
   protected readonly searchFailed = signal(false);
