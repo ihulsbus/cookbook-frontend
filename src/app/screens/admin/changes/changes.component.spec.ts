@@ -82,7 +82,7 @@ describe('ChangesComponent', () => {
     expect(element.textContent).toContain('The changes could not be loaded.');
     click('Try again');
     expect(service.getAdminChanges).toHaveBeenLastCalledWith(undefined, undefined, undefined, undefined, undefined, 'c2', 25);
-    expect(element.querySelectorAll('ul > li').length).toBe(3);
+    expect(element.querySelectorAll('ul > li')).toHaveLength(3);
     expect(element.textContent).not.toContain('Show more');
   });
 

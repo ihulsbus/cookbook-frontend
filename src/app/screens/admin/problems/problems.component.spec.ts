@@ -21,7 +21,7 @@ describe('ProblemsComponent', () => {
 
   it('links to the list where a problem can be fixed', () => {
     const { tiles } = open([{ kind: 'missing_values', count: 12 }, { kind: 'from the future', count: 1 }]);
-    expect(tiles.querySelectorAll('li').length).toBe(1);
+    expect(tiles.querySelectorAll('li')).toHaveLength(1);
     const link = tiles.querySelector('a')!;
     expect(link.textContent).toMatch(/12\s*ingredients cannot be converted/);
     expect(link.getAttribute('href')).toBe('/app/ingredients?missing=true');
