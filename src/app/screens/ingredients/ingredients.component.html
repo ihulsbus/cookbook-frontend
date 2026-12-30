@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-7xl p-4 md:px-6 lg:px-8">
   <h1 class="mb-4 text-3xl font-medium wrap-anywhere hyphens-auto">Ingredients</h1>
 
-  <p role="status" class="sr-only">{{ found() }}</p>
+  <output class="sr-only">{{ found() }}</output>
   @if (ingredients(); as page) {
     <p-table [value]="page" dataKey="id" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="goTo($event)" [paginator]="true" [first]="first()" [rows]="rows()" [totalRecords]="total()" [rowsPerPageOptions]="[10, 25, 50]" [(selection)]="selected" [loading]="loading()">
       <ng-template #caption>

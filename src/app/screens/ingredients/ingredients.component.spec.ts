@@ -127,12 +127,12 @@ describe('IngredientsComponent', () => {
       const { fixture, element } = open();
       const error = element.querySelector('app-load-error')!;
       expect(error.textContent).toContain('The ingredients could not be loaded.');
-      expect(element.querySelector('[role=status]')?.textContent).toBe('');
+      expect(element.querySelector('output')?.textContent).toBe('');
 
       error.querySelector('button')!.click();
       fixture.detectChanges();
       expect(element.querySelector('app-load-error')).toBeNull();
-      expect(element.querySelector('[role=status]')?.textContent).toBe('1 ingredient found');
+      expect(element.querySelector('output')?.textContent).toBe('1 ingredient found');
     });
 
     it('saves with Enter, but links the errors to their fields first', () => {

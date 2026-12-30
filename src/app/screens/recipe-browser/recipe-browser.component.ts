@@ -94,17 +94,22 @@ export class RecipeBrowserComponent {
     // The list of recipes is fine without knowing this.
     const isGone = (request: Observable<unknown>) => request.pipe(map(() => false), catchError(error => of(isNotFound(error))));
     return forkJoin([tag ? isGone(this.tagService.getTag(tag)) : of(false), category ? isGone(this.categoryService.getCategory(category)) : of(false)]).pipe(
-      map(([noTag, noCategory]) => (noTag ? 'tag' : noCategory ? 'category' : undefined)),
+      map(([noTag, noCategory]) => {
+        if (noTag) {
+          return 'tag';
+        }
+        return noCategory ? 'category' : undefined;
+      }),
     );
   }
 
   protected applyScope(scope: Scope): void {
-    this.router.navigate(['/app/recipes'], { queryParams: { scope: scope === 'all' ? null : scope, page: null }, queryParamsHandling: 'merge' });
+    void this.router.navigate(['/app/recipes'], { queryParams: { scope: scope === 'all' ? null : scope, page: null }, queryParamsHandling: 'merge' });
   }
 
   protected applyFilter(filter: RecipeFilter): void {
     // A new filter starts at the first page.
-    this.router.navigate(['/app/recipes'], {
+    void this.router.navigate(['/app/recipes'], {
       queryParams: { q: filter.q || null, category: filter.category || null, tag: filter.tag || null, page: null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
@@ -117,6 +122,6 @@ export class RecipeBrowserComponent {
   }
 
   protected goToPage({ page = 0 }: PaginatorState): void {
-    this.router.navigate(['/app/recipes'], { queryParams: { page: page + 1 }, queryParamsHandling: 'merge' });
+    void this.router.navigate(['/app/recipes'], { queryParams: { page: page + 1 }, queryParamsHandling: 'merge' });
   }
 }

@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-4xl p-4 md:px-6">
   <h1 class="mb-4 text-3xl font-medium">{{ title() }}</h1>
 
-  <p role="status" class="sr-only">{{ found() }}</p>
+  <output class="sr-only">{{ found() }}</output>
   @if (shown(); as entries) {
     <p-table [value]="entries" dataKey="id" [paginator]="entries.length > 25" [rows]="25" [(first)]="first">
       <ng-template #caption>

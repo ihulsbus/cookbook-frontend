@@ -59,7 +59,8 @@ export class NamedListComponent implements OnInit {
   /** Read out after a search. */
   protected readonly found = computed(() => {
     const count = this.shown()?.length ?? 0;
-    return this.query() && !this.loadError() ? `${count || 'No'} ${count === 1 ? this.kind() : this.plural()} found` : '';
+    const name = count === 1 ? this.kind() : this.plural();
+    return this.query() && !this.loadError() ? `${count || 'No'} ${name} found` : '';
   });
 
   /** The entry that gets another name, or one without an ID to create. */
@@ -77,12 +78,14 @@ export class NamedListComponent implements OnInit {
 
   protected readonly loss = computed(() => {
     const count = this.deleting()?.recipe_count ?? 0;
-    return count ? `${count} ${count === 1 ? 'recipe loses' : 'recipes lose'} this ${this.kind()}.` : `No recipe has this ${this.kind()}.`;
+    const recipesLose = count === 1 ? 'recipe loses' : 'recipes lose';
+    return count ? `${count} ${recipesLose} this ${this.kind()}.` : `No recipe has this ${this.kind()}.`;
   });
   protected readonly mergeEffect = computed(() => {
     const { name = '', recipe_count = 0 } = this.merging()?.from ?? {};
     const into = this.others().find(({ id }) => id === this.into())?.name ?? `another ${this.kind()}`;
-    const recipes = recipe_count ? `${recipe_count} ${recipe_count === 1 ? 'recipe gets' : 'recipes get'} ${into} instead of ${name}.` : `No recipe has ${name}.`;
+    const recipesGet = recipe_count === 1 ? 'recipe gets' : 'recipes get';
+    const recipes = recipe_count ? `${recipe_count} ${recipesGet} ${into} instead of ${name}.` : `No recipe has ${name}.`;
     return `${recipes} ${name} is then deleted. This cannot be undone.`;
   });
 

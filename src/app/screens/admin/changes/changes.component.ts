@@ -40,7 +40,7 @@ const NO_NAME = 'Name unavailable';
 const SYSTEM = { id: 'system', name: 'System' };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-const day = (value: string | undefined): string => (value && DAY.test(value) && !isNaN(Date.parse(value)) ? value : '');
+const day = (value: string | undefined): string => (value && DAY.test(value) && !Number.isNaN(Date.parse(value)) ? value : '');
 
 /** Who changed shared data. The filters live in the URL, so other screens can link to the history of one entry. */
 @Component({
@@ -122,7 +122,7 @@ export class ChangesComponent {
 
   protected apply(filter: { kind?: string | null; user?: string | null; from?: string; until?: string }): void {
     const queryParams = Object.fromEntries(Object.entries(filter).map(([name, value]) => [name, value || null]));
-    this.router.navigate(['/app/admin/changes'], { queryParams, queryParamsHandling: 'merge', replaceUrl: true, state: STAY });
+    void this.router.navigate(['/app/admin/changes'], { queryParams, queryParamsHandling: 'merge', replaceUrl: true, state: STAY });
   }
 
   protected kindLabel(kind: ChangeKind): string {

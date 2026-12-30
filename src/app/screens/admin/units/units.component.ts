@@ -61,7 +61,7 @@ export class UnitsComponent {
   protected load(): void {
     this.loadError.set('');
     fetchAllPages<Unit>((page, limit) => this.unitService.getAllUnits(page, limit)).subscribe({
-      next: units => this.units.set(units.sort(byDimensionAndSize)),
+      next: units => this.units.set([...units].sort(byDimensionAndSize)),
       error: error => {
         this.units.set([]);
         this.loadError.set(apiErrorMessage(error, 'The units could not be loaded.'));
