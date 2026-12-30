@@ -170,7 +170,7 @@ describe('IngredientsComponent', () => {
     async function open(url: string, isAdmin: boolean) {
       TestBed.configureTestingModule({
         providers: [
-          provideRouter([{ path: 'app/ingredients', component: IngredientsComponent }], withComponentInputBinding()),
+          provideRouter(['app/ingredients', 'app/admin/ingredients'].map(path => ({ path, component: IngredientsComponent })), withComponentInputBinding()),
           { provide: IngredientService, useValue: { getAllIngredient } },
           { provide: MessageService, useValue: { add: vi.fn(), clear: vi.fn() } },
           { provide: AuthService, useValue: { isAdmin: signal(isAdmin) } },
@@ -182,8 +182,8 @@ describe('IngredientsComponent', () => {
       return { harness, component, element: harness.routeNativeElement! };
     }
 
-    it('starts at the first page when it is turned on or off, and shows the number of recipes', async () => {
-      const { harness, component, element } = await open('/app/ingredients', true);
+    it.each(['/app/ingredients', '/app/admin/ingredients'])('starts at the first page when it is turned on or off, shows the number of recipes, and stays on %s', async path => {
+      const { harness, component, element } = await open(path, true);
       expect(getAllIngredient).toHaveBeenCalledExactlyOnceWith(1, 25, undefined, undefined, undefined);
       expect(element.textContent).not.toContain('Recipes');
       component['goTo']({ first: 25, rows: 25 });
@@ -191,14 +191,14 @@ describe('IngredientsComponent', () => {
       element.querySelector<HTMLInputElement>('#missing')!.click();
       await harness.fixture.whenStable();
       harness.detectChanges();
-      expect(TestBed.inject(Router).url).toBe('/app/ingredients?missing=true');
+      expect(TestBed.inject(Router).url).toBe(`${path}?missing=true`);
       expect(getAllIngredient).toHaveBeenLastCalledWith(1, 25, undefined, undefined, 'true');
       expect([...element.querySelectorAll('tbody td')].map(cell => cell.textContent.trim())).toContain('3');
 
       component['showMissing'](false);
       await harness.fixture.whenStable();
       harness.detectChanges();
-      expect(TestBed.inject(Router).url).toBe('/app/ingredients');
+      expect(TestBed.inject(Router).url).toBe(path);
       expect(getAllIngredient).toHaveBeenLastCalledWith(1, 25, undefined, undefined, undefined);
     });
 

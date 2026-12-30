@@ -28,7 +28,8 @@ describe('HeaderComponent', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: AuthService, useValue: { user: signal(null), isAdmin: signal(admin) } }],
     });
-    const header = TestBed.createComponent(HeaderComponent).componentInstance;
-    expect(header['userMenu']().some(({ routerLink }) => routerLink === '/app/admin')).toBe(admin);
+    const fixture = TestBed.createComponent(HeaderComponent);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('nav a[href="/app/admin"]') !== null).toBe(admin);
   });
 });

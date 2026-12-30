@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { IngredientsComponent } from '../ingredients/ingredients.component';
 import { AdminComponent } from './admin.component';
 import { ChangesComponent } from './changes/changes.component';
 import { NamedListComponent } from './named-list/named-list.component';
@@ -12,6 +13,7 @@ export const ADMIN_ROUTES: Routes = [
     component: AdminComponent,
     children: [
       { path: '', pathMatch: 'full', component: ProblemsComponent },
+      { path: 'ingredients', title: 'Ingredients', component: IngredientsComponent },
       { path: 'units', title: 'Units', component: UnitsComponent },
       { path: 'tags', title: 'Tags', component: NamedListComponent, data: { kind: 'tag' } },
       { path: 'categories', title: 'Categories', component: NamedListComponent, data: { kind: 'category' } },

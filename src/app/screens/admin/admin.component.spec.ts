@@ -6,7 +6,7 @@ import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { MessageService } from 'primeng/api';
 import { NEVER, of } from 'rxjs';
 import { routes } from '../../app.routes';
-import { BffService, UnitService } from '../../lib/api-client';
+import { BffService, IngredientService, UnitService } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
 import { externalLinks } from './admin-menu.component';
 
@@ -19,6 +19,7 @@ describe('the admin area', () => {
         { provide: OidcSecurityService, useValue: { isAuthenticated$: of({ isAuthenticated: true }) } },
         { provide: BffService, useValue: { getAdminProblems: () => NEVER } },
         { provide: UnitService, useValue: { getAllUnits: () => NEVER } },
+        { provide: IngredientService, useValue: { getAllIngredient: () => NEVER } },
         MessageService,
       ],
     });
@@ -26,10 +27,13 @@ describe('the admin area', () => {
     return { url: TestBed.inject(Router).url, element: harness.fixture.nativeElement as HTMLElement };
   }
 
-  it('marks the current section in the menu', async () => {
-    const { element } = await open('/app/admin/units', true);
-    expect(element.querySelector('h1')?.textContent).toBe('Units');
-    expect([...element.querySelectorAll('nav [aria-current=page]')].map(link => link.textContent)).toEqual(['Units']);
+  it.each([
+    ['/app/admin/units', 'Units'],
+    ['/app/admin/ingredients?missing=true', 'Ingredients'],
+  ])('shows %s inside the admin area and marks it in the menu', async (url, name) => {
+    const { element } = await open(url, true);
+    expect(element.querySelector('h1')?.textContent).toBe(name);
+    expect([...element.querySelectorAll('nav [aria-current=page]')].map(link => link.textContent)).toEqual([name]);
   });
 
   it('sends others home', async () => {

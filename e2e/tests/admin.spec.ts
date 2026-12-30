@@ -9,8 +9,7 @@ async function create({ api }: Session, kind: string, name: string): Promise<str
 }
 
 async function openSection(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: 'User menu' }).click();
-  await page.getByRole('menuitem', { name: 'Admin' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Admin' }).click();
   await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name }).click();
 }
 
@@ -35,9 +34,8 @@ async function createRecipeWith(session: Session, { tags = [], cuisine }: { tags
 
 test('keeps the admin area from everyone else, and does not download it', async ({ browser }) => {
   const { page } = await logIn(browser, 'bob');
-  await page.getByRole('button', { name: 'User menu' }).click();
-  await expect(page.getByRole('menuitem', { name: 'Trash' })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: 'Admin' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Ingredients' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
 
   const scripts = new Set<string>();
   page.on('request', request => request.resourceType() === 'script' && scripts.add(request.url()));
@@ -146,10 +144,10 @@ test('leads from the data to fix to an ingredient, and logs who fixed it', async
   const spoon = units.data.find(({ short_name }) => short_name === 'tbsp')?.id;
   await createRecipe(session, unique('Porridge'), { ingredients: [{ ingredient_id: id, unit_id: spoon, quantity: '2', position: 0 }] });
 
-  await page.getByRole('button', { name: 'User menu' }).click();
-  await page.getByRole('menuitem', { name: 'Admin' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Admin' }).click();
   await page.getByRole('link', { name: /cannot be converted in recipes/ }).click();
   await expect(page.getByRole('switch', { name: 'Missing values' })).toBeChecked();
+  await expect(page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Ingredients' })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('searchbox', { name: 'Search ingredients' }).fill(name);
   await expect(page.getByRole('row').filter({ hasText: name }).getByRole('cell', { name: '1', exact: true })).toBeVisible();
 
@@ -160,6 +158,7 @@ test('leads from the data to fix to an ingredient, and logs who fixed it', async
   await expect(page.getByText('No missing values.')).toBeVisible();
 
   await page.getByRole('switch', { name: 'Missing values' }).click();
+  await expect(page).toHaveURL(/\/app\/admin\/ingredients$/);
   await page.getByRole('button', { name: `Edit ${name}` }).click();
   await dialog.getByRole('link', { name: 'History' }).click();
   await expect(page.getByRole('heading', { level: 1, name: `History of ${name}` })).toBeVisible();
@@ -194,7 +193,7 @@ test('filters the change log by kind and user', async ({ browser }) => {
 test('lists the sections on a phone', async ({ browser }) => {
   const { page } = await logIn(browser, 'carol');
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/app/admin');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Admin' }).click();
   await expect(page.getByRole('heading', { name: 'Data to fix' })).toBeVisible();
   await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Cuisines' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Cuisines' })).toBeVisible();
