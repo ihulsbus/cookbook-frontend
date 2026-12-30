@@ -23,10 +23,11 @@ export class HeaderComponent {
     return [user?.given_name, user?.family_name].map(name => name?.charAt(0).toUpperCase() ?? '').join('');
   });
 
-  protected readonly userMenu: MenuItem[] = [
+  protected readonly userMenu = computed<MenuItem[]>(() => [
     { label: 'Profile', routerLink: '/app/profile' },
     { label: 'Trash', routerLink: '/app/trash' },
+    ...(this.auth.isAdmin() ? [{ label: 'Tags', routerLink: '/app/tags' }] : []),
     { separator: true },
     { label: 'Logout', command: () => this.auth.logout() },
-  ];
+  ]);
 }

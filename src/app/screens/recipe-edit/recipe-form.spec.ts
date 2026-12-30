@@ -14,6 +14,7 @@ function recipe(change: Partial<FullRecipe> = {}): FullRecipe {
     visibility: 'private',
     created_at: '',
     updated_at: '',
+    source: null,
     ingredients: [
       { ingredient_id: 'i1', quantity: '1', unit_id: 'u1', note: 'ripe', optional: true, position: 1 },
       { ingredient_id: 'i2', quantity: '0.5', unit_id: 'u1', position: 2 },
@@ -38,10 +39,18 @@ describe('toInput', () => {
       name: 'Soup',
       description: 'Warm',
       serving_count: 4,
+      source: null,
       ingredients,
       instructions,
       metadata: { ...metadata, serving_count: 4 },
     });
+  });
+
+  it('saves where the recipe comes from', () => {
+    const form = toForm(recipe({ source: { type: 'website', url: 'https://example.com' } }));
+    expect(toInput(form).source).toEqual({ type: 'website', url: 'https://example.com' });
+    form.controls.source.controls.url.setValue('javascript:alert(1)');
+    expect(form.valid).toBe(false);
   });
 
   it('renumbers ingredients and steps', () => {

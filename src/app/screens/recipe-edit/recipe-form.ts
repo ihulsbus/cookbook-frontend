@@ -1,4 +1,5 @@
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { SourceForm, sourceForm, toSource } from '../../components/source-editor/source-form';
 import { Category, CuisineType, FullRecipe, RecipeIngredientLine, RecipeInput, RecipeInstructionStep, Tag } from '../../lib/api-client';
 import { NamedDifficulty, withName } from '../../lib/difficulty';
 import { descriptionValidators, notBlank } from '../../lib/form-validators';
@@ -21,6 +22,7 @@ export type RecipeForm = FormGroup<{
   name: FormControl<string>;
   description: FormControl<string>;
   servings: FormControl<number | null>;
+  source: SourceForm;
   ingredients: FormControl<RecipeIngredientLine[]>;
   steps: FormArray<StepForm>;
   /** Absent when it could not be loaded: it must then not be saved either. */
@@ -33,6 +35,7 @@ export function toForm(recipe: FullRecipe): RecipeForm {
     name: new FormControl(recipe.name, { nonNullable: true, validators: notBlank }),
     description: new FormControl(recipe.description, { nonNullable: true, validators: descriptionValidators }),
     servings: new FormControl<number | null>(recipe.serving_count, [Validators.required, Validators.min(1)]),
+    source: sourceForm(recipe.source),
     ingredients: new FormControl(recipe.ingredients, { nonNullable: true }),
     steps: new FormArray(recipe.instructions.map(step => stepForm(step)), Validators.required),
   });
@@ -81,6 +84,7 @@ export function toInput(form: RecipeForm): RecipeInput {
     name: name.trim(),
     description: description.trim(),
     serving_count: servings ?? undefined,
+    source: toSource(form.controls.source),
     ingredients: ingredients.map((line, index) => ({ ...line, position: index + 1 })),
     instructions: steps.map((step, index) => ({
       ...step.stored,

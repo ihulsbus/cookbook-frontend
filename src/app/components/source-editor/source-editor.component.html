@@ -1,0 +1,16 @@
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <div class="flex min-w-0 flex-col gap-1 sm:col-span-2">
+    <label id="source-type-label" for="source-type">Where is this recipe from?</label>
+    <p-select inputId="source-type" ariaLabelledBy="source-type-label" [options]="kinds" optionLabel="label" optionValue="type" placeholder="Not specified" [showClear]="true" [formControl]="form().controls.type" />
+  </div>
+  @for (field of fields(); track field.name) {
+    @let control = form().controls[field.name];
+    <div class="flex min-w-0 flex-col gap-1">
+      <label [for]="'source-' + field.name">{{ field.label }} @if (field.optional) {<span class="text-muted-color">(optional)</span>}</label>
+      <input pInputText [id]="'source-' + field.name" [type]="field.name === 'url' ? 'url' : 'text'" [placeholder]="hints[field.name] ?? ''" [formControl]="control" [invalid]="invalid(control)" [appFieldError]="invalid(control) ? 'source-' + field.name + '-error' : null">
+      @if (invalid(control)) {
+        <small [id]="'source-' + field.name + '-error'" class="text-error">{{ error(field.name) }}</small>
+      }
+    </div>
+  }
+</div>

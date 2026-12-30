@@ -57,6 +57,14 @@ export async function createRecipe({ api }: Session, name: string): Promise<stri
   return recipe_id;
 }
 
+/** The other services hear about a share a moment later, through RabbitMQ. */
+export async function openOnceShared(page: Page, id: string, name: string): Promise<void> {
+  await expect(async () => {
+    await page.goto(`/app/recipes/${id}`);
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+}
+
 /** Fails with the backend's own explanation. */
 export async function expectSuccess(response: APIResponse): Promise<void> {
   expect(response.ok(), `${response.url()} answered ${response.status()}: ${await response.text()}`).toBe(true);

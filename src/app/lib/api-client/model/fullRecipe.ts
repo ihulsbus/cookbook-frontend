@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { RecipeInstructionStep } from './recipeInstructionStep';
+import { RecipeSource } from './recipeSource';
 import { ImageData } from './imageData';
 import { RecipeIngredientLine } from './recipeIngredientLine';
 import { RecipeMetadata } from './recipeMetadata';
@@ -28,6 +29,7 @@ export interface FullRecipe {
     visibility: Visibility;
     created_at: string;
     updated_at: string;
+    source: RecipeSource | null;
     /**
      * In display order
      */

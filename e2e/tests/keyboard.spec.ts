@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { createRecipe, logIn, unique } from './support';
+import { createRecipe, expectSuccess, logIn, Session, unique } from './support';
 
 test('closes a dialog with Escape, and goes back to the button that opened it', async ({ browser }) => {
   const session = await logIn(browser, 'alice');
@@ -90,12 +90,15 @@ test('fits large text on a phone', async ({ browser }) => {
   const session = await logIn(browser, 'alice');
   const { page } = session;
   const id = await createRecipe(session, unique('Bread'));
+  await addTag(session, id, unique('Sinterklaaspakjesavond'.repeat(3)));
   await page.goto(`/app/recipes/${id}`);
   await page.getByRole('button', { name: 'Share' }).click();
   await page.getByLabel('Username or email address').fill('bob');
   await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click();
   await expect(page.getByRole('button', { name: /^Stop sharing/ })).toBeVisible();
 
+  // The home page greets with the longest word in the afternoon.
+  await page.addInitScript(() => (Date.prototype.getHours = () => 15));
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
     for (const path of ['/app/home', '/app/recipes', `/app/recipes/${id}`, `/app/recipes/${id}/edit`, '/app/ingredients', '/app/profile']) {
@@ -111,6 +114,15 @@ test('fits large text on a phone', async ({ browser }) => {
     expect(await page.locator('.p-dialog-content').evaluate(content => content.scrollWidth - content.clientWidth)).toBe(0);
   }
 });
+
+/** Puts a new tag on a recipe that has no other details yet. */
+async function addTag({ api }: Session, recipeId: string, name: string): Promise<void> {
+  const [cuisines, levels] = await Promise.all(['cuisinetype', 'difficultylevel'].map(async path => (await (await api.get(`metadata/${path}`)).json()) as { data: object[] }));
+  const created = await api.post('metadata/tag', { data: { name } });
+  await expectSuccess(created);
+  const metadata = { cuisine_type: cuisines.data[0], difficulty_level: levels.data[0], categories: [], tags: [await created.json()], serving_count: 2 };
+  await expectSuccess(await api.put(`bff/recipe/${recipeId}`, { data: { metadata } }));
+}
 
 function scrollTop(page: Page): Promise<number> {
   return page.getByRole('main').evaluate(main => Math.round(main.scrollTop));
