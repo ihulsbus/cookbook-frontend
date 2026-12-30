@@ -4,6 +4,7 @@ import { MessageService } from 'primeng/api';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { apiErrorMessage } from '../../lib/api-error';
 import { Tag, TagService } from '../../lib/api-client';
+import { CLOSE_AT_ONCE } from '../../lib/close-at-once';
 import { normalizeName } from '../../lib/normalize-name';
 import { existingTag, MAX_TAG_LENGTH } from '../../lib/tag-conflict';
 
@@ -36,6 +37,7 @@ export class TagPickerComponent {
   /** A tag that may be missing from the list of all tags. */
   readonly found = output<Tag>();
 
+  protected readonly closeAtOnce = CLOSE_AT_ONCE;
   protected readonly maxLength = MAX_TAG_LENGTH;
   protected readonly options = signal<Option[]>([]);
 
