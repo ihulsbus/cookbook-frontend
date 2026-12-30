@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -26,6 +26,7 @@ export interface RecipeFilter {
 @Component({
   selector: 'app-filtering-sidebar',
   templateUrl: './filtering-sidebar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, LoadErrorComponent, NgTemplateOutlet, ReturnFocusDirective, SelectModule, SwipeToCloseDirective],
 })
 export class FilteringSidebarComponent {

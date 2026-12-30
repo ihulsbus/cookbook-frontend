@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
@@ -8,6 +8,7 @@ import { RecipePhotoComponent } from '../recipe-photo/recipe-photo.component';
 @Component({
   selector: 'app-recipe-grid',
   templateUrl: './recipe-grid.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RecipePhotoComponent, RouterLink, SkeletonModule, TagModule],
 })
 export class RecipesGridComponent {

@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { authInterceptor, ConfigurationService } from 'angular-auth-oidc-client';
@@ -9,7 +9,7 @@ describe('appConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       // The app's HTTP setup, except that no request leaves the test.
-      providers: [...appConfig.providers, provideHttpClient(withInterceptors([authInterceptor()])), provideHttpClientTesting()],
+      providers: [...appConfig.providers, provideHttpClient(withXhr(), withInterceptors([authInterceptor()])), provideHttpClientTesting()],
     });
   });
 

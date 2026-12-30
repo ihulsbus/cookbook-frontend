@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -25,6 +25,7 @@ import { existingTag, MAX_TAG_LENGTH } from '../../lib/tag-conflict';
 @Component({
   selector: 'app-tags',
   templateUrl: './tags.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, DialogModule, FieldErrorDirective, IconFieldModule, InputIconModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, SkeletonModule, TableModule],
 })
 export class TagsComponent {

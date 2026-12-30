@@ -13,7 +13,7 @@ x-service: &service
     disable: true
 
 x-authentik: &authentik
-  image: ghcr.io/goauthentik/server:2026.8
+  image: ghcr.io/goauthentik/server:2026.11
   environment:
     AUTHENTIK_POSTGRESQL__HOST: authentik-postgres
     AUTHENTIK_POSTGRESQL__PASSWORD: ${E2E_AUTHENTIK_DB_PASSWORD:?}
@@ -24,6 +24,7 @@ x-authentik: &authentik
     AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
     # The same port inside and outside Docker: the address is part of every token.
     AUTHENTIK_LISTEN__HTTP: 0.0.0.0:9100
+    AUTHENTIK_WEB__BASE_URL: http://auth.localhost:9100
     E2E_USER_PASSWORD: ${E2E_USER_PASSWORD:?}
   volumes:
     - ./authentik/blueprints:/blueprints/cookbook:ro
@@ -45,7 +46,7 @@ services:
   traefik:
     container_name: !reset null
     # Older versions cannot talk to Docker 29.
-    image: traefik:v3.6
+    image: traefik:v3.8
     ports: !override
       - "127.0.0.1:80:80"
 

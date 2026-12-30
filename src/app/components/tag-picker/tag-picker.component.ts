@@ -1,4 +1,4 @@
-import { Component, inject, input, model, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, model, output, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { AutoCompleteModule } from 'primeng/autocomplete';
@@ -19,6 +19,7 @@ type Option = Tag | CreateOption;
 @Component({
   selector: 'app-tag-picker',
   templateUrl: './tag-picker.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [AutoCompleteModule, ReactiveFormsModule],
 })
 export class TagPickerComponent {

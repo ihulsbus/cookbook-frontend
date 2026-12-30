@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MAX_DESCRIPTION_LENGTH, showsError } from '../../lib/form-validators';
 
@@ -10,6 +10,7 @@ const COUNT_FROM = MAX_DESCRIPTION_LENGTH * 0.9;
   selector: 'app-description-hint',
   imports: [DecimalPipe],
   host: { class: 'flex justify-between gap-4' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <small aria-live="polite" class="text-error">
       @if (showsError(control())) {

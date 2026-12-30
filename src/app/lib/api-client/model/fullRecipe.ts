@@ -29,6 +29,9 @@ export interface FullRecipe {
     visibility: Visibility;
     created_at: string;
     updated_at: string;
+    /**
+     * Null when the recipe has none
+     */
     source: RecipeSource | null;
     /**
      * In display order
@@ -39,6 +42,9 @@ export interface FullRecipe {
      */
     instructions: Array<RecipeInstructionStep>;
     permissions: RecipePermissions;
+    /**
+     * Null when the recipe has none, or when warnings lists it as unavailable
+     */
     metadata: RecipeMetadata | null;
     /**
      * Oldest first, with signed URLs

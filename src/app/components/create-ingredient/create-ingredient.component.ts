@@ -1,4 +1,4 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -14,6 +14,7 @@ import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 @Component({
   selector: 'app-create-ingredient',
   templateUrl: './create-ingredient.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, DialogModule, FieldErrorDirective, InputTextModule, ReactiveFormsModule, ReturnFocusDirective],
 })
 export class CreateIngredientComponent {

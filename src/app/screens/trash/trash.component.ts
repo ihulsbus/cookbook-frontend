@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -16,6 +16,7 @@ const DAY = 24 * 60 * 60 * 1000;
 @Component({
   selector: 'app-trash',
   templateUrl: './trash.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, LoadErrorComponent, SkeletonModule],
 })
 export class TrashComponent {

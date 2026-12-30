@@ -2,7 +2,7 @@
 # Cookbook Frontend
 This project is now live at https://gourmedy.com
 
-Angular 21 with [PrimeNG](https://primeng.org) components and [Tailwind CSS](https://tailwindcss.com) 4.
+Angular 22 with [PrimeNG](https://primeng.org) components and [Tailwind CSS](https://tailwindcss.com) 4.
 
 ## Getting started
 
@@ -54,6 +54,14 @@ Use Tailwind classes in the templates. `src/styles.css` sets the font and the or
 `src/app/themePreset.ts` the colours of PrimeNG. The `tailwindcss-primeui` plugin adds those colours to Tailwind, for
 example `text-muted-color` and `border-surface`.
 
-## Upgrading
+## PrimeNG's licence key
 
-PrimeNG 21 is the last version under the MIT licence. Version 22 needs a licence key, so check that before upgrading.
+Since version 22, PrimeNG shows a notice in the app when it has no valid licence key. The
+[Community License](https://primeui.dev/licenses/community) is free for individuals and has to be renewed every year.
+The key becomes part of the website, which is allowed, but do not commit it: others may not use it.
+
+- On your own computer: copy `.env.example` to `.env` and fill in `PRIMEUI_LICENSE_KEY`.
+- For the published image and the end-to-end tests on GitHub: the repository secret `PRIMEUI_LICENSE_KEY`.
+
+`tools/ng.mjs` passes the key on, so use `npm start` and `npm run build` rather than `ng serve` and `ng build`.
+A key covers the versions that were released before it expired. After renewing it, update both places and publish again.

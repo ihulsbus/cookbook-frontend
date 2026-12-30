@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -19,6 +19,7 @@ import { RecipeDraftService } from './recipe-draft.service';
 @Component({
   selector: 'app-recipe-create',
   templateUrl: './recipe-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, DescriptionHintComponent, DialogModule, FieldErrorDirective, InputNumberModule, InputTextModule, ReactiveFormsModule, ReturnFocusDirective, TextareaModule],
 })
 export class RecipeCreateComponent {

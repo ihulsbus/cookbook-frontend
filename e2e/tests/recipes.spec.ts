@@ -470,6 +470,8 @@ async function save(page: Page): Promise<void> {
     await incomplete.click();
   }
   await expect(saved).toBeVisible();
+  // Reloading before the recipe opens would load the form again.
+  await expect(page).not.toHaveURL(/\/edit$/);
 }
 
 /** Searches for a recipe by name on the recipes page. */

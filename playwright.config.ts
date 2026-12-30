@@ -19,7 +19,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npx ng serve --configuration e2e',
+    command: 'node tools/ng.mjs serve --configuration e2e',
     url: 'http://localhost:4200',
     // An app that already runs may be set up for another backend.
     reuseExistingServer: false,

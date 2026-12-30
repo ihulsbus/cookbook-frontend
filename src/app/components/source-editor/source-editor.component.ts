@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
@@ -28,6 +28,7 @@ const HINTS: Partial<Record<SourceField, string>> = {
 @Component({
   selector: 'app-source-editor',
   templateUrl: './source-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FieldErrorDirective, InputTextModule, ReactiveFormsModule, SelectModule],
 })
 export class SourceEditorComponent {

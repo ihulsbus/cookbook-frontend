@@ -1,5 +1,6 @@
 .gitignore
 README.md
+api.base.service.ts
 api.module.ts
 api/amount.service.ts
 api/api.ts
@@ -74,4 +75,6 @@ model/updateRecipeVisibilityRequest.ts
 model/userSummary.ts
 model/visibility.ts
 param.ts
+provide-api.ts
+query.params.ts
 variables.ts

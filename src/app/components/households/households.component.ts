@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -19,6 +19,7 @@ import { ReturnFocusDirective } from '../../lib/return-focus.directive';
   selector: 'app-households',
   templateUrl: './households.component.html',
   imports: [ButtonModule, CardModule, ConfirmDialogModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, SkeletonModule, TagModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [ConfirmationService],
 })
 export class HouseholdsComponent {

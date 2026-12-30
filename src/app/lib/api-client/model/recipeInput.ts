@@ -22,6 +22,9 @@ export interface RecipeInput {
     description?: string;
     serving_count?: number;
     visibility?: Visibility;
+    /**
+     * Replaces the whole source. Null removes it.
+     */
     source?: RecipeSource | null;
     /**
      * The complete list. Each ingredient may appear once.

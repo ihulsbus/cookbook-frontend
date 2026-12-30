@@ -1,9 +1,10 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { RecipeIngredientLine } from '../../lib/api-client';
 import { amountText, groupBySection } from '../../lib/ingredient-sections';
 
 @Component({
   selector: 'app-ingredient-list',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './ingredient-list.component.html',
 })
 export class IngredientListComponent {

@@ -2,15 +2,24 @@
   <p-card>
     <ng-template #title><h1>Profile</h1></ng-template>
     @if (user(); as profile) {
-      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-        <dt class="text-muted-color">Name</dt>
-        <dd>{{ profile.name }}</dd>
-        <dt class="text-muted-color">Email</dt>
-        <dd class="break-all">{{ profile.email }}</dd>
-        <dt class="text-muted-color">Email verified</dt>
-        <dd>{{ profile.email_verified ? 'Yes' : 'No' }}</dd>
-        <dt class="text-muted-color">Role</dt>
-        <dd class="wrap-anywhere">{{ isAdmin() ? 'Administrator: can also change ingredients, units and tags' : 'Member' }}</dd>
+      <!-- With large text, a value goes below its name. -->
+      <dl class="flex flex-col gap-2">
+        <div class="flex flex-wrap gap-x-6">
+          <dt class="basis-28 text-muted-color">Name</dt>
+          <dd class="min-w-0 grow basis-24 wrap-anywhere">{{ profile.name }}</dd>
+        </div>
+        <div class="flex flex-wrap gap-x-6">
+          <dt class="basis-28 text-muted-color">Email</dt>
+          <dd class="min-w-0 grow basis-24 break-all">{{ profile.email }}</dd>
+        </div>
+        <div class="flex flex-wrap gap-x-6">
+          <dt class="basis-28 text-muted-color">Email verified</dt>
+          <dd class="min-w-0 grow basis-24 wrap-anywhere">{{ profile.email_verified ? 'Yes' : 'No' }}</dd>
+        </div>
+        <div class="flex flex-wrap gap-x-6">
+          <dt class="basis-28 text-muted-color">Role</dt>
+          <dd class="min-w-0 grow basis-24 wrap-anywhere">{{ isAdmin() ? 'Administrator: can also change ingredients, units and tags' : 'Member' }}</dd>
+        </div>
       </dl>
     }
   </p-card>

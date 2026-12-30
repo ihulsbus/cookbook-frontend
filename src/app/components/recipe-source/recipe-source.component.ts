@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RecipeSource } from '../../lib/api-client';
 import { sourceLink } from '../../lib/recipe-source';
 
@@ -6,6 +6,7 @@ import { sourceLink } from '../../lib/recipe-source';
 @Component({
   selector: 'app-recipe-source',
   templateUrl: './recipe-source.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class RecipeSourceComponent {
   readonly source = input.required<RecipeSource>();

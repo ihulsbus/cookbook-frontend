@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
@@ -17,7 +17,7 @@ describe('sessionInterceptor', () => {
     forceRefreshSession.mockReturnValue(throwError(() => new Error('refused')));
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptors([sessionInterceptor])),
+        provideHttpClient(withXhr(), withInterceptors([sessionInterceptor])),
         provideHttpClientTesting(),
         { provide: OidcSecurityService, useValue: { authorize, forceRefreshSession } },
       ],

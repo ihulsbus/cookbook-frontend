@@ -86,6 +86,9 @@ test('scrolls a page with the keyboard as soon as it opens', async ({ browser })
   await expect.poll(() => scrollTop(page)).toBeGreaterThan(0);
 });
 
+// In a wide font, because the width of the system's font differs: Verdana on a Mac, DejaVu Sans on Linux.
+const LARGE_TEXT = 'html { font-size: 200% !important } :not(.pi) { font-family: Verdana, "DejaVu Sans", sans-serif !important }';
+
 test('fits large text on a phone', async ({ browser }) => {
   const session = await logIn(browser, 'alice');
   const { page } = session;
@@ -103,12 +106,12 @@ test('fits large text on a phone', async ({ browser }) => {
     await page.setViewportSize({ width, height: 800 });
     for (const path of ['/app/home', '/app/recipes', `/app/recipes/${id}`, `/app/recipes/${id}/edit`, '/app/ingredients', '/app/profile']) {
       await page.goto(path);
-      await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+      await page.addStyleTag({ content: LARGE_TEXT });
       await expect(page.getByRole('main').locator('h1, .p-card').first()).toBeVisible();
       await expect.poll(() => page.getByRole('main').evaluate(main => main.scrollWidth), path).toBeLessThanOrEqual(width);
     }
     await page.goto(`/app/recipes/${id}`);
-    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.addStyleTag({ content: LARGE_TEXT });
     await page.getByRole('button', { name: 'Share' }).click();
     await expect(page.getByRole('button', { name: /^Stop sharing/ })).toBeVisible();
     expect(await page.locator('.p-dialog-content').evaluate(content => content.scrollWidth - content.clientWidth)).toBe(0);

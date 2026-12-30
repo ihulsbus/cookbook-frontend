@@ -45,6 +45,9 @@ export interface Recipe {
      * When the recipe was last updated (KIT-39). Read-only.
      */
     updated_at?: string;
+    /**
+     * Null when the recipe has none. In an update, null removes it and leaving it out keeps it.
+     */
     source?: RecipeSource | null;
     /**
      * When the recipe was moved to the trash. Only set in ?scope=trash results. Read-only.

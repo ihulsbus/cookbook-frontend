@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectorRef, Component, ElementRef, inject, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, ElementRef, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MessageService, ToastMessageOptions } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -21,6 +21,7 @@ const ICONS: Record<string, string> = {
   imports: [ButtonModule, HeaderComponent, RouterOutlet, TabBarComponent, ToastModule],
   // PrimeNG handles Escape outside Angular, so a dialog would only close at the next unrelated update.
   // Listening here as well makes Angular update the page.
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'flex h-full flex-col', '(document:keydown.escape)': 'update()' },
 })
 export class CookbookComponent {

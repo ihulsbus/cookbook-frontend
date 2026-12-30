@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -35,6 +35,7 @@ interface Result {
 @Component({
   selector: 'app-recipe-browser',
   templateUrl: './recipe-browser.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ButtonModule, FilteringSidebarComponent, FormsModule, LoadErrorComponent, MessageModule, PaginatorModule, RecipeCreateComponent, RecipesGridComponent, SelectButtonModule],
 })
 export class RecipeBrowserComponent {

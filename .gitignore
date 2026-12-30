@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+# Settings of this computer, such as license keys
+/.env
+
 # Node
 /node_modules
 npm-debug.log
