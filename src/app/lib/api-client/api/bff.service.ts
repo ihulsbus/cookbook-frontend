@@ -113,13 +113,15 @@ export class BffService {
      * @param q Only recipes whose name contains this text, ignoring case
      * @param category Only recipes in this category
      * @param tag Only recipes with this tag
+     * @param without Only recipes that are free from all these allergens, comma-separated, such as \&quot;gluten,milk\&quot;. An unknown one is refused.
+     * @param includeUnknown With \&quot;without\&quot;: also recipes of which such an allergen is unknown, but never those that contain one
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<RecipeCardPage>;
-    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<RecipeCardPage>>;
-    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<RecipeCardPage>>;
-    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, without?: string, includeUnknown?: boolean, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<RecipeCardPage>;
+    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, without?: string, includeUnknown?: boolean, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<RecipeCardPage>>;
+    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, without?: string, includeUnknown?: boolean, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<RecipeCardPage>>;
+    public browseRecipeCards(page?: number, limit?: number, scope?: 'mine' | 'shared' | 'public' | 'all', q?: string, category?: string, tag?: string, without?: string, includeUnknown?: boolean, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {
@@ -145,6 +147,14 @@ export class BffService {
         if (tag !== undefined && tag !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
             <any>tag, 'tag');
+        }
+        if (without !== undefined && without !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>without, 'without');
+        }
+        if (includeUnknown !== undefined && includeUnknown !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>includeUnknown, 'include_unknown');
         }
 
         let localVarHeaders = this.defaultHeaders;

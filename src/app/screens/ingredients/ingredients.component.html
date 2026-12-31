@@ -15,8 +15,12 @@
           <div class="flex max-w-full flex-wrap items-center gap-x-4 gap-y-2">
             @if (isAdmin()) {
               <div class="flex min-h-11 items-center gap-2">
-                <p-toggleswitch inputId="missing" [ngModel]="onlyMissing()" (ngModelChange)="showMissing($event)" />
+                <p-toggleswitch inputId="missing" [ngModel]="gap() === 'true'" (ngModelChange)="showGap($event ? 'true' : undefined)" />
                 <label for="missing">Missing values</label>
+              </div>
+              <div class="flex min-h-11 items-center gap-2">
+                <p-toggleswitch inputId="unknown-allergens" [ngModel]="gap() === 'allergens'" (ngModelChange)="showGap($event ? 'allergens' : undefined)" />
+                <label for="unknown-allergens">Allergens unknown</label>
               </div>
             }
             <p-iconfield class="max-w-full">
@@ -32,8 +36,8 @@
             <th scope="col" class="w-12"><p-table-header-checkbox ariaLabel="Select all on this page" /></th>
           }
           <th scope="col">Name</th>
-          @if (onlyMissing()) {
-            <th scope="col">Recipes</th>
+          @if (gap()) {
+            <th scope="col" class="hidden sm:table-cell">Recipes</th>
           }
           <th scope="col" class="hidden sm:table-cell">Density</th>
           <th scope="col" class="hidden sm:table-cell">Weight per piece</th>
@@ -47,9 +51,14 @@
           @if (isAdmin()) {
             <td><p-table-checkbox [value]="ingredient" [ariaLabel]="'Select ' + ingredient.name" /></td>
           }
-          <td class="break-words">{{ ingredient.name }}</td>
-          @if (onlyMissing()) {
-            <td>{{ ingredient.missing_in_recipes }}</td>
+          <td class="break-words">
+            {{ ingredient.name }}
+            @if (gap()) {
+              <span class="block text-sm text-muted-color sm:hidden">{{ ingredient.missing_in_recipes }} {{ ingredient.missing_in_recipes === 1 ? 'recipe' : 'recipes' }}</span>
+            }
+          </td>
+          @if (gap()) {
+            <td class="hidden sm:table-cell">{{ ingredient.missing_in_recipes }}</td>
           }
           <td class="hidden sm:table-cell">{{ ingredient.density_g_per_ml ? ingredient.density_g_per_ml + ' g/ml' : '–' }}</td>
           <td class="hidden sm:table-cell">{{ ingredient.grams_per_piece ? ingredient.grams_per_piece + ' g' : '–' }}</td>
@@ -78,7 +87,7 @@
   }
 </div>
 
-<p-dialog closeAriaLabel="Close" [visible]="editing !== null" (visibleChange)="editing = null" header="Edit ingredient" [modal]="true" styleClass="form-dialog w-full max-w-md m-4">
+<p-dialog closeAriaLabel="Close" [visible]="editing !== null" (visibleChange)="editing = null" header="Edit ingredient" [modal]="true" styleClass="form-dialog w-full max-w-lg m-4">
   <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="editing && save(editing)">
     <div class="flex flex-col gap-1">
       <label for="edit-name">Name</label>
@@ -102,6 +111,9 @@
         <small id="edit-piece-error" class="text-error">Enter a number above 0, or leave it empty.</small>
       }
     </div>
+    @if (editing; as ingredient) {
+      <app-allergen-editor [ingredientId]="ingredient.id" />
+    }
     <a routerLink="/app/admin/changes" [queryParams]="{ subject: editing?.id }" class="inline-flex min-h-11 items-center self-start underline">History</a>
     <!-- Makes Enter work, because the button is outside the form. -->
     <input type="submit" hidden>

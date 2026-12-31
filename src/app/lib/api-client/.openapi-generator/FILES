@@ -24,6 +24,8 @@ git_push.sh
 index.ts
 model/addHouseholdMemberRequest.ts
 model/adminProblem.ts
+model/allergen.ts
+model/allergenState.ts
 model/category.ts
 model/categoryConflict.ts
 model/change.ts
@@ -31,17 +33,21 @@ model/changeKind.ts
 model/changePage.ts
 model/changeUser.ts
 model/changedValue.ts
+model/containedAllergen.ts
 model/createHouseholdRequest.ts
 model/cuisineConflict.ts
 model/cuisineType.ts
 model/difficultyLevel.ts
 model/fullRecipe.ts
 model/getAdminProblems200Response.ts
+model/getRecipeAllergens200Response.ts
 model/globalSearch200Response.ts
 model/globalSearchRequest.ts
 model/household.ts
 model/imageData.ts
 model/ingredient.ts
+model/ingredientAllergen.ts
+model/ingredientAllergens.ts
 model/ingredientAmounts.ts
 model/ingredientConflict.ts
 model/inlineObject.ts
@@ -65,6 +71,7 @@ model/paginatedUnitResponse.ts
 model/paginationMetadata.ts
 model/preparationTime.ts
 model/recipe.ts
+model/recipeAllergens.ts
 model/recipeCard.ts
 model/recipeCardPage.ts
 model/recipeIngredientLine.ts
@@ -78,6 +85,7 @@ model/recipeSourceType.ts
 model/recipeWarning.ts
 model/savePartResult.ts
 model/saveResult.ts
+model/searchRecipesWithoutAllergens200Response.ts
 model/tag.ts
 model/tagConflict.ts
 model/unit.ts

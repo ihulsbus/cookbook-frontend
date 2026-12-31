@@ -1,0 +1,32 @@
+<section class="flex flex-col gap-2" aria-labelledby="allergens-title">
+  <h2 id="allergens-title" class="font-medium">Allergens</h2>
+  @if (contained().length) {
+    <ul class="flex flex-wrap gap-2">
+      @for (item of contained(); track item.allergen) {
+        <li>
+          <button type="button" class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-surface px-3 active:opacity-70 aria-expanded:border-primary" aria-controls="allergen-details" [attr.aria-expanded]="open() === item.allergen" (click)="toggle(item.allergen)">
+            <app-allergen-icon [allergen]="item.allergen" />
+            {{ item.label }}
+            @if (item.optional) {
+              <span class="text-sm text-muted-color">(optional)</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  } @else if (!incomplete()) {
+    <p class="text-muted-color">No allergens recorded</p>
+  }
+  <p id="allergen-details" class="break-words empty:hidden" aria-live="polite">
+    @if (details(); as item) {
+      {{ item.label }} is in: {{ item.ingredients }}.
+      @if (item.optional) {
+        Only optional ingredients contain it.
+      }
+    }
+  </p>
+  @if (incomplete(); as reason) {
+    <p class="break-words"><i class="pi pi-question-circle mr-2" aria-hidden="true"></i><strong>Allergens incomplete.</strong> {{ reason }}</p>
+  }
+  <p class="text-sm text-muted-color">Always check the label of the product you use.</p>
+</section>

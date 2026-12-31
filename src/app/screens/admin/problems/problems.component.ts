@@ -23,6 +23,13 @@ const TILES: Record<AdminProblem.KindEnum, Tile> = {
     path: '/app/admin/ingredients',
     queryParams: { missing: true },
   },
+  unknown_allergens: {
+    title: 'Allergens',
+    one: 'ingredient has unknown allergens',
+    many: 'ingredients have unknown allergens',
+    path: '/app/admin/ingredients',
+    queryParams: { missing: 'allergens' },
+  },
 };
 
 /** The start page of the admin area: which data is incomplete. */

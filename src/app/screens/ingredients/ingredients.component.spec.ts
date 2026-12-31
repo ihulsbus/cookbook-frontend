@@ -40,7 +40,7 @@ describe('IngredientsComponent', () => {
   });
 
   describe('with ingredients', () => {
-    const service = { getAllIngredient: vi.fn(), updateIngredient: vi.fn() };
+    const service = { getAllIngredient: vi.fn(), updateIngredient: vi.fn(), getIngredientAllergens: vi.fn(), updateIngredientAllergens: vi.fn() };
     const honey: Ingredient = { id: 'i1', name: 'Honey', density_g_per_ml: '1.42' };
 
     beforeEach(() => {
@@ -111,7 +111,14 @@ describe('IngredientsComponent', () => {
 
   describe('on the page', () => {
     const honey: Ingredient = { id: 'i1', name: 'Honey', density_g_per_ml: '1.42' };
-    const service = { getAllIngredient: vi.fn(), updateIngredient: vi.fn() };
+    const service = { getAllIngredient: vi.fn(), updateIngredient: vi.fn(), getIngredientAllergens: vi.fn(), updateIngredientAllergens: vi.fn() };
+
+    const allergens = [{ allergen: 'gluten', state: 'unknown' }, { allergen: 'milk', state: 'contains' }, { allergen: 'nuts', state: 'unknown' }];
+
+    beforeEach(() => {
+      vi.resetAllMocks();
+      service.getIngredientAllergens.mockReturnValue(of({ allergens }));
+    });
 
     function open() {
       TestBed.configureTestingModule({
@@ -161,6 +168,83 @@ describe('IngredientsComponent', () => {
     });
   });
 
+  describe('allergens', () => {
+    const flour: Ingredient = { id: 'i1', name: 'Flour' };
+    const service = { getAllIngredient: vi.fn(), updateIngredient: vi.fn(), getIngredientAllergens: vi.fn(), updateIngredientAllergens: vi.fn() };
+    const add = vi.fn();
+
+    beforeEach(() => {
+      vi.resetAllMocks();
+      service.getAllIngredient.mockReturnValue(of({ data: [flour] }));
+      service.updateIngredient.mockReturnValue(of(flour));
+      service.updateIngredientAllergens.mockReturnValue(of({}));
+      service.getIngredientAllergens.mockReturnValue(of({
+        allergens: [{ allergen: 'gluten', state: 'unknown' }, { allergen: 'milk', state: 'contains' }, { allergen: 'nuts', state: 'unknown' }],
+      }));
+    });
+
+    function edit() {
+      TestBed.configureTestingModule({
+        providers: [provideRouter([]), { provide: IngredientService, useValue: service }, { provide: MessageService, useValue: { add, clear: vi.fn() } }, admin],
+      });
+      const fixture = TestBed.createComponent(IngredientsComponent);
+      fixture.detectChanges();
+      fixture.componentInstance['edit'](flour);
+      fixture.detectChanges();
+      const click = (label: string, within: ParentNode = document) => {
+        [...within.querySelectorAll<HTMLElement>('button, p-togglebutton')].find(button => button.textContent.trim() === label)!.click();
+        fixture.detectChanges();
+      };
+      return { component: fixture.componentInstance, click };
+    }
+
+    const row = (allergen: string) => document.querySelector(`#edit-allergen-${allergen}`)!.closest('li')!;
+
+    it('saves only what changed', () => {
+      const { component, click } = edit();
+      click('Contains', row('gluten'));
+      component['save'](flour);
+      expect(service.updateIngredientAllergens).toHaveBeenCalledExactlyOnceWith('i1', { allergens: [{ allergen: 'gluten', state: 'contains' }] });
+      expect(component['editing']).toBeNull();
+    });
+
+    it('sets the rest to free only after a confirmation', () => {
+      const { component, click } = edit();
+      click('Contains', row('gluten'));
+      click('Set the rest to Free from');
+      expect(document.body.textContent).toContain('These are still unknown: Nuts.');
+      component['save'](flour);
+      expect(service.updateIngredientAllergens).toHaveBeenLastCalledWith('i1', { allergens: [{ allergen: 'gluten', state: 'contains' }] });
+    });
+
+    it('fills in the rest', () => {
+      const { component, click } = edit();
+      click('Set the rest to Free from');
+      click('Set to Free from');
+      component['save'](flour);
+      expect(service.updateIngredientAllergens).toHaveBeenCalledExactlyOnceWith('i1', { allergens: [{ allergen: 'gluten', state: 'free' }, { allergen: 'nuts', state: 'free' }] });
+    });
+
+    it('stays open when they cannot be saved', () => {
+      service.updateIngredientAllergens.mockReturnValue(throwError(() => new Error()));
+      const { component, click } = edit();
+      click('Free from', row('nuts'));
+      component['save'](flour);
+      expect(component['editing']).toBe(flour);
+      expect(add).toHaveBeenCalledWith(expect.objectContaining({ summary: 'Not saved' }));
+    });
+
+    it('changes nothing when they could not be loaded, and loads them again', () => {
+      service.getIngredientAllergens.mockReturnValueOnce(throwError(() => new Error()));
+      const { component, click } = edit();
+      expect(document.body.textContent).toContain('The allergens could not be loaded.');
+      click('Try again');
+      expect(row('milk')).not.toBeNull();
+      component['save'](flour);
+      expect(service.updateIngredientAllergens).not.toHaveBeenCalled();
+    });
+  });
+
   describe('missing values', () => {
     const flour: Ingredient = { id: 'i1', name: 'Flour', missing_in_recipes: 3 };
     const getAllIngredient = vi.fn();
@@ -195,11 +279,23 @@ describe('IngredientsComponent', () => {
       expect(getAllIngredient).toHaveBeenLastCalledWith(1, 25, undefined, undefined, 'true');
       expect([...element.querySelectorAll('tbody td')].map(cell => cell.textContent.trim())).toContain('3');
 
-      component['showMissing'](false);
+      component['showGap'](undefined);
       await harness.fixture.whenStable();
       harness.detectChanges();
       expect(TestBed.inject(Router).url).toBe(path);
       expect(getAllIngredient).toHaveBeenLastCalledWith(1, 25, undefined, undefined, undefined);
+    });
+
+    it('shows unknown allergens instead, for a second switch', async () => {
+      const { harness, element } = await open('/app/ingredients?missing=true', true);
+      element.querySelector<HTMLInputElement>('#unknown-allergens')!.click();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      expect(TestBed.inject(Router).url).toBe('/app/ingredients?missing=allergens');
+      expect(getAllIngredient).toHaveBeenLastCalledWith(1, 25, undefined, undefined, 'allergens');
+      await harness.fixture.whenStable(); // the switches follow a moment later
+      harness.detectChanges();
+      expect(element.querySelector<HTMLInputElement>('#missing')!.checked).toBe(false);
     });
 
     it('says when nothing is missing', async () => {

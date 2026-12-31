@@ -27,6 +27,12 @@ describe('ProblemsComponent', () => {
     expect(link.getAttribute('href')).toBe('/app/admin/ingredients?missing=true');
   });
 
+  it('links to the ingredients with unknown allergens', () => {
+    const link = open([{ kind: 'unknown_allergens', count: 1 }]).tiles.querySelector('a')!;
+    expect(link.textContent).toContain('ingredient has unknown allergens');
+    expect(link.getAttribute('href')).toBe('/app/admin/ingredients?missing=allergens');
+  });
+
   it('says when there is nothing to fix', () => {
     const { tiles } = open([{ kind: 'missing_values', count: 0 }]);
     expect(tiles.textContent).toContain('All done');

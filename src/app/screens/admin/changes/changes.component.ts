@@ -10,6 +10,7 @@ import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { catchError, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 import { LoadErrorComponent } from '../../../components/load-error/load-error.component';
+import { ALLERGENS } from '../../../lib/allergens';
 import { apiErrorMessage } from '../../../lib/api-error';
 import { BffService, Change, ChangeKind } from '../../../lib/api-client';
 import { STAY } from '../../../lib/page-position.service';
@@ -33,8 +34,10 @@ const FIELDS: Record<string, string> = {
   dimension: 'Measures',
   to_base: 'Equals',
   merged_into: 'Merged into',
+  ...Object.fromEntries(ALLERGENS.map(({ id, label }) => [`allergen_${id}`, label])),
 };
 const DIMENSIONS: Record<string, string> = { mass: 'Weight', volume: 'Volume', count: 'Count' };
+const ALLERGEN_STATES: Record<string, string> = { contains: 'contains', free: 'free from' };
 
 const NO_NAME = 'Name unavailable';
 const SYSTEM = { id: 'system', name: 'System' };
@@ -140,10 +143,17 @@ export class ChangesComponent {
       .filter(({ field }) => field !== 'name' || action === 'renamed')
       .map(({ field, old, new: current }) => {
         const label = FIELDS[field] ?? field;
-        const text = (value: string | undefined) => (field === 'dimension' && value && DIMENSIONS[value]) || value || 'none';
+        const text = (value: string | undefined) => valueText(field, value);
         return action === 'changed' || action === 'renamed' ? `${label}: ${text(old)} → ${text(current)}` : `${label}: ${text(current ?? old)}`;
       });
   }
+}
+
+function valueText(field: string, value = ''): string {
+  if (field.startsWith('allergen_')) {
+    return ALLERGEN_STATES[value] ?? 'unknown';
+  }
+  return (field === 'dimension' && DIMENSIONS[value]) || value || 'none';
 }
 
 /** The moment a day starts for the user, some days later. */

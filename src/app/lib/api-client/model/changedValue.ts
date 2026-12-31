@@ -14,7 +14,7 @@
  */
 export interface ChangedValue { 
     /**
-     * name, density_g_per_ml, grams_per_piece, short_name, dimension, to_base, or merged_into with the name of the entry that was kept
+     * name, density_g_per_ml, grams_per_piece, short_name, dimension, to_base, allergen_ with an Allergen after it, or merged_into with the name of the entry that was kept
      */
     field: string;
     old?: string;

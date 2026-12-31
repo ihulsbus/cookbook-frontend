@@ -10,7 +10,7 @@ import { RecipeDetailComponent } from './recipe-detail.component';
 describe('RecipeDetailComponent', () => {
   it('names the recipe in the title, and its difficulty in words', () => {
     const recipe = {
-      id: 'r1', name: 'Soup', description: 'Hot', serving_count: 2, warnings: [], images: [], ingredients: [], instructions: [],
+      id: 'r1', name: 'Soup', description: 'Hot', serving_count: 2, warnings: [], images: [], ingredients: [], instructions: [], allergens: { recipe_id: 'r1', contains: [], unknown: [], unknown_ingredient_ids: [] },
       permissions: { canEdit: false, canShare: false, canDelete: false },
       metadata: { categories: [], tags: [], difficulty_level: { id: 'd2', level: 2 } },
     };
@@ -37,7 +37,7 @@ describe('RecipeDetailComponent', () => {
 
     async function open(address: string, servingCount = 4): Promise<HTMLElement> {
       const recipe = {
-        id: 'r1', name: 'Bread', description: 'Fresh', serving_count: servingCount, warnings: [], images: [], instructions: [],
+        id: 'r1', name: 'Bread', description: 'Fresh', serving_count: servingCount, warnings: [], images: [], instructions: [], allergens: { recipe_id: 'r1', contains: [], unknown: [], unknown_ingredient_ids: [] },
         ingredients: [{ ingredient_id: 'i1', name: 'Flour', quantity: '500', unit_short_name: 'g' }],
         permissions: { canEdit: false, canShare: false, canDelete: false },
       };

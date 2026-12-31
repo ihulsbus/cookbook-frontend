@@ -7,10 +7,14 @@ import { DrawerModule } from 'primeng/drawer';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { debounceTime, Subject } from 'rxjs';
+import { AllergenIconComponent } from '../allergen-icon/allergen-icon.component';
 import { LoadErrorComponent } from '../load-error/load-error.component';
-import { Category, CategoryService, Tag, TagService } from '../../lib/api-client';
+import { ALLERGENS } from '../../lib/allergens';
+import { Allergen, Category, CategoryService, Tag, TagService } from '../../lib/api-client';
 import { Catalog } from '../../lib/catalog';
 import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 import { sortByName } from '../../lib/sort-by-name';
@@ -21,13 +25,16 @@ export interface RecipeFilter {
   q?: string;
   category?: string;
   tag?: string;
+  without?: Allergen[];
+  /** Whether to also find recipes of which an allergen in without is unknown. */
+  includeUnknown?: boolean;
 }
 
 @Component({
   selector: 'app-filtering-sidebar',
   templateUrl: './filtering-sidebar.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, LoadErrorComponent, NgTemplateOutlet, ReturnFocusDirective, SelectModule, SwipeToCloseDirective],
+  imports: [AllergenIconComponent, ButtonModule, DrawerModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, LoadErrorComponent, MultiSelectModule, NgTemplateOutlet, ReturnFocusDirective, SelectModule, SwipeToCloseDirective, ToggleSwitchModule],
 })
 export class FilteringSidebarComponent {
   private readonly categoryService = inject(CategoryService);
@@ -38,13 +45,15 @@ export class FilteringSidebarComponent {
 
   protected readonly drawerVisible = signal(false);
   /** How many filters are on, because phones do not show which. */
-  protected readonly chosen = computed(() => [this.filter().category, this.filter().tag].filter(Boolean).length);
+  protected readonly chosen = computed(() => [this.filter().category, this.filter().tag, this.filter().without?.length].filter(Boolean).length);
 
   private readonly categoryCatalog = new Catalog<Category>('categories', (page, limit) => this.categoryService.getAllCategory(page, limit), inject(DestroyRef));
   private readonly tagCatalog = new Catalog<Tag>('tags', (page, limit) => this.tagService.getAllTags(page, limit), inject(DestroyRef));
   protected readonly categories = computed(() => sortByName(this.categoryCatalog.items()));
   protected readonly tags = computed(() => sortByName(this.tagCatalog.items()));
   protected readonly loadError = computed(() => Catalog.error([this.categoryCatalog, this.tagCatalog]));
+
+  protected readonly allergens = ALLERGENS;
 
   protected readonly searchText = new Subject<string>();
 

@@ -38,8 +38,8 @@ describe('FilteringSidebarComponent', () => {
     const button = (fixture.nativeElement as HTMLElement).querySelector('button');
     expect(button?.textContent.trim()).toBe('Filters');
 
-    fixture.componentRef.setInput('filter', { q: 'soup', category: 'c1', tag: 't1' });
+    fixture.componentRef.setInput('filter', { q: 'soup', category: 'c1', tag: 't1', without: ['milk', 'nuts'] });
     fixture.detectChanges();
-    expect(button?.textContent.trim()).toBe('Filters (2)');
+    expect(button?.textContent.trim()).toBe('Filters (3)');
   });
 });

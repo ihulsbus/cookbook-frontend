@@ -38,7 +38,7 @@ export interface Ingredient {
      */
     updated_at?: string;
     /**
-     * Number of recipes that need a density or weight this ingredient does not have, including private ones and those in the trash. Only returned by GET /ingredient?missing=true.
+     * Number of recipes that need a density or weight this ingredient does not have, including private ones and those in the trash. With missing=allergens, the number of recipes that use it. Only returned by GET /ingredient?missing=.
      */
     readonly missing_in_recipes?: number;
 }
