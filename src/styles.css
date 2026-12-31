@@ -258,6 +258,7 @@
 
       .p-dialog-content {
         grid-area: 2 / 1 / 3 / 4;
+        align-self: stretch; /* so that a long form scrolls */
         padding-top: 0.25rem;
       }
 

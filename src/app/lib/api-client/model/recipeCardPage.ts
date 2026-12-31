@@ -18,6 +18,10 @@ import { RecipeWarning } from './recipeWarning';
 export interface RecipeCardPage { 
     data: Array<RecipeCard>;
     pagination: PaginationMetadata;
+    /**
+     * Only when no recipe was found: how many were left out because one of the allergens in \"without\" is unknown
+     */
+    hidden_unknown?: number;
     warnings: Array<RecipeWarning>;
 }
 

@@ -17,6 +17,23 @@
         @if (recipe.shared) {
           <p-tag class="self-start" icon="pi pi-users" [value]="recipe.owner_display_name ? 'Shared by ' + recipe.owner_display_name : 'Shared with you'" />
         }
+        <!-- Relative, because the hidden texts would otherwise stretch the page. -->
+        <div class="relative flex flex-wrap items-center gap-2 text-sm text-muted-color">
+          @for (item of recipe.allergens.contains; track item.allergen) {
+            <span class="inline-flex" [pTooltip]="allergenLabel(item.allergen) + (item.optional_only ? ' (optional)' : '')" tooltipPosition="top">
+              <app-allergen-icon [allergen]="item.allergen" />
+              <span class="sr-only">Contains {{ allergenLabel(item.allergen) }}{{ item.optional_only ? ' (optional)' : '' }}.</span>
+            </span>
+          }
+          @if (recipe.allergens.unknown.length) {
+            <span><i class="pi pi-question-circle mr-1" aria-hidden="true"></i>Allergens incomplete</span>
+          } @else if (!recipe.allergens.contains.length) {
+            <span>No allergens recorded</span>
+          }
+        </div>
+        @if (unproven(recipe); as text) {
+          <p-tag class="self-start" severity="warn" icon="pi pi-exclamation-triangle" [value]="text" />
+        }
         @if (recipe.tags.length) {
           <div class="mt-auto flex flex-wrap gap-2 pt-2">
             @for (tag of recipe.tags; track tag.id) {

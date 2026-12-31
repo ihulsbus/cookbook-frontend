@@ -10,7 +10,7 @@
 
 
 /**
- * A kind of incomplete data. `missing_values` are ingredients without a density or weight that recipes need.
+ * A kind of incomplete data. `missing_values` are ingredients without a density or weight that recipes need, `unknown_allergens` are ingredients with an unknown allergen.
  */
 export interface AdminProblem { 
     kind: AdminProblem.KindEnum;
@@ -20,9 +20,10 @@ export interface AdminProblem {
     count?: number;
 }
 export namespace AdminProblem {
-    export type KindEnum = 'missing_values';
+    export type KindEnum = 'missing_values' | 'unknown_allergens';
     export const KindEnum = {
-        MissingValues: 'missing_values' as KindEnum
+        MissingValues: 'missing_values' as KindEnum,
+        UnknownAllergens: 'unknown_allergens' as KindEnum
     };
 }
 

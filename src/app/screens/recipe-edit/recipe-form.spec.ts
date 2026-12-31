@@ -25,6 +25,7 @@ function recipe(change: Partial<FullRecipe> = {}): FullRecipe {
     ],
     metadata: { categories: [], tags: [{ id: 't1', name: 'Vegan' }], cuisine_type, difficulty_level, preparation_time: 30 },
     images: [],
+    allergens: { recipe_id: 'r1', contains: [], unknown: [], unknown_ingredient_ids: [] },
     warnings: [],
     permissions: { canEdit: true, canDelete: true, canShare: true },
     ...change,

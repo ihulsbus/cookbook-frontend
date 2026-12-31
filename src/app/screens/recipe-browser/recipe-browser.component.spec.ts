@@ -37,12 +37,12 @@ describe('RecipeBrowserComponent', () => {
 
   it('takes the filter and page from the URL', async () => {
     await open('/app/recipes?q=soup&category=c1&tag=t1&page=3');
-    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(3, 24, 'all', 'soup', 'c1', 't1');
+    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(3, 24, 'all', 'soup', 'c1', 't1', undefined, undefined);
   });
 
   it.each(['', '?page=x', '?page=-2'])('starts at the first page for "%s"', async query => {
     await open(`/app/recipes${query}`);
-    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(1, 24, 'all', undefined, undefined, undefined);
+    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(1, 24, 'all', undefined, undefined, undefined, undefined, undefined);
   });
 
   it('loads the recipes again after joining a household', async () => {
@@ -68,7 +68,7 @@ describe('RecipeBrowserComponent', () => {
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/app/recipes?q=soup&scope=shared');
     TestBed.tick();
-    expect(browseRecipeCards).toHaveBeenLastCalledWith(1, 24, 'shared', 'soup', undefined, undefined);
+    expect(browseRecipeCards).toHaveBeenLastCalledWith(1, 24, 'shared', 'soup', undefined, undefined, undefined, undefined);
 
     component['applyFilter']({ q: 'stew' });
     await harness.fixture.whenStable();
@@ -81,7 +81,7 @@ describe('RecipeBrowserComponent', () => {
 
   it('shows everything for an unknown scope', async () => {
     await open('/app/recipes?scope=x');
-    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(1, 24, 'all', undefined, undefined, undefined);
+    expect(browseRecipeCards).toHaveBeenCalledExactlyOnceWith(1, 24, 'all', undefined, undefined, undefined, undefined, undefined);
   });
 
   it('keeps the filter when the page changes', async () => {
@@ -172,6 +172,34 @@ describe('RecipeBrowserComponent', () => {
       await harness.navigateByUrl('/app/recipes?tag=t1');
       TestBed.tick();
       expect(getTag).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('without allergens', () => {
+    it('keeps the choice in the URL', async () => {
+      const { component, harness } = await open('/app/recipes?page=3');
+      component['applyFilter']({ without: ['milk', 'nuts'], includeUnknown: true });
+      await harness.fixture.whenStable();
+      TestBed.tick();
+      expect(TestBed.inject(Router).url).toBe('/app/recipes?without=milk,nuts&includeUnknown=true');
+      expect(browseRecipeCards).toHaveBeenLastCalledWith(1, 24, 'all', undefined, undefined, undefined, 'milk,nuts', true);
+      expect(component['filter']()).toMatchObject({ without: ['milk', 'nuts'], includeUnknown: true });
+
+      component['applyFilter']({ ...component['filter'](), without: [] });
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/app/recipes');
+      expect(component['filtered']()).toBe(false);
+    });
+
+    it('leaves a mistake in the URL to the backend, which refuses it', async () => {
+      await open('/app/recipes?without=mlik');
+      expect(browseRecipeCards).toHaveBeenLastCalledWith(1, 24, 'all', undefined, undefined, undefined, 'mlik', undefined);
+    });
+
+    it.each([[1, '1 recipe is hidden'], [3, '3 recipes are hidden']])('says how many recipes are hidden: %i', async (hidden_unknown, text) => {
+      browseRecipeCards.mockReturnValue(of({ data: [], warnings: [], hidden_unknown }));
+      const { component } = await open('/app/recipes?without=milk');
+      expect(component['emptyText']()).toBe(`No recipes found. ${text}, because the allergens are unknown.`);
     });
   });
 });

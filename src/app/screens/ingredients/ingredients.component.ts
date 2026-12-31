@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -12,7 +12,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
-import { catchError, debounceTime, forkJoin, map, of, Subject, switchMap } from 'rxjs';
+import { catchError, concatMap, debounceTime, forkJoin, map, of, Subject, switchMap } from 'rxjs';
+import { AllergenEditorComponent } from '../../components/allergen-editor/allergen-editor.component';
 import { CreateIngredientComponent } from '../../components/create-ingredient/create-ingredient.component';
 import { LoadErrorComponent } from '../../components/load-error/load-error.component';
 import { apiErrorMessage } from '../../lib/api-error';
@@ -29,12 +30,16 @@ import { ReturnFocusDirective } from '../../lib/return-focus.directive';
 const MIN_FACTOR = 0.0001;
 const MAX_FACTOR = 999_999;
 
+/** What an ingredient can lack, as in the address, and what to say when none does. */
+const GAPS = { true: 'No missing values.', allergens: 'All allergens are known.' } as const;
+type Gap = keyof typeof GAPS;
+
 /** The shared catalog. Everyone can add to it, only admins can change or delete. */
 @Component({
   selector: 'app-ingredients',
   templateUrl: './ingredients.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ButtonModule, CreateIngredientComponent, DialogModule, FieldErrorDirective, FormsModule, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SkeletonModule, TableModule, ToggleSwitchModule],
+  imports: [AllergenEditorComponent, ButtonModule, CreateIngredientComponent, DialogModule, FieldErrorDirective, FormsModule, IconFieldModule, InputIconModule, InputNumberModule, InputTextModule, LoadErrorComponent, ReactiveFormsModule, ReturnFocusDirective, RouterLink, SkeletonModule, TableModule, ToggleSwitchModule],
 })
 export class IngredientsComponent {
   private readonly ingredientService = inject(IngredientService);
@@ -44,10 +49,13 @@ export class IngredientsComponent {
 
   protected readonly isAdmin = inject(AuthService).isAdmin;
 
-  /** Query parameter: whether to show only the ingredients that recipes cannot convert. */
-  readonly missing = input(false, { transform: (value: string | undefined) => value === 'true' });
-  protected readonly onlyMissing = computed(() => this.isAdmin() && this.missing());
-  protected readonly emptyText = computed(() => (this.onlyMissing() ? 'No missing values.' : 'No ingredients found.'));
+  /** Query parameter: to show only the ingredients that recipes cannot convert ("true"), or with unknown allergens. */
+  readonly missing = input(undefined, { transform: (value: string | undefined) => (value && value in GAPS ? (value as Gap) : undefined) });
+  protected readonly gap = computed(() => (this.isAdmin() ? this.missing() : undefined));
+  protected readonly emptyText = computed(() => {
+    const gap = this.gap();
+    return gap ? GAPS[gap] : 'No ingredients found.';
+  });
 
   /** The current page. */
   protected readonly ingredients = signal<Ingredient[] | undefined>(undefined);
@@ -67,6 +75,7 @@ export class IngredientsComponent {
   protected deleting: Ingredient[] = [];
 
   protected editing: Ingredient | null = null;
+  private readonly allergenEditor = viewChild(AllergenEditorComponent);
   protected readonly saving = signal(false);
   protected readonly maxFactor = MAX_FACTOR;
   protected readonly form = new FormGroup({
@@ -84,7 +93,7 @@ export class IngredientsComponent {
     this.requests
       .pipe(
         switchMap(() =>
-          this.ingredientService.getAllIngredient(this.first() / this.rows() + 1, this.rows(), undefined, this.query || undefined, this.onlyMissing() ? 'true' : undefined).pipe(
+          this.ingredientService.getAllIngredient(this.first() / this.rows() + 1, this.rows(), undefined, this.query || undefined, this.gap()).pipe(
             catchError(error => {
               this.loadError.set(apiErrorMessage(error, 'The ingredients could not be loaded.'));
               return of(null);
@@ -95,7 +104,7 @@ export class IngredientsComponent {
       )
       .subscribe(page => this.show(page));
     effect(() => {
-      this.onlyMissing();
+      this.gap();
       untracked(() => {
         this.first.set(0);
         this.load();
@@ -129,8 +138,8 @@ export class IngredientsComponent {
   }
 
   /** Stays on the current address, because the admin area has this screen too. */
-  protected showMissing(missing: boolean): void {
-    void this.router.navigate([], { queryParams: { missing: missing || null }, replaceUrl: true, state: STAY });
+  protected showGap(gap: Gap | undefined): void {
+    void this.router.navigate([], { queryParams: { missing: gap ?? null }, replaceUrl: true, state: STAY });
   }
 
   protected deletingNames(): string {
@@ -160,9 +169,13 @@ export class IngredientsComponent {
       return;
     }
     const { name, density, gramsPerPiece } = this.form.getRawValue();
+    const allergens = this.allergenEditor()?.changes() ?? [];
     this.saving.set(true);
     this.messages.clear();
-    this.ingredientService.updateIngredient(id, { id, name: name.trim(), density_g_per_ml: toText(density), grams_per_piece: toText(gramsPerPiece) }).subscribe({
+    this.ingredientService.updateIngredient(id, { id, name: name.trim(), density_g_per_ml: toText(density), grams_per_piece: toText(gramsPerPiece) }).pipe(
+      concatMap(ingredient =>
+        allergens.length ? this.ingredientService.updateIngredientAllergens(id, { allergens }).pipe(map(() => ingredient)) : of(ingredient)),
+    ).subscribe({
       next: ingredient => {
         this.saving.set(false);
         this.editing = null;

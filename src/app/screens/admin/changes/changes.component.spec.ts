@@ -36,6 +36,7 @@ describe('ChangesComponent', () => {
 
   it.each<[Partial<Change>, string[]]>([
     [{ changes: [{ field: 'density_g_per_ml', new: '0.53' }] }, ['Density (g/ml): none → 0.53']],
+    [{ changes: [{ field: 'allergen_milk', new: 'free' }, { field: 'allergen_nuts', old: 'contains' }] }, ['Milk: unknown → free from', 'Nuts: contains → unknown']],
     [{ action: 'created', changes: [{ field: 'name', new: 'Flour' }, { field: 'dimension', new: 'mass' }] }, ['Measures: Weight']],
     [{ action: 'renamed', changes: [{ field: 'name', old: 'Flower', new: 'Flour' }] }, ['Name: Flower → Flour']],
     [{ action: 'merged', changes: [{ field: 'merged_into', new: 'Barbecue' }] }, ['Merged into: Barbecue']],

@@ -12,6 +12,7 @@ import { RecipeSource } from './recipeSource';
 import { ImageData } from './imageData';
 import { RecipeIngredientLine } from './recipeIngredientLine';
 import { RecipeMetadata } from './recipeMetadata';
+import { RecipeAllergens } from './recipeAllergens';
 import { RecipeWarning } from './recipeWarning';
 import { Visibility } from './visibility';
 import { RecipePermissions } from './recipePermissions';
@@ -50,6 +51,7 @@ export interface FullRecipe {
      * Oldest first, with signed URLs
      */
     images: Array<ImageData>;
+    allergens: RecipeAllergens;
     warnings: Array<RecipeWarning>;
 }
 export namespace FullRecipe {

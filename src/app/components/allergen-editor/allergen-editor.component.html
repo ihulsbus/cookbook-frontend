@@ -1,0 +1,30 @@
+<section class="flex flex-col gap-3" aria-labelledby="edit-allergens">
+  <h3 id="edit-allergens" class="font-medium">Allergens</h3>
+  @if (allergens(); as items) {
+    <ul class="flex flex-col gap-2">
+      @for (item of items; track item.allergen) {
+        <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <span class="inline-flex items-center gap-2">
+            <app-allergen-icon [allergen]="item.allergen" />
+            <span [id]="'edit-allergen-' + item.allergen">{{ label(item.allergen) }}</span>
+          </span>
+          <p-selectbutton size="small" [ariaLabelledBy]="'edit-allergen-' + item.allergen" [options]="states" optionLabel="label" optionValue="value" [allowEmpty]="false" [ngModel]="item.state" [ngModelOptions]="{ standalone: true }" (ngModelChange)="set(item, $event)" />
+        </li>
+      }
+    </ul>
+    <p-button class="self-start" type="button" size="small" label="Set the rest to Free from" severity="secondary" [rounded]="true" [outlined]="true" [disabled]="!unknown().length" (onClick)="confirming.set(true)" />
+  } @else if (loadError()) {
+    <app-load-error [message]="loadError()" (retry)="load()" />
+  } @else {
+    <p-skeleton height="20rem" />
+  }
+</section>
+
+<p-dialog closeAriaLabel="Close" [visible]="confirming()" (visibleChange)="confirming.set(false)" header="Set the rest to Free from?" [modal]="true" appendTo="body" styleClass="w-full max-w-md m-4">
+  <p class="mb-2">These are still unknown: {{ unknown().join(', ') }}.</p>
+  <p>Only do this when you are sure that the ingredient contains none of them. Someone with an allergy relies on it.</p>
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="confirming.set(false)" />
+    <p-button label="Set to Free from" [rounded]="true" (onClick)="setRestToFree()" />
+  </ng-template>
+</p-dialog>

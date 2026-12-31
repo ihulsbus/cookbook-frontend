@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { RecipeAllergens } from './recipeAllergens';
 import { Visibility } from './visibility';
 import { Tag } from './tag';
 
@@ -35,6 +36,7 @@ export interface RecipeCard {
      * Whether someone else owns the recipe and shared it with the caller
      */
     shared: boolean;
+    allergens: RecipeAllergens;
 }
 export namespace RecipeCard {
 }

@@ -9,7 +9,7 @@ import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
   function open(...covers: string[]): HTMLElement {
-    const data = covers.map((cover_image_url, i) => ({ id: `r${i}`, name: `Recipe ${i}`, tags: [], cover_image_url }));
+    const data = covers.map((cover_image_url, i) => ({ id: `r${i}`, name: `Recipe ${i}`, tags: [], cover_image_url, allergens: { contains: [], unknown: [] } }));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),

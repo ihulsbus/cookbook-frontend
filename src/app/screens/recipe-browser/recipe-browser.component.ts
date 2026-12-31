@@ -12,7 +12,7 @@ import { LoadErrorComponent } from '../../components/load-error/load-error.compo
 import { RecipeCreateComponent } from '../../components/recipe-create/recipe-create.component';
 import { RecipesGridComponent } from '../../components/recipe-grid/recipe-grid.component';
 import { apiErrorMessage, isNotFound } from '../../lib/api-error';
-import { BffService, CategoryService, RecipeCardPage, TagService } from '../../lib/api-client';
+import { Allergen, BffService, CategoryService, RecipeCardPage, TagService } from '../../lib/api-client';
 import { AuthService } from '../../lib/auth/auth.service';
 import { countText } from '../../lib/count-text';
 
@@ -52,16 +52,32 @@ export class RecipeBrowserComponent {
   readonly q = input<string>();
   readonly category = input<string>();
   readonly tag = input<string>();
+  /** Allergens, separated by commas. The backend refuses unknown ones, because ignoring them would show too much. */
+  readonly without = input<string>();
+  readonly includeUnknown = input(false, { transform: (value: string | undefined) => value === 'true' });
   readonly page = input(1, { transform: (value: string | undefined) => Math.max(1, Math.trunc(Number(value)) || 1) });
 
   protected readonly scopes = [...SCOPES];
   protected readonly pageSize = PAGE_SIZE;
-  protected readonly filter = computed<RecipeFilter>(() => ({ q: this.q(), category: this.category(), tag: this.tag() }));
+  protected readonly filter = computed<RecipeFilter>(() => {
+    const without = this.without();
+    return {
+      q: this.q(),
+      category: this.category(),
+      tag: this.tag(),
+      without: without ? (without.split(',') as Allergen[]) : undefined,
+      includeUnknown: !!without && this.includeUnknown(),
+    };
+  });
 
   protected readonly filtered = computed(() => Object.values(this.filter()).some(Boolean));
   protected readonly emptyText = computed(() => {
-    const { gone } = this.result();
-    return gone ? `This ${gone} no longer exists.` : this.noRecipes();
+    const { gone, page } = this.result();
+    if (gone) {
+      return `This ${gone} no longer exists.`;
+    }
+    const hidden = page?.hidden_unknown;
+    return this.noRecipes() + (hidden ? ` ${hidden} ${hidden === 1 ? 'recipe is' : 'recipes are'} hidden, because the allergens are unknown.` : '');
   });
   private readonly noRecipes = computed(() =>
     (!this.filtered() && this.page() === 1 && SCOPES.find(({ value }) => value === this.scope())?.empty) || 'No recipes found.');
@@ -71,8 +87,8 @@ export class RecipeBrowserComponent {
   private readonly query = computed(() => ({ ...this.filter(), scope: this.scope(), page: this.page(), memberships: this.memberships(), attempt: this.attempt() }));
   protected readonly result = toSignal(
     toObservable(this.query).pipe(
-      switchMap(({ scope, page, q, category, tag }): Observable<Result> =>
-        this.bff.browseRecipeCards(page, PAGE_SIZE, scope, q, category, tag).pipe(
+      switchMap(({ scope, page, q, category, tag, without, includeUnknown }): Observable<Result> =>
+        this.bff.browseRecipeCards(page, PAGE_SIZE, scope, q, category, tag, without?.join(','), includeUnknown || undefined).pipe(
           switchMap(page => (page.data.length ? of({ page }) : this.findGone(tag, category).pipe(map(gone => ({ page, gone }))))),
           catchError(error => of({ error: apiErrorMessage(error, 'The recipes could not be loaded.') })),
           startWith({ loading: true }),
@@ -110,7 +126,11 @@ export class RecipeBrowserComponent {
   protected applyFilter(filter: RecipeFilter): void {
     // A new filter starts at the first page.
     void this.router.navigate(['/app/recipes'], {
-      queryParams: { q: filter.q || null, category: filter.category || null, tag: filter.tag || null, page: null },
+      queryParams: {
+        q: filter.q || null, category: filter.category || null, tag: filter.tag || null, page: null,
+        without: filter.without?.join(',') || null,
+        includeUnknown: (filter.without?.length && filter.includeUnknown) || null,
+      },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

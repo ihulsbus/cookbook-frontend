@@ -23,6 +23,8 @@ import { ChangeKind } from '../model/changeKind';
 // @ts-ignore
 import { Ingredient } from '../model/ingredient';
 // @ts-ignore
+import { IngredientAllergens } from '../model/ingredientAllergens';
+// @ts-ignore
 import { IngredientConflict } from '../model/ingredientConflict';
 // @ts-ignore
 import { InlineObject } from '../model/inlineObject';
@@ -265,15 +267,15 @@ export class IngredientService {
      * @param limit Number of items per page (max 100)
      * @param ids Comma-separated UUIDs, at most 100. Returns these entries on one page, leaving out unknown ones.
      * @param q Only ingredients whose name contains this text, whatever the case and accents.
-     * @param missing Only ingredients without a value that recipes need: a density when a recipe measures them by volume, or a weight per piece when it counts them. They are sorted by the number of those recipes, missing_in_recipes. Admins only. Any value but true is refused.
+     * @param missing Only ingredients without a value that recipes need: a density when a recipe measures them by volume, or a weight per piece when it counts them. They are sorted by the number of those recipes, missing_in_recipes. With \&quot;allergens\&quot;, only ingredients with an unknown allergen, sorted by the number of recipes that use them. Admins only. Any other value is refused.
      * @param body No body
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, missing?: 'true', body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedIngredientResponse>;
-    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, missing?: 'true', body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedIngredientResponse>>;
-    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, missing?: 'true', body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedIngredientResponse>>;
-    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, missing?: 'true', body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, missing?: 'true' | 'allergens', body?: object, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<PaginatedIngredientResponse>;
+    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, missing?: 'true' | 'allergens', body?: object, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<PaginatedIngredientResponse>>;
+    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, missing?: 'true' | 'allergens', body?: object, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<PaginatedIngredientResponse>>;
+    public getAllIngredient(page?: number, limit?: number, ids?: string, q?: string, missing?: 'true' | 'allergens', body?: object, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {
@@ -427,6 +429,72 @@ export class IngredientService {
             {
                 context: localVarHttpContext,
                 body: body,
+                responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Get the allergens of an ingredient
+     * The state of all 14 allergens. A new ingredient has only unknown ones.
+     * @param ingredientID UUID of an Ingredient
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public getIngredientAllergens(ingredientID: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<IngredientAllergens>;
+    public getIngredientAllergens(ingredientID: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<IngredientAllergens>>;
+    public getIngredientAllergens(ingredientID: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<IngredientAllergens>>;
+    public getIngredientAllergens(ingredientID: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+        if (ingredientID === null || ingredientID === undefined) {
+            throw new Error('Required parameter ingredientID was null or undefined when calling getIngredientAllergens.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (apiKey_1) required
+        localVarCredential = this.configuration.lookupCredential('apiKey_1');
+        if (localVarCredential) {
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'application/json',
+                'text/plain'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/ingredient/${this.configuration.encodeParam({name: "ingredientID", value: ingredientID, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/allergens`;
+        return this.httpClient.request<IngredientAllergens>('get', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
                 responseType: <any>responseType_,
                 withCredentials: this.configuration.withCredentials,
                 headers: localVarHeaders,
@@ -739,6 +807,86 @@ export class IngredientService {
             {
                 context: localVarHttpContext,
                 body: ingredient,
+                responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Record the allergens of an ingredient
+     * Admins only. An allergen that is left out keeps its state. Answers with all of them.
+     * @param ingredientID UUID of an Ingredient
+     * @param ingredientAllergens 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public updateIngredientAllergens(ingredientID: string, ingredientAllergens: IngredientAllergens, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<IngredientAllergens>;
+    public updateIngredientAllergens(ingredientID: string, ingredientAllergens: IngredientAllergens, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpResponse<IngredientAllergens>>;
+    public updateIngredientAllergens(ingredientID: string, ingredientAllergens: IngredientAllergens, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<HttpEvent<IngredientAllergens>>;
+    public updateIngredientAllergens(ingredientID: string, ingredientAllergens: IngredientAllergens, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'text/plain', context?: HttpContext}): Observable<any> {
+        if (ingredientID === null || ingredientID === undefined) {
+            throw new Error('Required parameter ingredientID was null or undefined when calling updateIngredientAllergens.');
+        }
+        if (ingredientAllergens === null || ingredientAllergens === undefined) {
+            throw new Error('Required parameter ingredientAllergens was null or undefined when calling updateIngredientAllergens.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (apiKey_1) required
+        localVarCredential = this.configuration.lookupCredential('apiKey_1');
+        if (localVarCredential) {
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'application/json',
+                'text/plain'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/ingredient/${this.configuration.encodeParam({name: "ingredientID", value: ingredientID, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: "uuid"})}/allergens`;
+        return this.httpClient.request<IngredientAllergens>('put', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: ingredientAllergens,
                 responseType: <any>responseType_,
                 withCredentials: this.configuration.withCredentials,
                 headers: localVarHeaders,
