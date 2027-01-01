@@ -13,8 +13,9 @@
     </ul>
   </nav>
 
-  <div class="shrink-0">
+  <div class="flex shrink-0 items-center gap-2">
     @if (user(); as profile) {
+      <app-notifications />
       <button type="button" class="flex cursor-pointer rounded-full hover:ring-2 hover:ring-primary active:opacity-70" aria-label="User menu" aria-haspopup="true" (click)="menu.toggle($event)">
         @if (profile.picture) {
           <p-avatar class="[&_img]:object-cover" [image]="profile.picture" size="large" shape="circle" />

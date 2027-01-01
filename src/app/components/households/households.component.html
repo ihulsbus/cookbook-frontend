@@ -6,7 +6,7 @@
     <app-load-error [message]="error" (retry)="load()" />
   } @else if (households(); as households) {
     @for (household of households; track household.id) {
-      <section class="border-t border-surface py-4" [attr.aria-label]="household.name">
+      <section class="border-t border-surface py-4" [id]="'household-' + household.id" [attr.aria-label]="household.name">
         <div class="flex items-center justify-between gap-4">
           <h3 class="min-w-0 text-lg font-semibold break-words">{{ household.name }}</h3>
           @if (household.owner_id === myId()) {

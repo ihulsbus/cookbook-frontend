@@ -6,12 +6,13 @@ import { MenuModule } from 'primeng/menu';
 import { environment } from 'src/environments/environment';
 import { AuthService } from '../../lib/auth/auth.service';
 import { pagesFor } from '../../lib/pages';
+import { NotificationsComponent } from '../notifications/notifications.component';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [AvatarModule, MenuModule, RouterLink, RouterLinkActive],
+  imports: [AvatarModule, MenuModule, NotificationsComponent, RouterLink, RouterLinkActive],
 })
 export class HeaderComponent {
   private readonly auth = inject(AuthService);

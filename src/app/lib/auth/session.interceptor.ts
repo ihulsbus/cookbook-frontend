@@ -1,8 +1,11 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injector } from '@angular/core';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { catchError, of, switchMap, tap, throwError } from 'rxjs';
 import { environment as env } from '../../../environments/environment';
+
+/** For requests that the user did not ask for: opening the login page would lose what they are typing. */
+export const IN_BACKGROUND = new HttpContextToken(() => false);
 
 const LAST_LOGIN_KEY = 'last-automatic-login';
 const MIN_LOGIN_INTERVAL_MS = 60_000;
@@ -30,7 +33,7 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
         switchMap(login => (login?.isAuthenticated ? next(request) : throwError(() => error))),
         tap({
           error: stillRefused => {
-            if (isRefused(stillRefused) && mayLogIn()) {
+            if (isRefused(stillRefused) && !request.context.get(IN_BACKGROUND) && mayLogIn()) {
               oidc.authorize();
             }
           },

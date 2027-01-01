@@ -1,10 +1,10 @@
-import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
+import { HttpClient, HttpContext, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { of, throwError } from 'rxjs';
 import { environment as env } from '../../../environments/environment';
-import { sessionInterceptor } from './session.interceptor';
+import { IN_BACKGROUND, sessionInterceptor } from './session.interceptor';
 
 describe('sessionInterceptor', () => {
   const authorize = vi.fn();
@@ -52,6 +52,15 @@ describe('sessionInterceptor', () => {
   it('logs in again when the backend answers 401, and still reports the error', () => {
     answer(401);
     expect(authorize).toHaveBeenCalledOnce();
+    expect(failed).toHaveBeenCalledOnce();
+  });
+
+  it('stays on the page when a request in the background is refused', () => {
+    const url = `${env.backend}/api/v2/notification`;
+    TestBed.inject(HttpClient).get(url, { context: new HttpContext().set(IN_BACKGROUND, true) }).subscribe({ error: failed });
+    TestBed.inject(HttpTestingController).expectOne(url).flush(null, { status: 401, statusText: 'x' });
+    expect(forceRefreshSession).toHaveBeenCalledOnce();
+    expect(authorize).not.toHaveBeenCalled();
     expect(failed).toHaveBeenCalledOnce();
   });
 

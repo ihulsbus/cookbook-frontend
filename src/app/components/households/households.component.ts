@@ -1,5 +1,7 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { afterNextRender, Component, computed, DOCUMENT, inject, Injector, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -27,6 +29,9 @@ export class HouseholdsComponent {
   private readonly messages = inject(MessageService);
   private readonly auth = inject(AuthService);
   private readonly users = inject(UserService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
 
   protected readonly myId = computed(() => this.auth.user()?.sub);
   /** Undefined while loading. */
@@ -36,15 +41,27 @@ export class HouseholdsComponent {
   protected readonly name = new FormControl('', { nonNullable: true });
 
   constructor() {
-    this.load();
+    // Also when a notification opens a household while this page is open already: it may be a new one.
+    this.route.fragment.pipe(takeUntilDestroyed()).subscribe(() => this.load());
   }
 
   protected load(): void {
     this.loadError.set('');
     this.users.getMyHouseholds().subscribe({
-      next: households => this.households.set(households),
+      next: households => {
+        this.households.set(households);
+        afterNextRender(() => this.showLinked(), { injector: this.injector });
+      },
       error: error => this.loadError.set(apiErrorMessage(error, 'Your households could not be loaded.')),
     });
+  }
+
+  /** Scrolls to the household that the address points at. */
+  private showLinked(): void {
+    const { fragment } = this.route.snapshot;
+    if (fragment) {
+      this.document.getElementById(fragment)?.scrollIntoView();
+    }
   }
 
   protected create(): void {
