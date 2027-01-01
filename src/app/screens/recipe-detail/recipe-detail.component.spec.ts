@@ -35,10 +35,10 @@ describe('RecipeDetailComponent', () => {
   describe('servings', () => {
     let harness: RouterTestingHarness;
 
-    async function open(address: string, servingCount = 4): Promise<HTMLElement> {
+    async function open(address: string, servingCount = 4, ingredient = { name: 'Flour', quantity: '500', unit_short_name: 'g' }): Promise<HTMLElement> {
       const recipe = {
         id: 'r1', name: 'Bread', description: 'Fresh', serving_count: servingCount, warnings: [], images: [], instructions: [], allergens: { recipe_id: 'r1', contains: [], unknown: [], unknown_ingredient_ids: [] },
-        ingredients: [{ ingredient_id: 'i1', name: 'Flour', quantity: '500', unit_short_name: 'g' }],
+        ingredients: [{ ingredient_id: 'i1', ...ingredient }],
         permissions: { canEdit: false, canShare: false, canDelete: false },
       };
       TestBed.configureTestingModule({
@@ -75,7 +75,7 @@ describe('RecipeDetailComponent', () => {
       await click(page, 'Fewer servings');
       expect(shown(page)).toBe('2 servings: 250 g');
       expect(router.url).toBe('/recipes/r1?servings=2');
-      expect(page.textContent).toContain('Scaled from 4 servings. Cooking times and pan size may differ.');
+      expect(page.textContent).toContain('Scaled from 4 servings. Amounts are rounded. Cooking times and pan size may differ.');
 
       await click(page, 'Reset servings');
       expect(shown(page)).toBe('4 servings: 500 g');
@@ -86,6 +86,28 @@ describe('RecipeDetailComponent', () => {
       const page = await open('/recipes/r1?servings=1');
       expect(shown(page)).toBe('1 serving: 125 g');
       expect(page.querySelector<HTMLButtonElement>('button[aria-label="Fewer servings"]')?.disabled).toBe(true);
+    });
+
+    it('stops when an ingredient cannot be divided any further, and says which', async () => {
+      const egg = { name: 'Egg', quantity: '1', unit_short_name: 'pcs' };
+      const reason = 'No fewer servings: Egg cannot be divided any further.';
+      const page = await open('/recipes/r1?servings=3', 12, egg);
+      const fewer = page.querySelector<HTMLButtonElement>('button[aria-label="Fewer servings"]');
+      expect(fewer?.disabled).toBe(false);
+      expect(page.textContent).not.toContain(reason);
+
+      await click(page, 'Fewer servings');
+      expect(shown(page)).toBe('2 servings: ⅛ pcs');
+      expect(fewer?.disabled).toBe(true);
+      expect(page.textContent).toContain(reason);
+
+      await click(page, 'More servings');
+      expect(fewer?.disabled).toBe(false);
+      expect(page.textContent).not.toContain(reason);
+    });
+
+    it('ignores fewer servings in the address than the ingredients allow', async () => {
+      expect(shown(await open('/recipes/r1?servings=1', 12, { name: 'Egg', quantity: '1', unit_short_name: 'pcs' }))).toBe('12 servings: 1 pcs');
     });
 
     it.each(['0', '-2', '1.5', 'two', '', '99999999999999999999'])('ignores "%s" servings in the address', async servings => {

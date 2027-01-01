@@ -19,7 +19,7 @@ import { apiErrorMessage } from '../../lib/api-error';
 import { BffService, FullRecipe } from '../../lib/api-client';
 import { servingsText } from '../../lib/count-text';
 import { difficultyName } from '../../lib/difficulty';
-import { Scale } from '../../lib/ingredient-sections';
+import { Scale, servingsLimit } from '../../lib/ingredient-sections';
 import { PagePositionService, RETURN, STAY } from '../../lib/page-position.service';
 import { pageTitle } from '../../lib/page-title';
 
@@ -64,10 +64,12 @@ export class RecipeDetailComponent {
     { initialValue: {} as Result },
   );
 
+  // Old recipes can have 0 servings, which nothing can be scaled from.
+  private readonly ownServings = computed(() => Math.max(this.result().recipe?.serving_count ?? 1, 1));
+  protected readonly limit = computed(() => servingsLimit(this.result().recipe?.ingredients ?? [], this.ownServings()));
   protected readonly scale = computed((): Scale => {
-    // Old recipes can have 0 servings, which nothing can be scaled from.
-    const from = Math.max(this.result().recipe?.serving_count ?? 1, 1);
-    return { from, to: parseServings(this.servings()) ?? from };
+    const from = this.ownServings();
+    return { from, to: parseServings(this.servings(), this.limit().servings) ?? from };
   });
 
   constructor() {
@@ -90,8 +92,8 @@ export class RecipeDetailComponent {
   }
 }
 
-/** A whole number of at least 1, or nothing for anything else that someone puts in the address. */
-function parseServings(text: string | undefined): number | undefined {
+/** A whole number of at least `lowest`, or nothing for anything else that someone puts in the address. */
+function parseServings(text: string | undefined, lowest: number): number | undefined {
   const servings = /^\d+$/.test(text ?? '') ? Number(text) : 0;
-  return servings >= 1 && Number.isSafeInteger(servings) ? servings : undefined;
+  return servings >= lowest && Number.isSafeInteger(servings) ? servings : undefined;
 }

@@ -36,15 +36,22 @@
             <span><i class="pi pi-gauge mr-2" aria-hidden="true"></i>{{ difficultyName(difficulty) }}</span>
           }
         </div>
-        <!-- Can have the focus, for when the button to reset it disappears. -->
-        <div #stepper role="group" aria-label="Servings" tabindex="-1" class="flex flex-wrap items-center gap-1 self-start text-muted-color outline-none">
-          <p-button size="small" icon="pi pi-minus" ariaLabel="Fewer servings" [rounded]="true" [outlined]="true" [disabled]="scale().to === 1" (onClick)="setServings(scale().to - 1)" />
-          <span class="min-w-24 text-center" aria-live="polite">{{ servingsText(scale().to) }}</span>
-          <p-button size="small" icon="pi pi-plus" ariaLabel="More servings" [rounded]="true" [outlined]="true" (onClick)="setServings(scale().to + 1)" />
+        <div class="flex flex-col gap-1 self-start">
+          <!-- Can have the focus, for when the button to reset it disappears. -->
+          <div #stepper role="group" aria-label="Servings" tabindex="-1" class="flex flex-wrap items-center gap-1 text-muted-color outline-none">
+            <p-button size="small" icon="pi pi-minus" ariaLabel="Fewer servings" [rounded]="true" [outlined]="true" [disabled]="scale().to <= limit().servings" (onClick)="setServings(scale().to - 1)" />
+            <span class="min-w-24 text-center" aria-live="polite">{{ servingsText(scale().to) }}</span>
+            <p-button size="small" icon="pi pi-plus" ariaLabel="More servings" [rounded]="true" [outlined]="true" (onClick)="setServings(scale().to + 1)" />
+          </div>
+          <div aria-live="polite">
+            @if (scale().to === limit().servings && limit().line; as line) {
+              <p class="text-sm wrap-anywhere text-muted-color">No fewer servings: {{ line.name || 'one of the ingredients' }} cannot be divided any further.</p>
+            }
+          </div>
         </div>
         @if (scale().to !== scale().from) {
           <div class="flex flex-wrap items-center gap-2">
-            <p>Scaled from {{ servingsText(scale().from) }}. Cooking times and pan size may differ.</p>
+            <p>Scaled from {{ servingsText(scale().from) }}. Amounts are rounded. Cooking times and pan size may differ.</p>
             <p-button size="small" label="Reset" ariaLabel="Reset servings" [rounded]="true" [outlined]="true" (onClick)="setServings(scale().from); stepper.focus({ preventScroll: true })" />
           </div>
         }

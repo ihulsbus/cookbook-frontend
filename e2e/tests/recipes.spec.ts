@@ -483,7 +483,7 @@ async function findRecipe(page: Page, name: string): Promise<void> {
 test('shows a recipe for another number of servings, without changing it', async ({ browser }) => {
   const { page, api } = await logIn(browser, 'alice');
   const units = (await (await api.get('unit?limit=100')).json()) as { data: { id: string; short_name: string }[] };
-  const amounts = [['Flour', '500', 'g'], ['Eggs', '3', 'pcs'], ['Xanthan', '0.0025', 'g']];
+  const amounts = [['Flour', '500', 'g'], ['Eggs', '3', 'pcs'], ['Xanthan', '0.0025', 'g'], ['Vanilla', '0.25', 'tsp']];
   const ingredients = [];
   for (const [name, quantity, unit] of amounts) {
     const response = await api.post('ingredient?force=true', { data: { name: unique(name) } });
@@ -505,23 +505,27 @@ test('shows a recipe for another number of servings, without changing it', async
 
   await page.setViewportSize({ width: 375, height: 500 });
   await page.goto(`/app/recipes/${id}`);
-  await expectAmounts('500 g', '3 pcs', '0.0025 g');
+  await expectAmounts('500 g', '3 pcs', '0.0025 g', '0.25 tsp');
   const servings = page.getByRole('group', { name: 'Servings' });
   const fewer = servings.getByRole('button', { name: 'Fewer servings' });
   const main = page.locator('main');
   await main.evaluate(element => element.scrollTo(0, 60));
   await fewer.click();
+  await expectAmounts('375 g', '2¼ pcs', '0.0019 g', '¼ tsp');
   await fewer.click();
-  await expectAmounts('250 g', '1½ pcs', '0.0013 g');
+  await expectAmounts('250 g', '1½ pcs', '0.0013 g', '⅛ tsp');
   await expect(page).toHaveURL(`/app/recipes/${id}?servings=2`);
+  // Less than ⅛ teaspoon cannot be measured.
+  await expect(fewer).toBeDisabled();
+  await expect(page.getByText(/No fewer servings: Vanilla .* cannot be divided any further\./)).toBeVisible();
   // Changing the address must not move the page or rename the tab.
   expect(await main.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
   await expect(page).toHaveTitle(new RegExp(name));
 
   await page.reload();
   await expect(servings).toContainText('2 servings');
-  await expectAmounts('250 g', '1½ pcs', '0.0013 g');
-  await expect(page.getByText('Scaled from 4 servings. Cooking times and pan size may differ.')).toBeVisible();
+  await expectAmounts('250 g', '1½ pcs', '0.0013 g', '⅛ tsp');
+  await expect(page.getByText('Scaled from 4 servings. Amounts are rounded. Cooking times and pan size may differ.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Edit' }).click();
   await expect(page.getByRole('spinbutton', { name: 'Servings' })).toHaveValue('4');
@@ -531,5 +535,5 @@ test('shows a recipe for another number of servings, without changing it', async
   await page.getByRole('button', { name: 'Reset servings' }).click();
   await expect(page).toHaveURL(`/app/recipes/${id}`);
   await expect(servings).toBeFocused();
-  await expectAmounts('500 g', '3 pcs', '0.0025 g');
+  await expectAmounts('500 g', '3 pcs', '0.0025 g', '0.25 tsp');
 });
