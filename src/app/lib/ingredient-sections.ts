@@ -33,11 +33,11 @@ const DECIMALS = 4;
 /** The short name of the unit for whole things, such as eggs. */
 const PIECES = 'pcs';
 /** The short names of units that are cut or spooned, not weighed. Scaled amounts show them as fractions. */
-const FRACTION_UNITS = [PIECES, 'cloves', 'tsp', 'tbsp', 'c', 'pn'];
+const FRACTION_UNITS = new Set([PIECES, 'cloves', 'tsp', 'tbsp', 'c', 'pn']);
 /** The smallest part of those units that can be cut or measured. */
 const SMALLEST_PART = new Big(0.125);
 /** Units that are so small that decimals do not matter from 10 up. */
-const SMALL_UNITS = ['mg', 'g', 'ml'];
+const SMALL_UNITS = new Set(['mg', 'g', 'ml']);
 const FRACTIONS = [
   { value: new Big(0), text: '' },
   { value: new Big(0.125), text: '⅛' },
@@ -63,7 +63,7 @@ export function scaledAmountText({ quantity, unit_short_name: unit = '' }: Recip
   if (from === to) {
     amount = unit === PIECES ? asWritten(exact) : exact.toFixed();
   } else {
-    amount = FRACTION_UNITS.includes(unit) ? nearestFraction(exact) : roundedDecimal(exact, unit);
+    amount = FRACTION_UNITS.has(unit) ? nearestFraction(exact) : roundedDecimal(exact, unit);
   }
   return `${amount} ${unit}`.trim();
 }
@@ -79,7 +79,7 @@ export interface ServingsLimit {
 export function servingsLimit(lines: RecipeIngredientLine[], from: number): ServingsLimit {
   return lines.reduce<ServingsLimit>((limit, line) => {
     const quantity = new Big(line.quantity);
-    if (!FRACTION_UNITS.includes(line.unit_short_name ?? '') || quantity.eq(0)) {
+    if (!FRACTION_UNITS.has(line.unit_short_name ?? '') || quantity.eq(0)) {
       return limit;
     }
     // A third is stored as 0.3333, which must not ask for a whole serving more.
@@ -104,12 +104,12 @@ function nearestFraction(amount: Big): string {
   const { whole, rest } = split(amount);
   const nearest = FRACTIONS
     // Ascending, so that an amount halfway between two goes up, as it does for decimals.
-    .reduce((best, fraction) => (fraction.value.minus(rest).abs().lte(best.value.minus(rest).abs()) ? fraction : best));
+    .reduce((best, fraction) => (fraction.value.minus(rest).abs().lte(best.value.minus(rest).abs()) ? fraction : best), FRACTIONS[0]);
   return withFraction(nearest.value.eq(1) ? whole.plus(1) : whole, nearest.text);
 }
 
 function roundedDecimal(amount: Big, unit: string): string {
-  const small = SMALL_UNITS.includes(unit);
+  const small = SMALL_UNITS.has(unit);
   let rounded: Big;
   if (small && amount.gte(1)) {
     rounded = amount.round(amount.gte(10) ? 0 : 1);
