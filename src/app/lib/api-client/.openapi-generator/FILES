@@ -12,6 +12,7 @@ api/image.service.ts
 api/ingredient.service.ts
 api/instruction.service.ts
 api/metadata.service.ts
+api/notification.service.ts
 api/preparationtime.service.ts
 api/recipe.service.ts
 api/search.service.ts
@@ -58,6 +59,11 @@ model/metadataSearchRequest.ts
 model/metadataSearchResponse.ts
 model/modelError.ts
 model/models.ts
+model/notification.ts
+model/notificationData.ts
+model/notificationItem.ts
+model/notificationItemPage.ts
+model/notificationPage.ts
 model/paginatedCategoryResponse.ts
 model/paginatedCuisineTypeResponse.ts
 model/paginatedDifficultyLevelResponse.ts

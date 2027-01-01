@@ -44,7 +44,7 @@ write_config() {
 # Without a token every service the app uses answers 401 once it runs. Until then Traefik answers 404 or 502.
 wait_for_services() {
   local path status
-  for path in recipe metadata/tag ingredient instruction/search images/search user/me/households bff/recipes; do
+  for path in recipe metadata/tag ingredient instruction/search images/search user/me/households notification bff/recipes; do
     for _ in {1..60}; do
       status="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost/api/v2/$path" || true)"
       [[ "$status" == 401 ]] && continue 2

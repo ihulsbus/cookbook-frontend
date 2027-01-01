@@ -1,0 +1,52 @@
+<button type="button" class="relative flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-emphasis active:opacity-70" aria-haspopup="dialog" [attr.aria-label]="label()" (click)="open()">
+  <i class="pi pi-bell text-xl" aria-hidden="true"></i>
+  @if (unread()) {
+    <span class="absolute top-0.5 right-0 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs leading-5 font-semibold text-white" aria-hidden="true">{{ badge() }}</span>
+  }
+</button>
+
+<p-dialog header="Notifications" closeAriaLabel="Close" position="topright" styleClass="w-full max-w-md" [modal]="true" [draggable]="false" [resizable]="false" [dismissableMask]="true" [(visible)]="visible">
+  @if (unread()) {
+    <p-button class="mb-2 block" size="small" label="Mark all as read" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="readAll()" />
+  }
+  <ul>
+    @for (notification of shown(); track notification.item.id) {
+      <li class="border-b border-surface">
+        @if (notification.link) {
+          <a class="flex gap-3 py-3 hover:bg-emphasis focus-visible:-outline-offset-2" [routerLink]="notification.link" [fragment]="notification.fragment" (click)="read(notification.item); visible.set(false)">
+            <ng-container [ngTemplateOutlet]="content" [ngTemplateOutletContext]="{ $implicit: notification }" />
+          </a>
+        } @else {
+          <!-- Opens nothing, but can still be marked as read. -->
+          <button type="button" class="flex w-full cursor-pointer gap-3 py-3 text-left hover:bg-emphasis" (click)="read(notification.item)">
+            <ng-container [ngTemplateOutlet]="content" [ngTemplateOutletContext]="{ $implicit: notification }" />
+          </button>
+        }
+      </li>
+    } @empty {
+      @if (shown() && !nextPage()) {
+        <li class="py-3 text-muted-color">You have no notifications.</li>
+      }
+    }
+  </ul>
+  @if (loadError(); as error) {
+    <app-load-error class="mt-4" [message]="error" (retry)="retry()" />
+  } @else if (loading()) {
+    <p-skeleton class="mt-4 block" height="4rem" />
+  } @else if (nextPage(); as page) {
+    <p-button class="mt-4 block" label="Show more" severity="secondary" [rounded]="true" [outlined]="true" (onClick)="load(page)" />
+  }
+</p-dialog>
+
+<ng-template #content let-notification>
+  <span class="mt-2 size-2 shrink-0 rounded-full" [class.bg-red-600]="!notification.item.read_at"></span>
+  <span class="min-w-0">
+    <span class="block wrap-anywhere" [class.font-semibold]="!notification.item.read_at">
+      @if (!notification.item.read_at) {
+        <span class="sr-only">Unread: </span>
+      }
+      {{ notification.text }}
+    </span>
+    <time class="text-sm text-muted-color" [attr.datetime]="notification.item.created_at">{{ notification.item.created_at | date: 'd MMM y, HH:mm' }}</time>
+  </span>
+</ng-template>

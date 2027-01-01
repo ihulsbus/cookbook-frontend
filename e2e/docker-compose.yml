@@ -92,6 +92,10 @@ services:
     <<: *service
     container_name: !reset null
     volumes: ["${E2E_CONFIG:?}/user-service/config.yaml:/config/config.yaml:ro"]
+  notification-service:
+    <<: *service
+    container_name: !reset null
+    volumes: ["${E2E_CONFIG:?}/notification-service/config.yaml:/config/config.yaml:ro"]
   bff-service:
     <<: *service
     container_name: !reset null
