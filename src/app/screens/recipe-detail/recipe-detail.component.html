@@ -55,6 +55,7 @@
             <p-button size="small" label="Reset" ariaLabel="Reset servings" [rounded]="true" [outlined]="true" (onClick)="setServings(scale().from); stepper.focus({ preventScroll: true })" />
           </div>
         }
+        <app-keep-awake class="text-muted-color empty:hidden" />
         <div class="flex flex-wrap items-center gap-2 empty:hidden">
           @for (category of recipe.metadata?.categories; track category.id) {
             <p-chip [label]="category.name" />

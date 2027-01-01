@@ -9,6 +9,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { IngredientListComponent } from '../../components/ingredient-list/ingredient-list.component';
+import { KeepAwakeComponent } from '../../components/keep-awake/keep-awake.component';
 import { LoadErrorComponent } from '../../components/load-error/load-error.component';
 import { RecipeAllergensComponent } from '../../components/recipe-allergens/recipe-allergens.component';
 import { RecipeDeleteComponent } from '../../components/recipe-delete/recipe-delete.component';
@@ -32,7 +33,7 @@ interface Result {
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ButtonModule, ChipModule, IngredientListComponent, LoadErrorComponent, MessageModule, RecipeAllergensComponent, RecipeDeleteComponent, RecipePhotoComponent, RecipeShareComponent, RecipeSourceComponent, RouterLink, SkeletonModule, TagModule],
+  imports: [ButtonModule, ChipModule, IngredientListComponent, KeepAwakeComponent, LoadErrorComponent, MessageModule, RecipeAllergensComponent, RecipeDeleteComponent, RecipePhotoComponent, RecipeShareComponent, RecipeSourceComponent, RouterLink, SkeletonModule, TagModule],
 })
 export class RecipeDetailComponent {
   private readonly bff = inject(BffService);
